@@ -63,20 +63,30 @@ def _title_chars(t):
     return re.sub(r"[^0-9a-z가-힣]+", "", t.lower())
 
 
+def _cmp_key(t):
+    """중복 판정에 실제로 쓰는 제목 키.
+    ‘연극 <…>’처럼 괄호 밖이 종류 이름뿐이면 괄호를 지운 키가 ‘연극’만 남아
+    다른 작품끼리 같아지므로, 그때는 괄호 안까지 살린 키를 쓴다."""
+    v = _title_key(t)
+    return v if len(v) >= 4 else _title_chars(t)
+
+
 def _venue_key(v):
     return re.sub(r"[\s\W_]+", "", re.sub(r"\([^)]*\)|\[[^\]]*\]", "", str(v or "")).lower())
 
 
 def _title_same(a, b):
-    x, y = _title_key(a), _title_key(b)
-    if not x or not y:
+    x, y = _cmp_key(a), _cmp_key(b)
+    if not x or not y or len(x) < 3 or len(y) < 3:
         return False
     if x == y:
         return True
     short, long_ = (x, y) if len(x) <= len(y) else (y, x)
     if short in long_:
         extra = long_.replace(short, "", 1)
-        if len(short) >= 6 and len(extra) <= 6 and not re.search(r"[0-9]|시즌|플러스|part|2부", extra):
+        # ‘…일반권’·‘…전회차’처럼 티켓 종류만 붙은 경우만 같은 작품으로 본다.
+        # ‘청소년극 페스티벌’+‘만화의 이해’/‘목덜미’처럼 서로 다른 작품명이 붙은 것은 묶지 않는다.
+        if len(short) >= 6 and len(extra) <= 3 and not re.search(r"[0-9]|시즌|플러스|part|2부", extra):
             return True
     return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() >= 0.93
 
