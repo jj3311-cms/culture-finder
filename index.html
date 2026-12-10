@@ -247,6 +247,22 @@
   .real-list .sub{color:#7b766c;font-size:11.5px;grid-column:2;overflow-wrap:anywhere}
   .real-today .all{appearance:none;font-family:inherit;font-size:12px;font-weight:700;color:#2f4a6e;background:#fff;
     border:1px solid #d3ddec;border-radius:999px;padding:7px 13px;margin-top:10px;cursor:pointer}
+  .real-today .all.ghost{color:#5f5a50;background:#f7f3e9;border-color:#e0d6c2}
+  .real-today .all:hover{border-color:#9fb3d4}
+  .ev-filter{margin:0 0 6px;padding-top:9px;border-top:1px dashed #e4d8bf}
+  .ev-filter .row-label{margin:0 0 5px}
+  .ev-filter .row-label + .chips{margin-bottom:8px}
+  .ev-filter .chip{background:#fff;padding:6px 11px;font-size:12px}
+  .ev-filter .chip[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#f4f1e8}
+  .ev-filter .chip[aria-pressed="true"] .n{color:#efe0bd;opacity:1}
+  .ev-search{margin:0 0 10px}
+  .ev-search input{padding:9px 12px 9px 34px;font-size:13.5px}
+  .ev-search .mag{left:11px;font-size:13px}
+  .real-list li.empty{display:block;cursor:default;color:#7b766c;background:#fff;text-align:center}
+  .ev-note{font-size:11px;color:#8a8d92;margin:9px 0 0;line-height:1.5}
+  .real-today .ev-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .real-today .ev-foot .all{margin-top:0}
+  .real-today .ev-count{margin-left:auto;font-size:11.5px;color:#8a8d92}
 
   /* 상세 모달 */
   .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
@@ -456,7 +472,26 @@
     <!-- ══════════ 오늘의 전시·공연 ══════════ -->
     <section id="viewToday" role="tabpanel" aria-labelledby="tabToday" hidden>
       <div class="stats" id="stats" aria-live="polite"></div>
-      <section id="realTodayBox"></section>
+      <section class="real-today" id="realTodayBox" hidden>
+        <h2><span id="evTitle">📅 오늘 문 연 전시·공연</span> <small id="evSub">—</small></h2>
+        <div class="ev-filter">
+          <div class="search ev-search">
+            <span class="mag" aria-hidden="true">⌕</span>
+            <input id="evQ" type="search" autocomplete="off" placeholder="작품 · 기관 이름" aria-label="전시·공연 검색">
+          </div>
+          <div class="row-label">기간</div>
+          <div class="chips" id="evPeriodChips" role="group" aria-label="기간 선택"></div>
+          <div class="row-label">유형</div>
+          <div class="chips" id="evKindChips" role="group" aria-label="전시·공연 구분"></div>
+        </div>
+        <ul class="real-list" id="evList" aria-live="polite"></ul>
+        <p class="ev-note" id="evNote"></p>
+        <div class="ev-foot">
+          <button class="all" id="evMore" type="button" hidden></button>
+          <button class="all ghost" id="evAll" type="button"></button>
+          <span class="ev-count" id="evCount"></span>
+        </div>
+      </section>
 
       <div class="thread-note">
         <p><strong>오늘 몫만 열려 있어요.</strong> 이 화면은 그날 공개된 곳만 보여줍니다.</p>
@@ -907,7 +942,8 @@
   }
 
   /* ── 상태 ─────────────────────────────────────────────── */
-  var S = { view:"all", q:"", type:"전체", region:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1 };
+  var S = { view:"all", q:"", type:"전체", region:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
+            evPeriod:"today", evKind:"전체", evQ:"", evPage:1 };   // 오늘의 전시·공연: 기간·유형·검색·쪽수
 
   /* ── DOM helpers ──────────────────────────────────────── */
   function el(tag, cls, text){
@@ -1775,18 +1811,16 @@
     showModal("detailModal");
   }
 
-  function openEventList(title, list){
+  function openEventList(title, list, note){
     $("dmTitle").textContent = title;
     $("dmSub").textContent = "공식 출처에서 수집한 일정입니다 · 기준 " + DOW[DOWT] + "요일 " + mdw(T);
     var body = $("dmBody"); body.textContent = "";
     var sec = el("div", "dm-sec");
+    if(note) sec.appendChild(el("p", "dm-empty", note));
     if(!list.length){
       sec.appendChild(el("p", "dm-empty", "해당하는 전시·공연이 없습니다."));
     } else {
-      list.slice().sort(function(a, b){
-        if(a.start !== b.start) return a.start < b.start ? -1 : 1;
-        return a.title < b.title ? -1 : 1;
-      }).forEach(function(e){
+      list.slice().sort(evSortFn(evSortBase(S.evPeriod || "today"))).forEach(function(e){
         var row = el("div", "dm-ev");
         row.appendChild(el("span", "k " + e.kind, e.kind));
         var right = el("div");
@@ -1872,42 +1906,137 @@
   });
   window.addEventListener("appinstalled", function(){ deferredPrompt = null; toast("바탕화면에 추가했어요"); });
 
-  /* ── 오늘의 실데이터 블록 ─────────────────────────────── */
+  /* ── 오늘의 실데이터 블록: 기간·유형 나눠 보기 ─────────── */
+  var EV_PERIODS = [{k:"today", l:"오늘"}, {k:"weekend", l:"이번 주말"}, {k:"all", l:"전체"}];
+  var EV_KINDS = ["전체", "전시", "공연"];
+  var EVPAGE = 10;                      // 한 번에 10건, ‘더 보기’마다 10건씩
+  function evWeekend(){
+    var sat = addDays(T, (6 - DOWT + 7) % 7);
+    if(DOWT === 0) sat = addDays(T, -1);          // 일요일에는 어제(토)~오늘(일)
+    return {sat: sat, sun: addDays(sat, 1)};
+  }
+  function evInPeriod(e, p){
+    var t = dstr(T);
+    if(p === "weekend"){
+      var w = evWeekend();
+      return e.start <= dstr(w.sun) && e.end >= dstr(w.sat);   // 주말 이틀 중 하루라도 열려 있으면
+    }
+    if(p === "all") return e.end >= t;            // 진행 중 + 예정(지난 일정은 뺀다)
+    return e.start <= t && e.end >= t;             // 오늘 진행 중
+  }
+  function evFiltered(kind, p, q){
+    q = String(q || "").trim().toLowerCase();
+    return EVENTS.filter(function(e){
+      if(kind !== "전체" && e.kind !== kind) return false;
+      if(!evInPeriod(e, p)) return false;
+      if(q && (e.title + " " + e.venue_name + " " + (e.place || "")).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+  function evEndedCount(kind){
+    var t = dstr(T);
+    return EVENTS.filter(function(e){ return (kind === "전체" || e.kind === kind) && e.end < t; }).length;
+  }
+  /* 정렬: ①일주일 안 마감 ②최근 일주일 사이 개막 ③한 달 안 마감 ④그 외(최근 개막순) ⑤아직 개막 전
+     같은 무리 안에서는 전시를 먼저 — 2014년부터 이어진 장기 오픈런은 ④ 뒤쪽으로 자연히 밀린다. */
+  function evSortBase(p){ return p === "weekend" ? evWeekend().sat : T; }
+  function evRank(e, base){
+    var bt = dstr(base);
+    var since = ddiff(e.start, bt);       // 개막까지 남은 날(음수면 이미 개막)
+    var toEnd = ddiff(e.end, bt);         // 마감까지 남은 날
+    if(since > 0) return 4;               // 기준일 뒤에 개막 → 예정
+    if(toEnd <= 7) return 0;              // 일주일 안에 마감
+    if(-since <= 7) return 1;             // 최근 일주일 사이 개막
+    if(toEnd <= 30) return 2;             // 한 달 안에 마감
+    return 3;
+  }
+  function evSortFn(base){
+    return function(a, b){
+      var ra = evRank(a, base), rb = evRank(b, base);
+      if(ra !== rb) return ra - rb;
+      var ka = (a.kind === "전시" ? 0 : 1), kb = (b.kind === "전시" ? 0 : 1);
+      if(ka !== kb) return ka - kb;
+      var va, vb, desc = false;
+      if(ra === 1){ va = a.start; vb = b.start; desc = true; }   // 최근 개막 먼저
+      else if(ra === 4){ va = a.start; vb = b.start; }           // 곧 개막 먼저
+      else { va = a.end; vb = b.end; }                           // 마감 임박 먼저
+      if(va !== vb) return (va < vb ? -1 : 1) * (desc ? -1 : 1);
+      return String(a.title).localeCompare(String(b.title), "ko");
+    };
+  }
+  function evCurrent(){
+    var p = S.evPeriod || "today", kind = S.evKind || "전체";
+    var list = evFiltered(kind, p, S.evQ || "");
+    list.sort(evSortFn(evSortBase(p)));
+    return {p: p, kind: kind, list: list};
+  }
+  function evChip(box, label, count, on, pressed){
+    var b = el("button", "chip", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.appendChild(el("span", "n", count.toLocaleString()));
+    b.addEventListener("click", on);
+    box.appendChild(b);
+  }
   function renderRealToday(){
     var box = $("realTodayBox"); if(!box) return;
-    box.textContent = "";
-    var live = todayEvents();
-    if(!live.length && !EVENTS.length) return;
-    var wrap = el("section", "real-today");
-    var h = el("h2");
-    h.appendChild(document.createTextNode("📅 오늘 문 연 전시·공연"));
-    h.appendChild(el("small", null, "오늘 " + mdw(T) + " 기준 · 공식 출처 " + live.length + "건"));
-    wrap.appendChild(h);
-    if(live.length){
-      var ul = el("ul", "real-list");
-      live.slice(0, 6).forEach(function(e){
-        var li = el("li");
-        li.appendChild(el("span", "k " + e.kind, e.kind));
-        li.appendChild(el("b", null, e.title));
-        var rn = evRemain(e), urg = rn !== null && rn <= 30;
-        var sub = [[e.venue_name, false], [fmtPeriod(e), urg]];
-        if(e.fee) sub.push([e.fee, false]);
-        if(urg) sub.push([(rn === 0 ? "오늘 마감" : "마감 D-" + rn), true]);
-        metaLine(li, sub, "sub");
-        li.addEventListener("click", function(){ openEventList(e.venue_name + " · " + e.kind + " 일정", [e]); });
-        ul.appendChild(li);
-      });
-      wrap.appendChild(ul);
-      if(live.length > 6){
-        var all = el("button", "all", "오늘 " + live.length + "건 모두 보기");
-        all.type = "button";
-        all.addEventListener("click", function(){ openEventList("오늘(" + mdw(T) + ") 문 연 전시·공연", live); });
-        wrap.appendChild(all);
-      }
-    } else {
-      wrap.appendChild(el("p", "dm-empty", "오늘 기준으로 확인된 전시·공연 일정이 없습니다. 아래 목록에서 다른 날짜를 살펴보세요."));
+    box.hidden = !EVENTS.length;
+    if(!EVENTS.length) return;
+    var cur = evCurrent(), p = cur.p, kind = cur.kind, list = cur.list;
+    var q = String(S.evQ || "").trim();
+    var qi = $("evQ");
+    if(qi && qi.value !== (S.evQ || "")) qi.value = S.evQ || "";
+
+    var pc = $("evPeriodChips"); pc.textContent = "";
+    EV_PERIODS.forEach(function(o){
+      evChip(pc, o.l, evFiltered(kind, o.k, q).length, function(){ S.evPeriod = o.k; S.evPage = 1; renderRealToday(); }, p === o.k);
+    });
+    var kc = $("evKindChips"); kc.textContent = "";
+    EV_KINDS.forEach(function(k){
+      evChip(kc, k, evFiltered(k, p, q).length, function(){ S.evKind = k; S.evPage = 1; renderRealToday(); }, kind === k);
+    });
+
+    var w = evWeekend();
+    var basis = p === "today" ? ("오늘 " + mdw(T))
+      : p === "weekend" ? (md(w.sat) + "(" + DOW[w.sat.getDay()] + ")~" + md(w.sun) + "(" + DOW[w.sun.getDay()] + ")")
+      : ("진행 중 + 예정 · " + md(T) + " 기준");
+    var sub = basis + " · " + list.length.toLocaleString() + "건";
+    if(p === "all"){ var ended = evEndedCount(kind); if(ended) sub += " (지난 일정 " + ended + "건 제외)"; }
+    $("evTitle").textContent = p === "today" ? "📅 오늘 문 연 전시·공연"
+      : p === "weekend" ? "📅 이번 주말 전시·공연" : "📅 진행 중·예정 전시·공연";
+    $("evSub").textContent = sub;
+    var note = "마감이 가까운 것 · 새로 개막한 것 순으로 먼저 보여 드려요.";
+    if(kind === "전체") note += " 같은 순서 안에서는 전시를 앞에 놓습니다.";
+    note += " 2014년부터 이어진 장기 오픈런은 목록 뒤쪽으로 밀립니다.";
+    $("evNote").textContent = note;
+
+    var ul = $("evList"); ul.textContent = "";
+    var page = Math.max(1, S.evPage || 1);
+    var shown = list.slice(0, page * EVPAGE);
+    if(!list.length){
+      ul.appendChild(el("li", "empty", (q ? "‘" + q + "’에 맞는 일정이 없어요. " : "") + "다른 기간이나 유형을 눌러 보세요."));
     }
-    box.appendChild(wrap);
+    shown.forEach(function(e){
+      var li = el("li");
+      li.appendChild(el("span", "k " + e.kind, e.kind));
+      li.appendChild(el("b", null, e.title));
+      var st = evStatus(e), urg = evUrgent(e), ahead = ddiff(e.start, dstr(T));
+      var bits = [];
+      if(e.venue_name) bits.push([e.venue_name, false]);
+      bits.push([fmtPeriod(e), urg]);
+      if(e.fee) bits.push([e.fee, false]);
+      bits.push([st.text, urg || (ahead > 0 && ahead <= 7)]);   // 마감 임박·곧 개막은 빨간 글자
+      metaLine(li, bits, "sub");
+      li.addEventListener("click", function(){ openEventList(e.venue_name + " · " + e.kind + " 일정", [e]); });
+      ul.appendChild(li);
+    });
+    var more = $("evMore");
+    more.hidden = shown.length >= list.length;
+    more.textContent = "더 보기 · 남은 " + Math.max(0, list.length - shown.length).toLocaleString() + "건";
+    var allBtn = $("evAll");
+    allBtn.hidden = !list.length;
+    allBtn.textContent = "목록 전체 보기 (" + list.length.toLocaleString() + "건)";
+    $("evCount").textContent = list.length ? ("표시 " + shown.length.toLocaleString() + " / " + list.length.toLocaleString() + "건") : "";
   }
 
   /* ── 실데이터 안내 줄 ────────────────────────────────── */
@@ -1973,6 +2102,16 @@
   $("closedCount").textContent = "(" + ALL.filter(function(r){ return r.status === 1; }).length + "곳)";
   $("closedToggle").addEventListener("change", function(){ S.page = 1; renderAll(); });
   $("moreBtn").addEventListener("click", function(){ S.page += 1; renderAll(); });
+  $("evQ").addEventListener("input", function(){ S.evQ = this.value; S.evPage = 1; renderRealToday(); });
+  $("evMore").addEventListener("click", function(){ S.evPage = (S.evPage || 1) + 1; renderRealToday(); });
+  $("evAll").addEventListener("click", function(){
+    var cur = evCurrent();
+    if(!cur.list.length) return;
+    var label = cur.p === "today" ? "오늘" : cur.p === "weekend" ? "이번 주말" : "진행 중·예정";
+    var cap = 600;
+    var note = cur.list.length > cap ? "목록이 길어 앞 " + cap + "건만 표시합니다. 화면의 ‘더 보기’로 이어서 볼 수 있어요." : "";
+    openEventList(label + " · " + (cur.kind === "전체" ? "전시·공연" : cur.kind) + " " + cur.list.length.toLocaleString() + "건", cur.list.slice(0, cap), note);
+  });
   wireSearch("qA", "clearQA");
   wireSearch("qB", "clearQB");
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
