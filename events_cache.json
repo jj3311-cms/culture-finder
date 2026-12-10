@@ -62,6 +62,16 @@
    "message": "",
    "fetched_at": "2026-12-10T15:53:59+09:00",
    "elapsed_s": 38.3
+  },
+  {
+   "id": "culture",
+   "name": "문화공공데이터광장 전시정보",
+   "url": "https://www.culture.go.kr/data/",
+   "status": "ok",
+   "count": 6639,
+   "message": "",
+   "fetched_at": "2026-12-10T15:48:30+09:00",
+   "elapsed_s": 218.2
   }
  ],
  "events": [
