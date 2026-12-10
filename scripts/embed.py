@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""수집 캐시(events_cache.json)를 index.html의 EVENTS_EMB·EVENTS_META 블록에 심는다.
+
+- 바꾸는 것은 `var EVENTS_EMB = [...];` 한 줄과 `var EVENTS_META = {...};` 한 줄뿐이다.
+  나머지 HTML(화면·스크립트·스타일)은 한 글자도 건드리지 않는다.
+- 심은 뒤 두 블록을 다시 꺼내 JSON으로 풀어 보고, 데이터 밖 글자가 그대로인지 확인한다.
+  하나라도 어긋나면 파일을 쓰지 않고 실패한다(깨진 페이지를 올리지 않기 위해서).
+
+사용: python3 scripts/embed.py [index.html] [events_cache.json]
+"""
+import json
+import os
+import sys
+
+EMB_START = "var EVENTS_EMB = "
+META_START = "var EVENTS_META = "
+EMB_END = "\n  var EVENTS_META = "          # EVENTS_EMB 줄이 끝나고 EVENTS_META가 시작하는 자리
+
+
+def fail(msg):
+    print("임베드 실패: %s" % msg, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def load_cache(path):
+    with open(path, encoding="utf-8") as f:
+        cache = json.load(f)
+    if not isinstance(cache, dict) or not isinstance(cache.get("events"), list):
+        fail("캐시 형식이 아닙니다: %s" % path)
+    if not cache["events"]:
+        fail("캐시에 일정이 하나도 없습니다: %s" % path)
+    return cache
+
+
+def meta_of(cache):
+    meta = {k: cache[k] for k in ("schema_version", "generated_at", "window", "totals", "sources")
+            if k in cache}
+    if "enrichment" in cache:
+        meta["enrichment"] = cache["enrichment"]
+    return meta
+
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def split_source(src):
+    """원본 HTML을 (앞, EMB 자리, META 자리, 뒤)로 나눈다. 자리를 못 찾으면 실패."""
+    try:
+        i = src.index(EMB_START)
+        j = src.index(EMB_END, i)
+        k = src.index(META_START, j)
+        m = src.index("\n", k)
+    except ValueError:
+        fail("index.html에서 EVENTS_EMB·EVENTS_META 블록을 찾지 못했습니다")
+    return i, j, k, m
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.dirname(here)
+    html_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "index.html")
+    data_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "events_cache.json")
+
+    cache = load_cache(data_path)
+    events = cache["events"]
+    src = open(html_path, encoding="utf-8").read()
+
+    i, j, k, m = split_source(src)
+    head, tail = src[:i], src[m + 1:]          # m번째 글자(\n)까지가 META 줄이다
+
+    new_emb = EMB_START + dump(events) + ";"
+    new_meta = META_START + dump(meta_of(cache)) + ";"
+    out = head + new_emb + src[j:k] + new_meta + src[m:]
+
+    # ── 검증 1: 데이터 밖 글자가 그대로인가 ───────────────────────────
+    i2, j2, k2, m2 = split_source(out)
+    if out[:i2] != head or out[m2 + 1:] != tail:
+        fail("데이터 밖의 HTML이 달라졌습니다(중단)")
+
+    # ── 검증 2: 심은 두 블록이 그대로 JSON으로 읽히는가 ───────────────
+    try:
+        got = json.loads(out[i2 + len(EMB_START):j2].rstrip().rstrip(";"))
+        got_meta = json.loads(out[k2 + len(META_START):m2].rstrip().rstrip(";"))
+    except ValueError as e:
+        fail("심은 데이터를 다시 읽지 못했습니다: %s" % e)
+    if len(got) != len(events) or got_meta.get("totals") != meta_of(cache).get("totals"):
+        fail("심은 데이터가 원본과 다릅니다")
+
+    tmp = html_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(out)
+    os.replace(tmp, html_path)
+
+    print("임베드 완료 · %s · %d건 · %.1f KB"
+          % (html_path, len(events), os.path.getsize(html_path) / 1024))
+    totals = cache.get("totals") or {}
+    print("  전시 %s · 공연 %s · 기관 %s곳"
+          % (totals.get("exhibitions", "?"), totals.get("performances", "?"), totals.get("venues", "?")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

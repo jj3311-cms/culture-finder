@@ -440,7 +440,7 @@
 
     <div class="tabs" role="tablist" aria-label="보기 선택">
       <button class="tab" id="tabAll" role="tab" aria-selected="true" aria-controls="viewAll" data-view="all">🏛️ 전국 시설 찾기<small id="tabAllSub">시·도 → 시·군·구</small></button>
-      <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today">🎫 오늘의 전시·공연<small id="tabTodaySub">—</small></button>
+      <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today">🎫 전시·공연 일정<small id="tabTodaySub">—</small></button>
     </div>
   </header>
 
@@ -482,11 +482,11 @@
       </div>
     </section>
 
-    <!-- ══════════ 오늘의 전시·공연 ══════════ -->
+    <!-- ══════════ 전시·공연 일정 ══════════ -->
     <section id="viewToday" role="tabpanel" aria-labelledby="tabToday" hidden>
       <div class="stats" id="stats" aria-live="polite"></div>
       <section class="real-today" id="realTodayBox" hidden>
-        <h2><span id="evTitle">📅 오늘 문 연 전시·공연</span> <small id="evSub">—</small></h2>
+        <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
         <div class="ev-filter">
           <div class="search ev-search">
             <span class="mag" aria-hidden="true">⌕</span>
@@ -957,7 +957,7 @@
 
   /* ── 상태 ─────────────────────────────────────────────── */
   var S = { view:"all", q:"", type:"전체", region:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
-            evPeriod:"today", evKind:"전체", evQ:"", evPage:1 };   // 오늘의 전시·공연: 기간·유형·검색·쪽수
+            evPeriod:"all", evKind:"전체", evQ:"", evPage:1 };   // 전시·공연 일정: 기간·유형·검색·쪽수
 
   /* ── DOM helpers ──────────────────────────────────────── */
   function el(tag, cls, text){
@@ -1518,7 +1518,7 @@
     }
   }
 
-  /* ── 오늘의 전시·공연 ─────────────────────────────────── */
+  /* ── 전시·공연 일정 ─────────────────────────────────── */
   function isRevealed(c){ return PREVIEW || c.rev.indexOf(DOWT) !== -1; }
   function hasNightOn(c, wd){
     if((c.rev||[]).length === 0) return false;
@@ -1895,7 +1895,7 @@
     if(!list.length){
       sec.appendChild(el("p", "dm-empty", "해당하는 전시·공연이 없습니다."));
     } else {
-      list.slice().sort(evSortFn(evSortBase(S.evPeriod || "today"))).forEach(function(e){
+      list.slice().sort(evSortFn(evSortBase(S.evPeriod || "all"))).forEach(function(e){
         var row = el("div", "dm-ev");
         var th = evThumb(e); if(th) row.appendChild(th);
         var dbody = el("div", "dbody");
@@ -2058,7 +2058,7 @@
     };
   }
   function evCurrent(){
-    var p = S.evPeriod || "today", kind = S.evKind || "전체";
+    var p = S.evPeriod || "all", kind = S.evKind || "전체";
     var list = evFiltered(kind, p, S.evQ || "");
     list.sort(evSortFn(evSortBase(p)));
     return {p: p, kind: kind, list: list};
@@ -2095,8 +2095,7 @@
       : ("진행 중 + 예정 · " + md(T) + " 기준");
     var sub = basis + " · " + list.length.toLocaleString() + "건";
     if(p === "all"){ var ended = evEndedCount(kind); if(ended) sub += " (지난 일정 " + ended + "건 제외)"; }
-    $("evTitle").textContent = p === "today" ? "📅 오늘 문 연 전시·공연"
-      : p === "weekend" ? "📅 이번 주말 전시·공연" : "📅 진행 중·예정 전시·공연";
+    $("evTitle").textContent = "📅 전시·공연 일정";
     $("evSub").textContent = sub;
     var note = "마감이 가까운 것 · 새로 개막한 것 순으로 먼저 보여 드려요.";
     if(kind === "전체") note += " 같은 순서 안에서는 전시를 앞에 놓습니다.";

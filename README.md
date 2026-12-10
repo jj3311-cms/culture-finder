@@ -1,1 +1,33 @@
 # culture-finder
+
+《전국 전시·공연 찾기》 — 진주에서 전국 전시·공연 일정을 한 화면에서 보는 페이지.
+https://jj3311-cms.github.io/culture-finder/
+
+## 매일 자동 갱신
+
+`.github/workflows/update-culture.yml` 이 매일 한국시간 05:00 에 아래를 실행한다.
+
+1. `scripts/fetch_culture_events.py` — 6개 출처(KOPIS · 문화공공데이터광장 전시정보 · 국립현대미술관 · 국립아시아문화전당 · 국립중앙박물관 · 세종문화회관)를 새로 수집해 `events_cache.json` 생성
+2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음
+3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META` 두 줄만 교체(화면·스크립트·스타일은 그대로)
+4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영)
+
+수동 실행: Actions 탭 → “전시·공연 일정 갱신” → Run workflow
+
+### 필요한 Secrets
+
+KOPIS·문화공공데이터광장 두 출처는 인증키가 있어야 수집된다. 저장소 → Settings → Secrets and variables → Actions 에서 등록한다.
+
+| 이름 | 값 |
+| --- | --- |
+| `KOPIS_API_KEY` | 공연예술통합전산망(kopis.or.kr) OPEN API 인증키 |
+| `CULTURE_API_KEY` | 문화공공데이터광장(culture.go.kr/data) 전시정보 서비스키 (data.go.kr 키와 별개) |
+
+키가 없으면 그 두 출처는 “skipped”로 기록되고, 나머지 네 출처와 직전 수집분으로 페이지를 유지한다.
+
+### 손으로 돌려 보기
+
+```bash
+python3 scripts/update_events.py --days 120      # 수집 + 임베드
+python3 scripts/fetch_culture_events.py --only mmca,nmk --dry-run   # 일부 출처만 확인
+```
