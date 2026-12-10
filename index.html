@@ -549,6 +549,12 @@ h1{font-size:clamp(30px,8.2vw,48px);line-height:1.16;margin:12px 0 10px;letter-s
 @media(min-width:720px){.stats{max-width:600px}}
 
 .controls{padding:16px 16px 14px;border-radius:16px;margin:18px 0 16px}
+/* 일정 탭 아래 ‘시설로 찾기’ 카드 — 일정 목록과 구분되는 제목 */
+.controls.cur{padding-top:14px}
+.cur-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 12px;padding-bottom:11px;border-bottom:1px dashed var(--line)}
+.cur-head h2{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif;font-size:17.5px;font-weight:800;margin:0;letter-spacing:-.01em;color:var(--ink)}
+.cur-head small{font-size:12px;line-height:1.45;color:#8a8d92;letter-spacing:0}
+.controls.cur .row-label{margin:12px 2px 6px}
 .search input{height:48px;padding:0 44px;font-size:15.5px;border-radius:10px}
 .search.has-q input{padding-right:126px}
 .search .mag{left:15px;font-size:17px}
@@ -1085,7 +1091,11 @@ var GA4_MEASUREMENT_ID = "";
       </section>
 
       <div class="layout">
-      <section class="controls" aria-label="큐레이션 검색">
+      <section class="controls cur" aria-label="시설 찾기 — 유형·조건">
+        <div class="cur-head">
+          <h2>🏛️ 시설로 찾기</h2>
+          <small>위 일정 목록과 따로, 유형·조건으로 시설을 고릅니다</small>
+        </div>
         <div class="search">
           <span class="mag" aria-hidden="true">⌕</span>
           <input id="qA" type="search" autocomplete="off" placeholder="기관명 · 지역 · 무료 · 야간" aria-label="키워드 검색">
@@ -1096,12 +1106,9 @@ var GA4_MEASUREMENT_ID = "";
         <div class="row-label">유형</div>
         <div class="chips" id="typeChipsA" role="group" aria-label="기관 유형"></div>
 
-        <div class="row-label">권역</div>
-        <div class="chips" id="regionChips" role="group" aria-label="권역"></div>
-
         <div class="row-label">조건</div>
         <div class="chips cond" id="condChipsA" role="group" aria-label="조건"></div>
-        <p class="cond-note" id="condNoteA">🌙 ‘밤 열림’ = 그날 폐관이 <b>19시 이후</b>인 시설(야간 개관)</p>
+        <p class="cond-note" id="condNoteA">🌙 ‘밤 열림’ = 오늘 폐관이 <b>19시 이후</b>인 시설(야간 개관)</p>
 
         <div class="resultline" id="resultlineA"></div>
       </section>
@@ -1245,7 +1252,6 @@ var GA4_MEASUREMENT_ID = "";
   function addDays(d,n){ var t = new Date(d.getTime()); t.setDate(t.getDate()+n); t.setHours(12,0,0,0); return t; }
   function md(d){ return (d.getMonth()+1) + "/" + d.getDate(); }
   function mdw(d){ return md(d) + "(" + DOW[d.getDay()] + ")"; }
-  function nearDate(dow){ var delta = (dow - DOWT + 7) % 7; return addDays(T, delta); }
   function isLastWed(d){ var last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); return d.getDay()===3 && d.getDate()+7 > last; }
   function seasonName(){ var m = T.getMonth()+1; return (m===11||m===12||m===1||m===2) ? "동절기" : "하절기"; }
   function seasonRange(){ var m = T.getMonth()+1; return (m>=11||m<=2) ? "11~2월" : "3~10월"; }
@@ -1624,7 +1630,7 @@ var GA4_MEASUREMENT_ID = "";
   }
 
   /* ── 상태 ─────────────────────────────────────────────── */
-  var S = { view:"all", q:"", type:"전체", region:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
+  var S = { view:"all", q:"", type:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
             evPeriod:"all", evKind:"전체", evSido:"전국", evQ:"", evPage:1, evDate:"" };   // 전시·공연 일정: 기간(날짜 지정 포함)·유형·지역·검색·쪽수
 
   /* ── DOM helpers ──────────────────────────────────────── */
@@ -2108,15 +2114,11 @@ var GA4_MEASUREMENT_ID = "";
     ];
   }
   function condDefsA(){
-    var wed = nearDate(3), fri = nearDate(5), sat = nearDate(6);
     return [
       {k:"all", l:"전체"},
-      {k:"tonight", l:"오늘(" + DOW[DOWT] + ") 밤 열림", t:"오늘 폐관 시각이 19시 이후인 시설(야간 개관)"},
-      {k:"wed", l:"수요일 야간 · " + mdw(wed), t:"수요일 밤까지 여는 시설"},
-      {k:"fri", l:"금요일 야간 · " + mdw(fri), t:"금요일 밤까지 여는 시설"},
-      {k:"sat", l:"토요일 야간 · " + mdw(sat), t:"토요일 밤까지 여는 시설"},
+      {k:"tonight", l:"오늘 밤 열림", t:"오늘 폐관 시각이 19시 이후인 시설(야간 개관)"},
       {k:"free", l:"무료"},
-      {k:"fav", l:"★ 즐겨찾기 " + favs.length}
+      {k:"fav", l:"★ 즐겨찾기" + (favs.length ? " " + favs.length : "")}
     ];
   }
   function buildCondChips(box, defs, onPick){
@@ -2272,12 +2274,6 @@ var GA4_MEASUREMENT_ID = "";
 
   /* ── 전시·공연 일정 ─────────────────────────────────── */
   function isRevealed(c){ return true; }
-  function hasNightOn(c, wd){
-    if((c.rev||[]).length === 0) return false;
-    var d = addDays(T, ((wd - DOWT) + 7) % 7);
-    var info = curInfo(c, d);
-    return !!(info && !info.closed && info.night);
-  }
   function eveningOpen(c){
     var i = curInfo(c, T);
     return !!(i && !i.closed && i.night);
@@ -2301,14 +2297,6 @@ var GA4_MEASUREMENT_ID = "";
   }
   function renderToday(){
     buildTypeChips($("typeChipsA"), renderToday);
-    var rc = $("regionChips"); rc.textContent = "";
-    ["전체"].concat(REGION_ORDER).forEach(function(r){
-      var b = el("button", "chip", r);
-      b.type = "button";
-      b.setAttribute("aria-pressed", S.region === r ? "true" : "false");
-      b.addEventListener("click", function(){ S.region = r; trackEvent("filter_click", {filter: "region", value: r, tab: "today"}); renderToday(); });
-      rc.appendChild(b);
-    });
     buildCondChips($("condChipsA"), condDefsA(), renderToday);
     renderStats(); renderPreviewBar(); renderRealToday();
 
@@ -2318,7 +2306,6 @@ var GA4_MEASUREMENT_ID = "";
       var rec = CUR_RECS.filter(function(x){ return x.cur === c; })[0];
       if(!rec) return;
       if(S.type !== "전체" && (TYPE_LABEL[rec.type] || "") !== S.type) return;
-      if(S.region !== "전체" && regionOf(rec) !== S.region) return;
       if(q && !matchText(rec, q)){
         if(!(q === "무료" && freeish(c)) && !(q === "야간" && c.night)) return;
       }
@@ -2368,9 +2355,6 @@ var GA4_MEASUREMENT_ID = "";
     if(S.favOnly) return true;
     switch(S.cond){
       case "tonight": return eveningOpen(c);
-      case "wed": return hasNightOn(c, 3);
-      case "fri": return hasNightOn(c, 5);
-      case "sat": return hasNightOn(c, 6);
       case "free": return freeish(c);
       default: return true;
     }
