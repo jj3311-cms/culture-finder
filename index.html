@@ -2127,7 +2127,8 @@ var GA4_MEASUREMENT_ID = "";
     defs.forEach(function(c){
       var b = el("button", "chip", c.l);
       b.type = "button";
-      b.setAttribute("aria-pressed", (c.k === "fav" ? (S.favOnly ? "true" : "false") : (S.cond === c.k && !S.favOnly)) ? "true" : "false");
+      var isOn = (c.k === "fav") ? S.favOnly : (S.cond === c.k && !S.favOnly);   // ‘false’ 문자열도 참이 되던 버그
+      b.setAttribute("aria-pressed", isOn ? "true" : "false");
       b.dataset.cond = c.k;
       if(c.t) b.title = c.t;
       b.addEventListener("click", function(){
