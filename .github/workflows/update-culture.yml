@@ -34,6 +34,8 @@ jobs:
         env:
           KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
           CULTURE_API_KEY: ${{ secrets.CULTURE_API_KEY }}
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           DAYS: ${{ inputs.days || '120' }}
         run: python3 scripts/update_events.py --days "$DAYS"
 
