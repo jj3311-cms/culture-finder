@@ -1986,8 +1986,10 @@ details.help .body b{color:var(--ink)}
     $('#btnBackupBig').addEventListener('click', toggleBackupPanel);
     $('#btnBackupJson').addEventListener('click', function () { setBackupPanel(false); backupNow(); });
     $('#btnBackupCsv').addEventListener('click', function () { setBackupPanel(false); exportCSV(); });
-    // 패널 밖을 누르면 닫습니다.
+    // 패널 밖을 누르면 닫습니다(토스트의 '지금 백업' 단추로 연 경우는 예외).
     document.addEventListener('click', function (e) {
+      if (!backupPanelOpen && !importPanelOpen) return;
+      if (e.target && e.target.closest && e.target.closest('#toast')) return;
       if (backupPanelOpen) {
         var card = $('#backupCard');
         if (!card || !card.contains(e.target)) setBackupPanel(false);
