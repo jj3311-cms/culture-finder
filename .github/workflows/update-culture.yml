@@ -1,0 +1,51 @@
+name: 전시·공연 일정 갱신
+
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: '오늘부터 며칠 뒤까지 모을지 (기본 120)'
+        required: false
+        default: '120'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-culture
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 수집하고 index.html에 심기
+        env:
+          KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
+          CULTURE_API_KEY: ${{ secrets.CULTURE_API_KEY }}
+          DAYS: ${{ inputs.days || '120' }}
+        run: python3 scripts/update_events.py --days "$DAYS"
+
+      - name: 바뀐 것이 있을 때만 커밋·푸시
+        run: |
+          set -e
+          if git diff --quiet -- index.html events_cache.json; then
+            echo "변경 없음 — 커밋하지 않습니다."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html events_cache.json
+          git commit -m "전시·공연 일정 자동 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push
