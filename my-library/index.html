@@ -82,6 +82,14 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .status.ok{background:#EFF5EE;color:#2F5A38;border:1px solid #CFE0D0}
 .status.warn{background:#FCF1EA;color:#8C4325;border:1px solid #F0D6C6}
 .status b{font-weight:800}
+/* ISBN 없는 책(전시 도록·옛날 책) 직접 적기 */
+.manual-entry{width:100%;min-height:46px;margin-top:10px;padding:0 12px;font-size:15px;font-weight:800;letter-spacing:-.02em;
+  border-style:dashed;border-color:var(--accent-line);background:#FFFBF4;color:#6B4A2C;border-radius:12px}
+.manual-entry:hover{background:#FBF1E2;border-color:#D3B48D}
+.manual-note{display:flex;gap:8px;align-items:flex-start;background:#FFF6E7;border:1px dashed var(--accent-line);color:#6B4A2C;
+  border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700;line-height:1.45;margin-bottom:13px}
+.manual-note b{font-weight:850}
+.tag.manual{background:#FFF6E7;color:#8B5E34;border-color:#E7CFB0}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(139,94,52,.3);border-top-color:var(--accent);
   border-radius:50%;vertical-align:-2px;margin-right:7px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -122,6 +130,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   white-space:nowrap;line-height:1.35}
 .cat-row .cn .cm{color:var(--ink-2);font-weight:700;font-size:13px;letter-spacing:-.02em}
 .cat-row[data-cat="전문서적"] .bar > i{background:linear-gradient(90deg,#7A6A9B,#A496BE)}
+.cat-row[data-cat="학술논문"] .bar > i{background:linear-gradient(90deg,#4A6B82,#7C97A8)}
 .bar{height:9px;border-radius:99px;background:#F0E7D9;overflow:hidden}
 .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#BE8B5C);transition:width .35s ease}
 .cat-row[data-cat="기타도서"] .bar > i{background:linear-gradient(90deg,#A99C8B,#C6BCAD)}
@@ -176,7 +185,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(160deg,#EDDCC6,#D8BE9C);
   box-shadow:inset -3px 0 0 rgba(120,85,50,.18), 0 2px 6px -3px rgba(70,50,30,.5)}
-.b-main{min-width:0}
+.b-main{min-width:0;padding-bottom:26px}
 .b-title{font-weight:800;font-size:16px;line-height:1.35;margin-bottom:2px;word-break:keep-all}
 .b-meta{font-size:13.5px;color:var(--ink-2);margin-bottom:6px}
 .b-tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -187,7 +196,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .tag.unknown{background:#F3F0EC;color:#8A8175}
 .b-memo{margin-top:7px;font-size:13.5px;color:var(--ink-2);background:#FBF7F0;border-left:3px solid var(--accent-line);
   padding:6px 9px;border-radius:0 8px 8px 0;white-space:pre-wrap;word-break:break-word}
-.b-isbn{margin-top:6px;padding-right:104px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.b-isbn{margin-top:6px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .b-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .b-actions button{border:1px solid var(--line);background:#fff;border-radius:9px;font-size:12.5px;font-weight:700;
   padding:5px 9px;cursor:pointer;color:var(--ink-2)}
@@ -286,12 +295,18 @@ details.help .body b{color:var(--ink)}
           <input type="text" id="isbnInput" inputmode="numeric" autocomplete="off" placeholder="ISBN 13자리 직접 입력" aria-label="ISBN 입력">
           <button class="btn" id="btnLookup">조회</button>
         </div>
-        <p class="hint">바코드 아래 숫자를 그대로 입력해도 됩니다. (예: 9788937834790)</p>
+        <p class="hint">바코드 아래 숫자를 그대로 입력해도 됩니다. (예: 9788937834790)<br>전시 도록처럼 ISBN이 없는 책은 아래 버튼으로 직접 적으세요.</p>
+
+        <button type="button" class="btn manual-entry" id="btnManualEntry">✏️ ISBN 없는 책 직접 적기</button>
 
         <div class="status" id="lookupStatus" role="status" aria-live="polite"></div>
         <div class="dup" id="dupNote"></div>
 
         <form id="bookForm" hidden novalidate>
+          <div class="manual-note" id="manualNote" hidden>
+            <span aria-hidden="true">✏️</span>
+            <span><b>ISBN 없이 직접 적는 중</b>입니다. 제목만 적어도 담기고, 나머지는 아는 만큼만 적으면 됩니다.</span>
+          </div>
           <div class="preview">
             <div class="cover" id="previewCover"></div>
             <div>
@@ -435,14 +450,15 @@ details.help .body b{color:var(--ink)}
           <summary>이용 안내 · 백업 · 친구에게 보내기</summary>
           <div class="body">
             <p><b>1. 바코드 찍기</b> — 휴대폰 브라우저에서 여는 것을 권합니다. 처음 한 번 카메라 사용을 허용해 주세요. 카메라가 열리지 않으면 ISBN 13자리를 직접 입력해도 같은 결과가 나옵니다.</p>
-            <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문교양·자기계발·경제경영·전문서적 등 11개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
+            <p><b>1-1. ISBN 없는 책</b> — 전시 도록·옛날 책처럼 바코드가 없으면 <b>✏️ ISBN 없는 책 직접 적기</b>를 누르세요. 제목만 적으면 담기고, 저자·출판사·출판연도·분야·책값·구입일·책장·메모는 아는 만큼만 적으면 됩니다. 서재 목록에는 <b>✏️ ISBN 없음</b>으로 표시되고, 같은 제목·저자로 한 번 더 담을 때만 한 번 더 누르라고 물어봅니다. 백업(JSON·CSV)에도 그대로 담기고 복원됩니다.</p>
+            <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문교양·자기계발·경제경영·전문서적·학술논문 등 12개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
             <p><b>2-1. 책값</b> — 책값(원)은 선택 입력입니다. 통계 위쪽에 <b>총 책값</b>이, 분야별 줄 끝에 그 분야 책값 합계(예: <b>2권 · 38,000원</b>)가 함께 나옵니다. CSV·JSON 백업에도 책값이 함께 저장됩니다.</p>
             <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 백업</b>을 가끔 눌러 <b>📁 JSON 백업 저장</b>(복원용 원본) 또는 <b>📊 엑셀(CSV) 받기</b>(엑셀에서 열어보기) 중에서 골라 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
             <p><b>4. 다른 기기로 옮기기</b> — 내려받은 <b>JSON</b>은 <b>📥 책 목록 가져오기 (복원)</b> → <b>📂 JSON 파일 복원</b>으로, <b>CSV</b>는 같은 버튼의 <b>⬆️ 엑셀(CSV) 가져오기</b>로 불러오면 그대로 복원됩니다. 이미 있는 ISBN은 건너뜁니다.</p>
             <p><b>5. 친구에게 보내기</b> — 이 HTML 파일 하나만 보내면 됩니다. 설치도, 회원가입도 없습니다. (책 정보 조회와 표지 그림은 인터넷이 필요합니다.)</p>
           </div>
         </details>
-        <p class="fineprint">ISBN 책 정리기 v1.1 · 기록은 이 브라우저에만 저장됩니다 · CSV·JSON으로 백업하세요</p>
+        <p class="fineprint">ISBN 책 정리기 v1.0 · <span id="updatedAt">2026.12.11</span> · 기록은 이 브라우저에만 저장됩니다 · CSV·JSON으로 백업하세요</p>
     </div>
 
   </div>
@@ -530,7 +546,7 @@ details.help .body b{color:var(--ink)}
   // 본인 키가 있으면 아래에 넣으면 v1 API가 자동으로 함께 쓰입니다.
   var GOOGLE_BOOKS_KEY = '';
 
-  // 11개 분야 이름은 모두 한글 4글자로 맞춥니다(통계·드롭다운·배지가 같은 폭으로 정렬됩니다).
+  // 12개 분야 이름은 모두 한글 4글자로 맞춥니다(통계·드롭다운·배지가 같은 폭으로 정렬됩니다).
   var CATEGORIES = [
     { key: '인문교양', label: '인문교양', emoji: '📖' },
     { key: '자기계발', label: '자기계발', emoji: '🌱' },
@@ -542,6 +558,7 @@ details.help .body b{color:var(--ink)}
     { key: '과학기술', label: '과학기술', emoji: '🔬' },
     { key: '건강취미', label: '건강취미', emoji: '🍀' },
     { key: '전문서적', label: '전문서적', emoji: '🎓' },
+    { key: '학술논문', label: '학술논문', emoji: '📄' },
     { key: '기타도서', label: '기타도서', emoji: '📚' }
   ];
   var CAT_KEYS = CATEGORIES.map(function (c) { return c.key; });
@@ -557,7 +574,8 @@ details.help .body b{color:var(--ink)}
     '예술': '예술건축', '건축': '예술건축',
     '과학': '과학기술', '과학it': '과학기술', 'it': '과학기술',
     '건강': '건강취미', '취미': '건강취미',
-    '기타': '기타도서', '일반': '기타도서', '미분류': '기타도서'
+    '기타': '기타도서', '일반': '기타도서', '미분류': '기타도서',
+    '논문': '학술논문', '학술': '학술논문', '학술지': '학술논문', '학회지': '학술논문', '저널': '학술논문', '연구보고서': '학술논문'
   };
   function catKeyOf(v) {
     return String(v == null ? '' : v).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
@@ -587,7 +605,9 @@ details.help .body b{color:var(--ink)}
     '과학기술': ['과학','물리','화학','생물','수학','천문','우주','뇌','인공지능','컴퓨터','프로그래밍','데이터','알고리즘','인터넷','기술','반도체','로봇','유전자','기후','에너지','코딩','수리'],
     '건강취미': ['건강','요리','레시피','여행','운동','등산','골프','낚시','원예','반려','다이어트','의학','병원','치유','수면','산책','커피','자전거','파크골프','캠핑','정원','밥상'],
     // 전공·학술– 전문 도서. 너무 흔한 낱말은 넣지 않습니다(일반 교양서 오분류 방지).
-    '전문서적': ['전문서적','전공서','전공','학술','학술서','논문','개론','교과서','법학','민법','형법','상법','행정법','소송법','헌법학','법해설','의학','내과학','외과학','해부학','병리학','약학','간호학','치의학','한의학','수의학','공학','기계공학','전자공학','토목공학','화학공학','행정학','정책학','경제학','회계학','세무학','통계학','재무학']
+    '전문서적': ['전문서적','전공서','전공','학술서','개론','교과서','법학','민법','형법','상법','행정법','소송법','헌법학','법해설','의학','내과학','외과학','해부학','병리학','약학','간호학','치의학','한의학','수의학','공학','기계공학','전자공학','토목공학','화학공학','행정학','정책학','경제학','회계학','세무학','통계학','재무학'],
+    // 학술논문 – 학회지·연구보고서·학위논문처럼 '논문' 성격이 분명한 자료
+    '학술논문': ['학술논문','연구논문','논문','학위논문','석사학위','박사학위','학회지','학술지','논총','학보','연구보고서','연구보고','저널','프리프린트','preprint','journal','thesis','dissertation','proceedings']
   };
   var EN_MAP = {
     'philosophy':'인문교양','psychology':'인문교양','religion':'인문교양','language arts & disciplines':'인문교양','literary criticism':'문학소설',
@@ -599,10 +619,17 @@ details.help .body b{color:var(--ink)}
     'medical':'건강취미','health & fitness':'건강취미','cooking':'건강취미','travel':'건강취미','sports & recreation':'건강취미',
     'gardening':'건강취미','crafts & hobbies':'건강취미','house & home':'건강취미','biography & autobiography':'역사문화',
     'textbooks':'전문서적','study aids':'전문서적','reference':'전문서적','jurisprudence':'전문서적','public administration':'전문서적',
+    'journals':'학술논문','periodicals':'학술논문','dissertations':'학술논문','thesis':'학술논문','academic theses':'학술논문','scholarly':'학술논문',
     'nursing':'전문서적','medicine':'전문서적','engineering':'전문서적','accounting':'전문서적'
   };
   // Open Library에는 거의 모든 책에 'History'가 붙어 있어 분류 근거로 쓰면 안 됩니다.
   var NOISE_SUBJECTS = ['history','non-fiction','nonfiction','general','korea','korean','korean literature','juvenile','adult','miscellanea'];
+  // 제목에 이 낱말이 있으면 자료 성격이 분명한 것으로 봅니다.
+  // 소개글에는 '~하도록'처럼 같은 글자가 흔히 나와서, 제목·부제만 보고 더합니다.
+  var TITLE_STRONG = [
+    { cat: '학술논문', bonus: 8, words: ['논문','학회지','학술지','논총','학보','연구보고서','연구보고','학위','저널','thesis','dissertation','journal','proceedings','preprint'] },
+    { cat: '예술건축', bonus: 6, words: ['도록','특별전','기획전','소장품'] }
+  ];
   var PUBLISHER_HINTS = [
     { words: ['문학동네','민음사','창비','은행나무','한겨레출판','자음과모음','문예중앙','작가정신'], cat: '문학소설' },
     { words: ['아르테','arte','클래식'], cat: '예술건축' },
@@ -628,6 +655,7 @@ details.help .body b{color:var(--ink)}
     deletingId: null,
     pending: null,        // 조회해 온 책(저장 전)
     dupArmed: false,      // 중복 경고 후 한 번 더 누른 상태
+    manualCatTouched: false, // 직접 적기에서 분야를 손수 고쳤는가
     fromScan: false,
     backupAt: 0,          // 마지막 백업 시각(ms)
     changedAt: 0          // 마지막으로 목록이 바뀐 시각(ms)
@@ -889,6 +917,10 @@ details.help .body b{color:var(--ink)}
     // 2) 제목 · 부제 · 출판사 · 소개글
     scoreText(score, (book.title || '') + ' ' + (book.subtitle || ''), 4);
     scoreText(score, book.description || '', 1);
+    var titleLow = ((book.title || '') + ' ' + (book.subtitle || '')).toLowerCase();
+    TITLE_STRONG.forEach(function (g) {
+      if (g.words.some(function (w) { return titleLow.indexOf(w) !== -1; })) score[g.cat] += g.bonus;
+    });
     var pub = (book.publisher || '').toLowerCase();
     PUBLISHER_HINTS.forEach(function (p) {
       if (p.words.some(function (w) { return pub.indexOf(w) !== -1; })) score[p.cat] += 2;
@@ -1139,8 +1171,28 @@ details.help .body b{color:var(--ink)}
 
   function showForm(empty, book) {
     state.pending = book || { coverCandidates: [] };
+    $('#manualNote').hidden = true;
     fillForm(state.pending);
     if (!empty) $('#fTitle').focus({ preventScroll: true });
+  }
+
+  // ISBN이 없는 책(전시 도록·옛날 책)을 빈 폼에 직접 적습니다.
+  function openManualForm() {
+    state.fromScan = false;
+    state.dupArmed = false;
+    state.manualCatTouched = false;
+    $('#isbnInput').value = '';
+    $('#dupNote').className = 'dup';
+    $('#dupNote').innerHTML = '';
+    clearStatus();
+    state.pending = { coverCandidates: [] };
+    fillForm(state.pending);
+    $('#manualNote').hidden = false;
+    $('#btnSave').textContent = '내 서재에 추가';
+    setStatus('ok', '✏️ ISBN 없이 직접 적는 중입니다.');
+    var form = $('#bookForm');
+    if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#fTitle').focus({ preventScroll: true });
   }
 
   function checkDuplicate(isbn) {
@@ -1148,11 +1200,31 @@ details.help .body b{color:var(--ink)}
     return state.books.filter(function (b) { return b.isbn === isbn; });
   }
 
-  function updateDupNote() {
-    var isbn = normISBN($('#isbnInput').value);
-    var dups = checkDuplicate(isbn);
+  // ISBN이 없는 책은 제목+저자로 '같은 책'인지 살봈봅니다(저장은 책마다 다른 id로 하므로 서로 덮이지 않습니다).
+  function titleKey(s) {
+    // 글자·숫자만 남겨서 《》·띄어쓰기·문장부호 차이는 같은 책으로 봅니다.
+    return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  }
+  function authorKey(authors) {
+    return (authors || []).map(function (s) { return titleKey(s); }).filter(Boolean).sort().join('|');
+  }
+  function findDuplicates(isbn, title, authors) {
+    var code = normISBN(isbn);
+    if (code) return checkDuplicate(code);
+    var t = titleKey(title);
+    if (!t) return [];
+    var a = authorKey(authors);
+    return state.books.filter(function (b) {
+      if (b.isbn) return false;
+      if (titleKey(b.title) !== t) return false;
+      if (a && authorKey(b.authors)) return authorKey(b.authors) === a;
+      return true;
+    });
+  }
+
+  function setDupNote(dups, noIsbn) {
     var note = $('#dupNote');
-    if (!isbn || !dups.length) {
+    if (!dups || !dups.length) {
       note.className = 'dup';
       note.innerHTML = '';
       state.dupArmed = false;
@@ -1161,9 +1233,15 @@ details.help .body b{color:var(--ink)}
     }
     var names = dups.slice(0, 2).map(function (b) { return '《' + esc(b.title) + '》'; }).join(', ');
     note.className = 'dup show';
-    note.innerHTML = '이미 서재에 있는 책입니다 — ' + names + (dups.length > 2 ? ' 외 ' + (dups.length - 2) + '권' : '') +
+    note.innerHTML = (noIsbn ? '같은 제목·저자의 책이 이미 있습니다 — ' : '이미 서재에 있는 책입니다 — ') + names +
+      (dups.length > 2 ? ' 외 ' + (dups.length - 2) + '권' : '') +
       ' (' + dups.length + '권). 한 권 더 담으려면 <b>한 번 더</b> 눌러 주세요.';
     $('#btnSave').textContent = state.dupArmed ? '한 번 더 누르면 담깁니다' : '한 권 더 담기';
+  }
+
+  function updateDupNote() {
+    var isbn = normISBN($('#isbnInput').value);
+    setDupNote(findDuplicates(isbn), false);
   }
 
   function doLookup(rawIsbn, opts) {
@@ -1247,6 +1325,7 @@ details.help .body b{color:var(--ink)}
 
   function resetForm() {
     $('#bookForm').hidden = true;
+    $('#manualNote').hidden = true;
     $('#isbnInput').value = '';
     ['#fTitle', '#fAuthor', '#fPublisher', '#fYear', '#fShelf', '#fMemo', '#fDate', '#fPrice'].forEach(function (s) { $(s).value = ''; });
     $('#fUnknown').checked = false;
@@ -1258,6 +1337,7 @@ details.help .body b{color:var(--ink)}
     $('#previewSrc').textContent = '';
     state.pending = null;
     state.dupArmed = false;
+    state.manualCatTouched = false;
     clearStatus();
     updateDupNote();
   }
@@ -1270,10 +1350,11 @@ details.help .body b{color:var(--ink)}
       $('#fTitle').focus();
       return;
     }
-    var dups = checkDuplicate(data.isbn);
+    // ISBN이 있으면 ISBN로, 없으면 제목+저자로 이미 담은 책인지 살폅니다.
+    var dups = findDuplicates(data.isbn, data.title, data.authors);
     if (dups.length && !state.dupArmed) {
       state.dupArmed = true;
-      updateDupNote();
+      setDupNote(dups, !data.isbn);
       toast('이미 있는 책이에요. 한 번 더 누르면 한 권 더 담깁니다.');
       return;
     }
@@ -1285,7 +1366,7 @@ details.help .body b{color:var(--ink)}
       shelf: data.shelf, memo: data.memo, price: data.price, addedAt: new Date().toISOString()
     };
     // 같은 ISBN을 한 번 더 담을 때 표지 중복 요청을 줄이기 위해 첫 책의 표지를 재사용
-    if (!book.coverCandidates.length && dups.length) book.coverCandidates = dups[0].coverCandidates || [];
+    if (book.isbn && !book.coverCandidates.length && dups.length) book.coverCandidates = dups[0].coverCandidates || [];
 
     state.books.unshift(book);
     if (!save()) { state.books.shift(); return; }
@@ -1516,6 +1597,7 @@ details.help .body b{color:var(--ink)}
       if (b.purchaseUnknown || !b.purchasedAt) tags += '<span class="tag unknown">구입일 미상</span>';
       else tags += '<span class="tag date">' + esc(fmtDate(b.purchasedAt)) + ' 구입</span>';
       if (b.shelf) tags += '<span class="tag">' + esc(b.shelf) + '</span>';
+      if (!b.isbn) tags += '<span class="tag manual">✏️ ISBN 없음</span>';
       if (priceOf(b)) tags += '<span class="tag price">' + esc(fmtWon(priceOf(b))) + '</span>';
       var meta = [(b.authors || []).join(', '), b.publisher, b.year].filter(Boolean).join(' · ') || '저자·출판사 정보 없음';
       return '<li class="book' + (b.id === state.lastAddedId ? ' fresh' : '') + '" data-id="' + esc(b.id) + '">' +
@@ -1633,20 +1715,29 @@ details.help .body b{color:var(--ink)}
         idx.added = find(['등록일', 'added']);
         if (idx.title === -1) { toast('제목 열을 찾지 못했어요. 이 앱에서 내려받은 CSV를 사용해 주세요.'); return; }
 
-        var have = {};
-        state.books.forEach(function (b) { if (b.isbn) have[b.isbn] = true; });
+        var have = {}, haveTitle = {};
+        state.books.forEach(function (b) {
+          if (b.isbn) have[b.isbn] = true;
+          else haveTitle[titleKey(b.title) + '|' + authorKey(b.authors)] = true;
+        });
         var added = 0, skipped = 0;
         rows.slice(1).forEach(function (r) {
           var get = function (k) { return k >= 0 && r[k] != null ? String(r[k]).trim() : ''; };
           var isbn = normISBN(get(idx.isbn));
           var title = get(idx.title);
           if (!title) return;
+          var authors = get(idx.author).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
           if (isbn && have[isbn]) { skipped += 1; return; }
+          var tkey = '';
+          if (!isbn) {                       // ISBN 없는 책은 제목+저자로 중복을 가립니다
+            tkey = titleKey(title) + '|' + authorKey(authors);
+            if (haveTitle[tkey]) { skipped += 1; return; }
+          }
           var unknown = /^(y|yes|true|1|미상)$/i.test(get(idx.unknown));
           var date = get(idx.date).slice(0, 10);
           state.books.push({
             id: uid(), isbn: isbn, title: title,
-            authors: get(idx.author).split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+            authors: authors,
             publisher: get(idx.publisher), year: get(idx.year),
             category: normalizeCat(get(idx.category)),
             coverCandidates: [],
@@ -1657,6 +1748,7 @@ details.help .body b{color:var(--ink)}
             addedAt: get(idx.added) ? get(idx.added) + 'T00:00:00.000Z' : new Date().toISOString()
           });
           if (isbn) have[isbn] = true;
+          else if (tkey) haveTitle[tkey] = true;
           added += 1;
         });
         save();
@@ -1674,7 +1766,7 @@ details.help .body b{color:var(--ink)}
   function exportJSON() {
     if (!state.books.length) { toast('백업할 책이 없습니다.'); return; }
     var payload = {
-      app: 'naeseoja', appName: '내 서재 · ISBN 책 정리기', version: '1.1',
+      app: 'naeseoja', appName: '내 서재 · ISBN 책 정리기', version: '1.0',
       exportedAt: new Date().toISOString(), count: state.books.length, books: state.books
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -1908,6 +2000,7 @@ details.help .body b{color:var(--ink)}
     fillCategorySelect($('#eCategory'));
 
     $('#btnScan').addEventListener('click', openScan);
+    $('#btnManualEntry').addEventListener('click', openManualForm);
     $('#scanClose').addEventListener('click', closeScan);
     $('#scanAgain').addEventListener('click', function () { closeScan(); setTimeout(openScan, 120); });
     $('#scanManual').addEventListener('click', function () {
@@ -1933,7 +2026,17 @@ details.help .body b{color:var(--ink)}
       $('#fDate').disabled = this.checked;
       if (this.checked) $('#fDate').value = '';
     });
-    $('#fTitle').addEventListener('input', renderPreview);
+    $('#fTitle').addEventListener('input', function () {
+      renderPreview();
+      // 직접 적기일 때는 제목을 보고 분야를 미리 골라 둡니다(손수 고르면 그 뒤로는 건드리지 않습니다).
+      if (!$('#manualNote').hidden && !state.manualCatTouched) {
+        var t = this.value.trim();
+        if (t) $('#fCategory').value = classify({ title: t });
+      }
+    });
+    $('#fCategory').addEventListener('change', function () {
+      if (!$('#manualNote').hidden) state.manualCatTouched = true;
+    });
     $('#fAuthor').addEventListener('input', renderPreview);
     $('#fPublisher').addEventListener('input', renderPreview);
     $('#fYear').addEventListener('input', renderPreview);
@@ -2063,12 +2166,13 @@ details.help .body b{color:var(--ink)}
     addBook: addBook,
     exportCSV: exportCSV,
     exportJSON: exportJSON,
+    openManualForm: openManualForm,
     openBackupPanel: openBackupPanel,
     setBackupPanel: setBackupPanel,
     setImportPanel: setImportPanel,
     parsePrice: parsePrice,
     fmtWon: fmtWon,
-    version: '1.1'
+    version: '1.0'
   };
 })();
 </script>
