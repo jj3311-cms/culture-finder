@@ -1051,7 +1051,7 @@ var GA4_MEASUREMENT_ID = "";
       <div class="stats" id="stats" aria-live="polite"></div>
       <section class="real-today" id="realTodayBox" hidden>
         <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
-        <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 전체 · 날짜)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요.</span></p>
+        <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 날짜 · 전체)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요.</span></p>
         <div class="ev-filter">
           <div class="search ev-search">
             <span class="mag" aria-hidden="true">⌕</span>
@@ -1065,6 +1065,9 @@ var GA4_MEASUREMENT_ID = "";
               <span class="dt-label" id="evDateLabel">날짜 선택</span>
               <input type="date" id="evDate" aria-label="날짜 직접 선택">
             </label>
+          </div>
+          <div class="ev-period-row ev-period-row-all">
+            <div class="chips" id="evPeriodChipsAll" role="group" aria-label="기간 선택 — 전체"></div>
             <button type="button" class="ev-date-x" id="evDateClear" hidden>✕ 날짜 해제</button>
           </div>
           <div class="row-label">유형</div>
@@ -2831,9 +2834,13 @@ var GA4_MEASUREMENT_ID = "";
     var qi = $("evQ");
     if(qi && qi.value !== (S.evQ || "")) qi.value = S.evQ || "";
 
-    var pc = $("evPeriodChips"); pc.textContent = "";
+    var pc = $("evPeriodChips"); if(pc) pc.textContent = "";
+    var pa = $("evPeriodChipsAll"); if(pa) pa.textContent = "";
+    /* 첫 줄: 오늘 · 이번 주말 · 📅 날짜 선택 / 둘째 줄: 전체 (자리가 정해져 좁은 화면에서도 ‘전체’가 첫 줄을 밀어내지 않는다) */
     EV_PERIODS.forEach(function(o){
-      evChip(pc, o.l, evFiltered(kind, o.k, q).length, function(){
+      var box = (o.k === "all" && pa) ? pa : pc;
+      if(!box) return;
+      evChip(box, o.l, evFiltered(kind, o.k, q).length, function(){
         S.evPeriod = o.k; S.evDate = ""; S.evPage = 1; renderRealToday();   // 기간 버튼을 누르면 날짜 지정은 풀린다
       }, p === o.k, "period", o.k);
     });
