@@ -62,6 +62,8 @@
        color:#6f6a60;padding:10px 4px;border-radius:10px;cursor:pointer;line-height:1.25;min-width:0;
        font-size:clamp(10.4px,3vw,13px);letter-spacing:-.015em}
   .tab .tl{display:block;white-space:nowrap}
+  .tab .ti{font-style:normal}
+  @media(max-width:400px){ .tab .ti{display:none} }
   .tab[aria-selected="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(29,36,48,.12)}
   .tab small{display:block;font-size:10.5px;font-weight:600;color:#9a948a;margin-top:2px}
   .tab[aria-selected="true"] small{color:var(--gold)}
@@ -516,9 +518,9 @@
     <div id="previewBar"></div>
 
     <div class="tabs" role="tablist" aria-label="보기 선택">
-      <button class="tab" id="tabAll" role="tab" aria-selected="true" aria-controls="viewAll" data-view="all"><span class="tl">🏛️ 전국 시설 찾기</span><small id="tabAllSub">시·도 → 시·군·구</small></button>
-      <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today"><span class="tl">🎫 전시·공연 일정</span><small id="tabTodaySub">—</small></button>
-      <button class="tab" id="tabStats" role="tab" aria-selected="false" aria-controls="viewStats" data-view="stats"><span class="tl">📊 현황</span><small id="tabStatsSub">전시·공연 요약</small></button>
+      <button class="tab" id="tabAll" role="tab" aria-selected="true" aria-controls="viewAll" data-view="all"><span class="tl"><span class="ti">🏛️</span> 전국 시설 찾기</span><small id="tabAllSub">시·도 → 시·군·구</small></button>
+      <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today"><span class="tl"><span class="ti">🎫</span> 전시·공연 일정</span><small id="tabTodaySub">—</small></button>
+      <button class="tab" id="tabStats" role="tab" aria-selected="false" aria-controls="viewStats" data-view="stats"><span class="tl"><span class="ti">📊</span> 현황</span><small id="tabStatsSub">전시·공연 요약</small></button>
     </div>
   </header>
 
