@@ -15,7 +15,7 @@ https://jj3311-cms.github.io/culture-finder/
 
 1. `scripts/fetch_culture_events.py` — 21개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관)를 새로 수집해 `events_cache.json` 생성
 2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음
-3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META` 두 줄만 교체(화면·스크립트·스타일은 그대로)
+3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 교체(화면·스크립트·스타일은 그대로)
 4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영)
 
 ### 수집 데이터 정규화 규칙 (`scripts/culture_normalize.py`)
@@ -35,6 +35,30 @@ https://jj3311-cms.github.io/culture-finder/
 ‘수집 → 반영’ 수치가 이 값으로 설명된다.
 
 수동 실행: Actions 탭 → “전시·공연 일정 갱신” → Run workflow
+
+### 🔥 핫토픽 탭 (`scripts/hot_topics.json`)
+
+상단 네 번째 탭 `🔥 핫토픽`의 카드 목록은 손으로 고른 큐레이션이다. 원본은
+`scripts/hot_topics.json` 한 파일이고, `scripts/embed.py`가 `HOT_TOPICS_EMB` 한 줄로 심는다.
+화면은 그 데이터를 그리기만 하므로, 목록을 바꾸려면 JSON만 고치고 `python3 scripts/embed.py`를 돌리면 된다.
+
+- 선정 기준 네 가지: ① 흥행·화제성 ② 시기성(D-14) ③ SNS 화제 픽 ④ 지역 균형(서울 밖 2~3건 이상)
+- 카드 한 건의 필드: `title` `subtitle` `venue` `region` `kind` `period` `point`(1줄 화제 포인트)
+  `poster`(공식 포스터 URL) `link`·`link_label`(기관 안내) `news`·`news_label`(근거 기사)
+  `badges`(`흥행 화제`·`마감 임박`·`지역 대표`·`SNS 픽`) `match`{`title`,`venue`}(검색기 일정 찾기용)
+- `match`는 `EVENTS_EMB`에서 그 일정을 찾아 ‘상세 보기’ 모달로 이어 준다.
+  제목은 정확히, 기관명은 부분 일치로 본다. 못 찾으면 기관 상세 → 그래도 없으면 일정 탭 검색으로 넘긴다.
+- 끝난 전시(`end` < 오늘)는 화면에서 자동으로 빠지고, 남은 건수만 탭에 표시된다.
+  그래서 오래 두면 카드가 줄어드니, 주기적으로 `updated_at`과 목록을 손보고 `point`의 근거도 새 기사로 바꾼다.
+- `poster`는 기관 서버를 그대로 가리킨다(사본을 저장소에 넣지 않는다). 이미지가 막히면 카드에 ‘포스터 준비 중’만 뜬다.
+- 사본 테스트: `embed.py`는 `.tmp` 사본에 먼저 쓰고, 세 블록 JSON 복원·데이터 밖 글자 동일·
+  `#viewHot`·`#tabHot`·`#hotGrid` 틀 유지를 확인한 뒤에만 원본을 바꾼다.
+
+### 방문자 관심 통계(GA4) 자리
+
+`index.html` 맨 위 `var GA4_MEASUREMENT_ID = "";` 에 측정 ID(`G-XXXXXXXXXX`)를 넣으면 그때부터 켜진다.
+비어 있으면 외부 스크립트를 부르지 않고 `trackEvent()`도 아무 것도 하지 않는다(콘솔 오류·요청 0건).
+연결된 이벤트: `tab_switch` `item_click` `venue_click` `hot_topic_click` `filter_click`.
 
 ### 필요한 Secrets
 
