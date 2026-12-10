@@ -566,10 +566,27 @@
 
   /* ── 상수 ────────────────────────────────────────────── */
   var DOW = ["일","월","화","수","목","금","토"];
-  var SIDO_ORDER = ["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주"];
+  var SIDO_ORDER = ["서울","전남광주","부산","대구","인천","대전","울산","세종","경기","강원","충북","충남","전북","경북","경남","제주"];   // 특별시→통합특별시→광역시→특별자치시→도→특별자치도
   var SIDO_FULL = {"서울":"서울특별시","부산":"부산광역시","대구":"대구광역시","인천":"인천광역시","광주":"광주광역시",
     "대전":"대전광역시","울산":"울산광역시","세종":"세종특별자치시","경기":"경기도","강원":"강원특별자치도",
-    "충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","전남":"전라남도","경북":"경상북도","경남":"경상남도","제주":"제주특별자치도"};
+    "충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","전남":"전라남도","경북":"경상북도","경남":"경상남도","제주":"제주특별자치도",
+    "전남광주":"전남광주"};
+  /* 전남광주 통합(2026-07-01 시행 《전남광주통합특별시 설치를 위한 특별법》): 데이터의 sido(광주/전남)는 그대로 두고
+     버튼·필터만 한 묶음으로 다룬다. (지역 배지·카드 표기는 원래 값 ‘광주’·‘전남’ 유지) */
+  var SIDO_GROUP = {"광주":"전남광주","전남":"전남광주"};
+  /* 전남광주 하위 27개 시·군·구는 행정표준코드 ‘시 → 구 → 군’ 순서 고정 */
+  var SIDO_SUB_ORDER = {"전남광주":[
+    "목포시","여수시","순천시","나주시","광양시",
+    "광주 동구","광주 서구","광주 남구","광주 북구","광주 광산구",
+    "담양군","곡성군","구례군","고흥군","보성군","화순군","장흥군","강진군","해남군","영암군",
+    "무안군","함평군","영광군","장성군","완도군","진도군","신안군"]};
+  function sidoGroupOf(rec){ return SIDO_GROUP[rec.sido] || rec.sido || ""; }
+  function districtOf(rec){ var d = rec.sigungu || "기타"; return (rec.sido === "광주") ? "광주 " + d : d; }
+  function districtRank(rec){
+    var g = SIDO_GROUP[rec.sido]; if(!g) return -1;
+    var i = (SIDO_SUB_ORDER[g] || []).indexOf(districtOf(rec));
+    return i < 0 ? 999 : i;
+  }
   var METRO = {"서울":1,"부산":1,"대구":1,"인천":1,"광주":1,"대전":1};   // 역명 표시 허용 대도시
   var TYPES = [{k:"전체",l:"전체"},{k:"미술관",l:"미술관"},{k:"박물관",l:"박물관"},{k:"문예회관",l:"문예회관"}];
   var TYPE_LABEL = {1:"박물관",2:"미술관",3:"문예회관"};
@@ -968,7 +985,9 @@
     var bits = [];
     if(rec.sido) bits.push(rec.sido);
     if(rec.cur){
-      if(rec.cur.district) bits.push(rec.cur.district);
+      var cd = rec.cur.district || "";
+      if(cd && rec.sido && cd.indexOf(rec.sido) === 0) cd = cd.slice(rec.sido.length).trim();   // ‘광주 광주 동구’ 중복 방지
+      if(cd) bits.push(cd);
       if(METRO[rec.sido] && rec.cur.station) bits.push(rec.cur.station);
     } else {
       bits.push(rec.sigungu);
@@ -1154,7 +1173,7 @@
     all.addEventListener("click", function(){ S.sido = ""; S.sigungu = ""; S.page = 1; syncSido(); renderAll(); });
     box.appendChild(all);
     SIDO_ORDER.forEach(function(sd){
-      var n = ALL.filter(function(r){ return r.sido === sd; }).length;
+      var n = ALL.filter(function(r){ return sidoGroupOf(r) === sd; }).length;
       var b = el("button", "sido", "");
       b.type = "button";
       b.appendChild(el("b", null, sd));
@@ -1178,10 +1197,18 @@
     box.textContent = "";
     if(!S.sido){ wrap.hidden = true; return; }
     wrap.hidden = false;
-    var list = ALL.filter(function(r){ return r.sido === S.sido; });
-    var counts = {};
-    list.forEach(function(r){ counts[r.sigungu || "기타"] = (counts[r.sigungu || "기타"] || 0) + 1; });
-    var names = Object.keys(counts).sort(function(a,b){ return a.localeCompare(b, "ko"); });
+    var list = ALL.filter(function(r){ return sidoGroupOf(r) === S.sido; });
+    var entries = {}, names = [];
+    list.forEach(function(r){
+      var nm = districtOf(r);
+      if(!entries[nm]){ entries[nm] = {rank:districtRank(r), n:0}; names.push(nm); }
+      entries[nm].n++;
+    });
+    names.sort(function(a,b){
+      var ra = entries[a].rank, rb = entries[b].rank;
+      if(ra !== rb) return ra - rb;                    // 전남광주: 시(5) → 구(5) → 군(17) 공식 순서
+      return a.localeCompare(b, "ko");                 // 다른 시·도/同순서는 가나다순
+    });
     var allBtn = el("button", "chip", "전체");
     allBtn.type = "button";
     allBtn.setAttribute("aria-pressed", S.sigungu === "" ? "true" : "false");
@@ -1190,7 +1217,7 @@
     names.forEach(function(nm){
       var b = el("button", "chip", nm);
       b.type = "button";
-      b.appendChild(el("span", "n", String(counts[nm])));
+      b.appendChild(el("span", "n", String(entries[nm].n)));
       b.setAttribute("aria-pressed", S.sigungu === nm ? "true" : "false");
       b.addEventListener("click", function(){
         S.sigungu = (S.sigungu === nm ? "" : nm); S.page = 1; renderAll();
@@ -1288,10 +1315,15 @@
     rec._h = parts.join(" ").toLowerCase();
     return rec._h;
   }
+  var SIDO_ALIAS = {"전남광주":1,"전남광주통합특별시":1,"광주특별시":1};   // 통합 시·도 이름·약칭
+  function matchText(rec, q){
+    if(SIDO_ALIAS[q]) return sidoGroupOf(rec) === "전남광주";
+    return haystack(rec).indexOf(q) !== -1;
+  }
   function matchQuery(rec, q){
     if(q === "무료") return rec.free === 1;
     if(q === "야간" || q === "야간개관") return rec.ncode === 1;
-    return haystack(rec).indexOf(q) !== -1;
+    return matchText(rec, q);
   }
   function matchCondB(rec, q){
     if(S.favOnly) return isFav(rec.key);
@@ -1315,17 +1347,19 @@
     var q = S.q.trim().toLowerCase();
     var list = ALL.filter(function(rec){
       if(rec.status === 1 && !$("closedToggle").checked) return false;
-      if(S.sido && rec.sido !== S.sido) return false;
-      if(S.sigungu && (rec.sigungu || "") !== S.sigungu) return false;
+      if(S.sido && sidoGroupOf(rec) !== S.sido) return false;
+      if(S.sigungu && districtOf(rec) !== S.sigungu) return false;
       if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return false;
       if(q && !matchQuery(rec, q)) return false;
       if(!matchCondB(rec, q)) return false;
       return true;
     });
     list.sort(function(a,b){
-      var ia = SIDO_ORDER.indexOf(a.sido), ib = SIDO_ORDER.indexOf(b.sido);
+      var ia = SIDO_ORDER.indexOf(sidoGroupOf(a)), ib = SIDO_ORDER.indexOf(sidoGroupOf(b));
       if(ia !== ib) return ia - ib;
-      var sa = (a.sigungu||""), sb = (b.sigungu||"");
+      var ra = districtRank(a), rb = districtRank(b);   // 전남광주: 시·구·군 공식 순서
+      if(ra !== rb) return ra - rb;
+      var sa = districtOf(a), sb = districtOf(b);
       if(sa !== sb) return sa.localeCompare(sb, "ko");
       return a.name.localeCompare(b.name, "ko");
     });
@@ -1354,8 +1388,8 @@
       if(qCntB.parentNode) qCntB.parentNode.classList.toggle("has-q", !!q);
     }
     var hiddenClosed = ALL.filter(function(r){
-      return r.status === 1 && !$("closedToggle").checked && (!S.sido || r.sido === S.sido) &&
-        (!S.sigungu || (r.sigungu||"") === S.sigungu) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (!q || matchQuery(r, q));
+      return r.status === 1 && !$("closedToggle").checked && (!S.sido || sidoGroupOf(r) === S.sido) &&
+        (!S.sigungu || districtOf(r) === S.sigungu) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (!q || matchQuery(r, q));
     }).length;
     if(hiddenClosed) rl.appendChild(document.createTextNode(" · 휴관 중 " + hiddenClosed + "곳 제외"));
   }
@@ -1466,7 +1500,7 @@
       if(!rec) return;
       if(S.type !== "전체" && (TYPE_LABEL[rec.type] || "") !== S.type) return;
       if(S.region !== "전체" && regionOf(rec) !== S.region) return;
-      if(q && haystack(rec).indexOf(q) === -1){
+      if(q && !matchText(rec, q)){
         if(!(q === "무료" && freeish(c)) && !(q === "야간" && c.night)) return;
       }
       if(S.favOnly && !isFav(rec.key)) return;
