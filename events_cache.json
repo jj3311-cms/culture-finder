@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-10T19:30:04+09:00",
+ "generated_at": "2026-12-10T19:35:09+09:00",
  "generator": "fetch_culture_events.py",
  "window": {
   "from": "2026-12-10",
@@ -220,9 +220,9 @@
    "url": "https://data.seoul.go.kr/dataList/OA-15486/S/1/datasetView.do",
    "status": "failed",
    "count": 0,
-   "message": "호출 실패(1~1000): <urlopen error [Errno 111] Connection refused>",
+   "message": "호출 실패(1~1000): 8088 포트 접속 차단 — 이 환경에서는 받을 수 없고, 8088이 열린 GitHub Actions에서 자동 수집됩니다",
    "fetched_at": null,
-   "elapsed_s": 0.1
+   "elapsed_s": 0.0
   }
  ],
  "events": [

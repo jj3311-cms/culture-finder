@@ -1775,7 +1775,11 @@ def collect_seoul(days, verbose=True):
         try:
             data = json.loads(fetch(url, encoding="utf-8", timeout=15, retries=0))
         except Exception as e:                 # noqa: BLE001 (8088 차단 포함)
-            errors.append("호출 실패(%d~%d): %s" % (first, first + SEOUL_ROWS - 1, e))
+            msg = str(e)
+            if "Connection refused" in msg or "timed out" in msg or "Errno 111" in msg:
+                msg = ("8088 포트 접속 차단 — 이 환경에서는 받을 수 없고, 8088이 열린 "
+                       "GitHub Actions에서 자동 수집됩니다")
+            errors.append("호출 실패(%d~%d): %s" % (first, first + SEOUL_ROWS - 1, msg))
             break
         body = data.get("culturalEventInfo") if isinstance(data, dict) else None
         if not isinstance(body, dict):
