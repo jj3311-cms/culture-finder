@@ -1101,7 +1101,8 @@
         var st = evStatus(e);
         row.appendChild(el("span", "st " + st.cls, st.text));
         row.appendChild(el("span", "d" + (evUrgent(e) ? " urgent" : ""), fmtPeriod(e)));
-        if(e.fee) row.appendChild(el("span", "fee", e.fee));
+        var feeT = evFeeText(e.fee);
+        if(feeT) row.appendChild(el("span", "fee", feeT));
         evsR.appendChild(row);
       });
       if(real.length > 3){
@@ -1774,7 +1775,8 @@
         var urg = evUrgent(e);
         var bits = [[fmtPeriod(e), urg]];
         if(e.place) bits.push([e.place, false]);
-        if(e.fee) bits.push([e.fee, false]);
+        var feeT = evFeeText(e.fee);
+        if(feeT) bits.push([feeT, false]);
         var stt = evStatus(e);
         bits.push([stt.text, urg]);
         metaLine(right, bits);
@@ -1827,7 +1829,8 @@
         right.appendChild(el("b", null, e.title));
         var urg = evUrgent(e);
         var bits = [[e.venue_name, false], [fmtPeriod(e), urg]];
-        if(e.fee) bits.push([e.fee, false]);
+        var feeT = evFeeText(e.fee);
+        if(feeT) bits.push([feeT, false]);
         bits.push([evStatus(e).text, urg]);
         metaLine(right, bits);
         if(e.note) right.appendChild(el("span", "meta2", e.note));
@@ -1914,6 +1917,14 @@
     var sat = addDays(T, (6 - DOWT + 7) % 7);
     if(DOWT === 0) sat = addDays(T, -1);          // 일요일에는 어제(토)~오늘(일)
     return {sat: sat, sun: addDays(sat, 1)};
+  }
+  /* 요금 칸이 ‘-’·‘02’처럼 숫자만 있는 잡음값이면 표시하지 않는다 */
+  function evFeeText(f){
+    f = String(f || "").trim();
+    if(!f) return "";
+    if(/^[-–—~.·\s]*$/.test(f)) return "";
+    if(/^\d{1,2}$/.test(f)) return "";
+    return f;
   }
   function evInPeriod(e, p){
     var t = dstr(T);
@@ -2024,7 +2035,8 @@
       var bits = [];
       if(e.venue_name) bits.push([e.venue_name, false]);
       bits.push([fmtPeriod(e), urg]);
-      if(e.fee) bits.push([e.fee, false]);
+      var feeT = evFeeText(e.fee);
+      if(feeT) bits.push([feeT, false]);
       bits.push([st.text, urg || (ahead > 0 && ahead <= 7)]);   // 마감 임박·곧 개막은 빨간 글자
       metaLine(li, bits, "sub");
       li.addEventListener("click", function(){ openEventList(e.venue_name + " · " + e.kind + " 일정", [e]); });
