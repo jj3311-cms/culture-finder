@@ -51,6 +51,7 @@ import json
 import os
 import re
 import socket
+import ssl
 import sys
 import time
 import urllib.error
@@ -80,6 +81,57 @@ VENUE_MAP = {
     "세종문화회관": "MC-0021",
     "예술의전당": "C:sac",
     "국립극장": None,
+    # ── 2026-12-10 추가: 시·도립·사립 미술관·예술관 ───────────────────────
+    # 값은 index.html의 전국 시설 DB 키(DB id 또는 CUR 키 C:…). 화면에서
+    # 기관 카드 안에 그 기관 전시가 붙어 보이고, 지역 버튼으로도 찾을 수 있다.
+    "서울시립미술관": "MA-0004",
+    "서울시립미술관 서소문본관": "MA-0004",
+    "서울시립 북서울미술관": "MA-0004",
+    "서울시립 남서울미술관": "MA-0004",
+    "서울시립 서서울미술관": "MA-0004",
+    "한가람미술관": "MA-0036",
+    "한가람디자인미술관": "MA-0035",
+    "서울서예박물관": "MA-0018",
+    "리움미술관": "MA-0014",
+    "아모레퍼시픽미술관": "MA-0025",
+    "대구미술관": "MA-0055",
+    "부산광역시립미술관": "MA-0045",
+    "부산시립미술관": "MA-0045",
+    "부산현대미술관": "MA-0046",
+    "제주도립미술관": "MA-0275",
+    "대전시립미술관": "MA-0081",
+    "광주시립미술관": "MA-0067",
+    "전북도립미술관": "MA-0192",
+    "전북특별자치도립미술관": "MA-0192",
+    "대구간송미술관": "MA-0056",
+    "간송미술관": "MB-0043",
+    "서울간송미술관": "MB-0043",
+    "보화각": "MB-0043",
+    "경남도립미술관": "MA-0261",
+    "전남도립미술관": "MA-0216",
+}
+
+# 같은 기관의 여러 전시장(예: 예술의전당 한가람·디자인·서예)을 한 묶음으로 볼 때 쓰는 표.
+#  · dedupe(): 다른 출처가 다른 전시장 이름으로 같은 전시를 올려도 하나로 합치기 위해
+#  · sido 보완: 전시장 이름으로 지역을 추정할 때
+FACILITY_GROUP = {
+    "C:sac": "sac", "MA-0036": "sac", "MA-0035": "sac", "MA-0018": "sac",
+}
+
+# 기관 이름으로 지역(sido)을 바로 알 수 있는 표 — 기관명 키워드 매핑의 첫 단계.
+VENUE_SIDO = {
+    "MMCA": "서울특별시",
+    "서울시립": "서울특별시", "한가람": "서울특별시", "서예박물관": "서울특별시",
+    "예술의전당": "서울특별시", "리움": "서울특별시", "아모레퍼시픽": "서울특별시",
+    "국립중앙박물관": "서울특별시", "국립민속박물관": "서울특별시", "국립한글박물관": "서울특별시",
+    "대한민국역사박물관": "서울특별시", "서울공예박물관": "서울특별시", "서울역사박물관": "서울특별시",
+    "국립현대미술관 서울": "서울특별시", "국립현대미술관 덕수궁": "서울특별시",
+    "국립현대미술관 과천": "경기도", "국립현대미술관 청주": "충청북도",
+    "대구미술관": "대구광역시", "대구간송": "대구광역시", "간송": "서울특별시",
+    "부산광역시립미술관": "부산광역시", "부산시립미술관": "부산광역시", "부산현대미술관": "부산광역시",
+    "제주도립": "제주특별자치도", "대전시립": "대전광역시", "광주시립": "광주광역시",
+    "전북도립": "전북특별자치도", "전북특별자치도립": "전북특별자치도",
+    "경남도립": "경상남도", "전남도립": "전라남도",
 }
 
 # MMCA 전시장 코드/이름 → 기관
@@ -139,10 +191,11 @@ def load_env_file(verbose=True):
     return loaded
 
 
-def fetch(url, data=None, headers=None, timeout=25, retries=2, encoding=None):
+def fetch(url, data=None, headers=None, timeout=25, retries=2, encoding=None, context=None):
     """GET/POST 본문을 문자열로 돌려준다. 실패하면 마지막 예외를 올린다.
 
     인증키 오류처럼 4xx로 곧바로 돌아오는 응답은 재시도하지 않는다(같은 답이 온다).
+    context: HTTPS 검증 설정(기본 None=시스템 기본). 인증서 체인이 깨진 사이트에만 쓴다.
     """
     hdrs = {"User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9"}
     if headers:
@@ -152,7 +205,7 @@ def fetch(url, data=None, headers=None, timeout=25, retries=2, encoding=None):
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, data=body, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=timeout, context=context) as r:
                 raw = r.read()
                 cs = r.headers.get_content_charset() or encoding or "utf-8"
                 return raw.decode(cs, errors="replace")
@@ -680,8 +733,8 @@ def collect_kopis(days, verbose=True):
 #   · 응답 필드는 대문자(TITLE·PERIOD·EVENT_SITE·CHARGE·URL·LOCAL_ID …)라서
 #     대소문자를 구분하지 않고 읽는다.
 CULTURE_URL = "https://api.kcisa.kr/openapi/API_CCA_145/request"
-CULTURE_ROWS = 100
-CULTURE_MAX_PAGES = 120
+CULTURE_ROWS = 500        # 100건씩 67번 받으면 4분 가까이 걸린다 — 500건이면 14번으로 줄어든다(실측)
+CULTURE_MAX_PAGES = 40
 
 
 def _upper_item(item):
@@ -781,13 +834,936 @@ def collect_culture(days, verbose=True):
     return events, errors
 
 
+# ── 시·도립·사립 미술관 공통 도우미 (2026-12-10 추가) ────────────────
+def _window(days):
+    today = dt.date.today()
+    return today, today + dt.timedelta(days=max(days, 30))
+
+
+def _in_window(start, end, days):
+    """오늘~수집창 끝과 겹치는가(이미 끝난 것·창 밖에 열리는 것은 넣지 않는다).
+    start·end는 'YYYY-MM-DD' 문자열이다(문자열끼리 비교해야 날짜와 섞이지 않는다)."""
+    t, w = _window(days)
+    return bool(start and end and end >= t.isoformat() and start <= w.isoformat())
+
+
+def _open_end(start, end, days):
+    """상설·야외 작품의 자리표시자 종료일(1900-01-01, 2099-12-31, 9999-12-31 …)과
+    아주 이른 시작일을 수집창 기준으로 다듬는다. 바꿔 놓은 항목이면 True를 돌려준다."""
+    changed = False
+    t, w = _window(days)
+    if not end or end[:4] < "2020" or end[:4] > "2035":
+        end = w.isoformat()
+        changed = True
+    if not start or start[:4] < "2020":
+        start = t.isoformat()
+        changed = True
+    if end < start:              # 창 끝보다 늦게 열리는 ‘상설’ 표기 보호
+        end = start
+    return start, end, changed
+
+
+def _abs_href(href, base=""):
+    """사이트가 주는 상대 경로를 절대 HTTPS 주소로 바꾼다."""
+    href = html.unescape(str(href or "")).strip()
+    if not href:
+        return ""
+    if href.startswith("//"):
+        return "https:" + href
+    if href.startswith("/"):
+        return base + href
+    return href
+
+
+def _facility_of(venue, place=""):
+    """기관명·장소 문자열로 전국 시설 DB 키를 찾는다(정확한 이름 → 긴 이름 → 짧은 이름)."""
+    names = [(venue or "").strip(), (place or "").strip()]
+    for name in names:
+        if not name:
+            continue
+        if name in VENUE_MAP:
+            return VENUE_MAP[name]
+        for key in sorted((k for k in VENUE_MAP if k), key=len, reverse=True):
+            if key in name:
+                return VENUE_MAP[key]
+    return None
+
+
+def _soft_fetch(url, data=None, headers=None, timeout=25, encoding="utf-8"):
+    """인증서 체인이 깨진 사이트(간송)용: 정상 검증을 먼저 시도하고, 인증서 오류일 때만
+    그 요청에 한해 검증을 건너뛴다. 읽기만 하는 공개 전시 목록이라 값이 오가지는 않는다.
+    사이트가 중간 인증서를 제대로 보내게 되면 자동으로 정상 검증으로 돌아간다."""
+    try:
+        return fetch(url, data=data, headers=headers, timeout=timeout, encoding=encoding)
+    except Exception as e:                     # noqa: BLE001
+        if "CERTIFICATE_VERIFY_FAILED" not in str(e) and "not verify" not in str(e):
+            raise
+        print("  · 경고: %s 인증서 체인 불완전 — 이 사이트만 검증 없이 읽습니다"
+              % urllib.parse.urlsplit(url).netloc, flush=True)
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return fetch(url, data=data, headers=headers, timeout=timeout, encoding=encoding, context=ctx)
+
+
+# ── 출처 7. 서울시립미술관(SeMA) — 본관·분관 전시 목록 (HTML) ────────
+SEMA_URL = "https://sema.seoul.go.kr/kr/whatson/landing"
+SEMA_QUERY = {"whatsonMenuDivList": "EX", "whatChoice2": "N", "whatChoice3": "N",
+              "whatChoice4": "N", "whatChoice5": "N", "whenType": "FROM_TODAY"}
+
+
+def _sema_events(page_html, days, events, skipped):
+    for blk in re.split(r'<div id="dv_\d+"', page_html)[1:]:
+        m_title = re.search(r'<strong class="o_h1 s_title">(.*?)</strong>', blk, re.S)
+        m_per = re.search(r'<span class="o_h3">(.*?)</span>', blk, re.S)
+        if not (m_title and m_per):
+            continue
+        per = strip_tags(m_per.group(1))
+        start, end = parse_period(per)
+        if not (start and end):                 # ‘상시’처럼 기간이 없는 항목은 넣지 않는다
+            skipped[0] += 1
+            continue
+        m_place = re.search(r'<span class="o_h2 epEcPlaceNm[^"]*">(.*?)</span>', blk, re.S)
+        venue = strip_tags(m_place.group(1)).rstrip(",").strip() if m_place else "서울시립미술관"
+        m_img = re.search(r'<img[^>]+src="([^"]+)"', blk)
+        m_idx = re.search(r'data-idx="(\d+)"', blk)
+        ex_no = m_idx.group(1) if m_idx else re.sub(r"\W+", "", strip_tags(m_title.group(1)))[:40]
+        events.append(make_event(
+            "sema", ex_no, "전시", strip_tags(m_title.group(1)), venue,
+            _facility_of(venue) or "MA-0004", "서울특별시", "", start, end,
+            url=("https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=%s" % ex_no)
+                if m_idx else "",
+            poster=poster_url(_abs_href(m_img.group(1) if m_img else "", "https://sema.seoul.go.kr")),
+            source_label="서울시립미술관 공식 홈페이지",
+        ))
+
+
+def collect_sema(days, verbose=True):
+    events, errors, skipped = [], [], [0]
+    url = SEMA_URL + "?" + urllib.parse.urlencode(SEMA_QUERY)
+    try:
+        first = fetch(url, encoding="utf-8")
+    except Exception as e:                     # noqa: BLE001
+        return [], ["목록 실패: %s" % e]
+    _sema_events(first, days, events, skipped)
+    m = re.search(r"(\d+)\s*/\s*(\d+)\s*페이지", first)
+    pages = min(int(m.group(2)), 4) if m else 1       # 2쪽부터는 같은 폼을 POST로 제출해야 온다
+    for page in range(2, pages + 1):
+        data = dict(SEMA_QUERY)
+        data.update({"currentPage": str(page), "targetDate": dt.date.today().strftime("%Y%m%d"),
+                     "glolangType": "KOR", "exNo": "0", "acadmyEeNo": "0", "evtNo": "0",
+                     "filterFlag": "", "exSearchPlace": ""})
+        try:
+            _sema_events(fetch(SEMA_URL, data=data, encoding="utf-8",
+                               headers={"Referer": url}), days, events, skipped)
+        except Exception as e:                 # noqa: BLE001
+            errors.append("%s쪽 실패: %s" % (page, e))
+        time.sleep(0.4)
+    if skipped[0]:
+        log("  · 서울시립미술관: 기간 표기 없는 ‘상시’ %d건은 제외" % skipped[0], verbose)
+    log("  · 서울시립미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 8. 예술의전당 한가람·디자인·서예 (JSON) ─────────────────────
+SAC_URL = "https://www.sac.or.kr/site/main/show/dataList"
+
+
+def _sac_venue(place):
+    p = place or ""
+    if "디자인" in p:
+        return "한가람디자인미술관", "MA-0035"
+    if "한가람" in p:
+        return "한가람미술관", "MA-0036"
+    if "서예" in p:
+        return "서울서예박물관", "MA-0018"
+    return "예술의전당", "C:sac"
+
+
+def collect_sac(days, verbose=True):
+    today, last = _window(days)
+    events, errors = [], []
+    for cp in range(1, 6):
+        q = urllib.parse.urlencode({"cp": cp, "PAGE_SIZE": 100,
+                                    "BEGIN_DATE": today.isoformat(), "END_DATE": last.isoformat()})
+        try:
+            data = json.loads(fetch(SAC_URL + "?" + q, encoding="utf-8", headers={
+                "Referer": "https://www.sac.or.kr/site/main/show/show_list",
+                "X-Requested-With": "XMLHttpRequest", "Accept": "application/json"}))
+        except Exception as e:                 # noqa: BLE001
+            errors.append("%s쪽 실패: %s" % (cp, e))
+            break
+        rows = (data.get("paging") or {}).get("result") or []
+        if not rows:
+            break
+        for r in rows:
+            if "전시" not in (r.get("CATEGORY_SECONDARY_NAME") or ""):
+                continue
+            start, end = parse_period(r.get("PBLPRFR_PERIOD") or "")
+            if not (start and end):
+                continue
+            place = strip_tags(r.get("PLACE_NAME") or "")
+            venue, fid = _sac_venue(place)
+            thumb = (r.get("thumb") or {}).get("filePath") or ""
+            events.append(make_event(
+                "sac", r.get("SN") or re.sub(r"\W+", "", r.get("PROGRAM_SUBJECT") or "")[:40],
+                "전시", strip_tags(r.get("PROGRAM_SUBJECT") or ""), venue, fid, "서울특별시", place,
+                start, end,
+                url="https://www.sac.or.kr/site/main/show/show_view?SN=%s" % r.get("SN"),
+                poster=poster_url(_abs_href(thumb, "https://www.sac.or.kr")),
+                note=" · ".join(x for x in (strip_tags(r.get("CATEGORY_NAME") or ""),
+                                            strip_tags(r.get("PROGRAM_SUBJECT_EN") or "")) if x)[:120],
+                source_label="예술의전당 공식 공연·전시 안내",
+            ))
+        total = _to_int(data.get("total"))
+        if total and cp * 100 >= total:
+            break
+        time.sleep(0.4)
+    log("  · 예술의전당: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 9. 리움미술관 (JSON, 상설·야외작 종료일 보정) ─────────────────
+LEEUM_URL = "https://www.leeumhoam.org/leeum/exhibition/list"
+
+
+def collect_leeum(days, verbose=True):
+    today, last = _window(days)
+    events, errors, fixed = [], [], 0
+    for state, label in ((1, "현재"), (2, "예정")):
+        q = urllib.parse.urlencode({"view": "grid", "state[]": state, "keyword": "",
+                                    "startDate": "", "endDate": "", "limit": 30,
+                                    "mainFlag": "false", "found": "LM", "page": 1,
+                                    "tab": "present"}, doseq=True)
+        try:
+            data = json.loads(fetch(LEEUM_URL + "?" + q, encoding="utf-8", headers={
+                "Referer": "https://www.leeumhoam.org/leeum/exhibition",
+                "X-Requested-With": "XMLHttpRequest", "Accept": "application/json"}))
+        except Exception as e:                 # noqa: BLE001
+            errors.append("%s 실패: %s" % (label, e))
+            continue
+        for x in data.get("list") or []:
+            start = norm_date(x.get("startDate"))
+            end = norm_date(x.get("endDate"))
+            # 상설·야외 설치는 1900-01-01 / 2099-12-31 / 9999-12-31 같은 자리표시자가 온다.
+            raw_end = str(x.get("endDate") or "")
+            if raw_end and (raw_end[:4] < "2020" or raw_end[:4] > "2035"):
+                end = None
+            start, end, fixed_now = _open_end(start, end, days)
+            if fixed_now:
+                fixed += 1
+            if not _in_window(start, end, days):
+                continue
+            venue, place = "리움미술관", strip_tags(x.get("location") or "")
+            img = x.get("image") or ""
+            events.append(make_event(
+                "leeum", x.get("exhibitionSeq") or re.sub(r"\W+", "", x.get("title") or "")[:30],
+                "전시", strip_tags(x.get("title") or ""), venue, "MA-0014", "서울특별시", place,
+                start, end, note="상설·야외 작품(상시 관람)" if fixed_now else "",
+                url="https://www.leeumhoam.org/leeum/exhibition/%s" % x.get("exhibitionSeq"),
+                poster=poster_url("https://www.leeumhoam.org/upload/exhibition/"
+                                  + urllib.parse.quote(img)) if img else "",
+                source_label="리움미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    if fixed:
+        log("  · 리움미술관: 상설·야외작 종료일 %d건 보정" % fixed, verbose)
+    log("  · 리움미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 10. 아모레퍼시픽미술관(APMA) — 쪼개진 카드를 한 전시로 병합 ──
+APMA_LIST = "https://apma.amorepacific.com/contents/exhibition/index.do"
+APMA_VIEW = "https://apma.amorepacific.com/contents/exhibition/%s/view.do"
+APMA_SKIP_SUB = ("작가 소개", "전시관람 예약", "관람 안내")
+
+
+def collect_apma(days, verbose=True):
+    events, errors = [], []
+    try:
+        listing = fetch(APMA_LIST, encoding="utf-8")
+    except Exception as e:                     # noqa: BLE001
+        return [], ["목록 실패: %s" % e]
+    cards, groups, order = [], {}, []
+    for blk in re.split(r'<li class="photoLst">', listing)[1:]:
+        m_id = re.search(r'/contents/exhibition/(\d+)/view\.do', blk)
+        m_tit = re.search(r'<span class="tit">.*?<strong>(.*?)</strong>', blk, re.S)
+        if not (m_id and m_tit):
+            continue
+        m_img = re.search(r'data-src="([^"]+)"', blk)
+        cards.append({"id": m_id.group(1), "title": strip_tags(m_tit.group(1)),
+                      "poster": m_img.group(1) if m_img else ""})
+    for card in cards:
+        title = card["title"]
+        m = re.match(r"\s*\[([^\]]+)\]\s*(.*)$", title)
+        base, sub = (strip_tags(m.group(1)), strip_tags(m.group(2))) if m else (title, "")
+        if not base:
+            continue
+        # 같은 전시를 ‘Sol LeWitt’ · ‘Sol Lewitt’처럼 대소문자만 다르게 쓴 카드가 있어
+        # 글자·공백을 지운 키로 묶고, 화면에 보일 이름은 먼저 나온 표기를 쓴다.
+        key = re.sub(r"[\s\W_]+", "", base).lower()
+        if key not in groups:
+            groups[key] = {"base": base, "subs": [], "place": "", "period": "",
+                           "url": "", "poster": ""}
+            order.append(key)
+        g = groups[key]
+        if sub and sub not in APMA_SKIP_SUB and sub not in g["subs"]:
+            g["subs"].append(sub)
+        if not g["url"]:
+            g["url"] = APMA_VIEW % card["id"]
+        if not g["poster"] and card.get("poster"):
+            g["poster"] = card["poster"]
+        try:                                   # 상세에서 기간·장소 읽기(목록엔 기간이 없다)
+            detail = fetch(APMA_VIEW % card["id"], encoding="utf-8")
+            li = re.search(r'<li class="place">(.*?)</li>', detail, re.S)
+            if li:
+                txt = strip_tags(li.group(1))
+                parts = [x.strip() for x in txt.split("|")]
+                dates = re.findall(r"20\d{2}\.\s?\d{1,2}\.\s?\d{1,2}", parts[0] if parts else txt)
+                if len(dates) >= 2 and not g["period"]:
+                    g["period"] = "%s ~ %s" % (dates[0], dates[-1])
+                if len(parts) > 1 and not g["place"]:
+                    g["place"] = parts[-1]
+            time.sleep(0.3)
+        except Exception as e:                 # noqa: BLE001
+            errors.append("상세 %s 실패: %s" % (card["id"], e))
+    skipped = 0
+    for key in order:
+        g = groups[key]
+        base = g["base"]
+        start, end = parse_period(g["period"])
+        if not (start and end) or not _in_window(start, end, days):
+            skipped += 1
+            continue
+        note = ("세부 전시: " + " · ".join(g["subs"])) if g["subs"] else ""
+        events.append(make_event(
+            "apma", re.sub(r"\W+", "", base)[:40] + (start or ""), "전시", base,
+            "아모레퍼시픽미술관", "MA-0025", "서울특별시", g["place"], start, end,
+            url=g["url"], note=short_note(note, 150),
+            poster=poster_url(_abs_href(g["poster"])),
+            source_label="아모레퍼시픽미술관 공식 홈페이지",
+        ))
+    if skipped:
+        log("  · 아모레퍼시픽미술관: 기간 밖·기간 미상 %d건 제외" % skipped, verbose)
+    log("  · 아모레퍼시픽미술관: %d건(카드 %d장 병합)" % (len(events), len(cards)), verbose)
+    return events, errors
+
+
+# ── 출처 11. 대구미술관 (HTML, 현재·예정) ─────────────────────────────
+def collect_daegu(days, verbose=True):
+    events, errors = [], []
+    for menu in ("00000729", "00000731"):
+        url = "https://www.daeguartmuseum.or.kr/index.do?menu_id=%s" % menu
+        try:
+            html_text = fetch(url, encoding="utf-8")
+        except Exception as e:                 # noqa: BLE001
+            errors.append("menu %s 실패: %s" % (menu, e))
+            continue
+        for blk in re.split(r'<div class="item">', html_text)[1:]:
+            m_tit = re.search(r'<span class="item_tit">(.*?)</span>', blk, re.S)
+            m_per = re.search(r'<span class="info_date">(.*?)</span>', blk, re.S)
+            if not (m_tit and m_per):
+                continue
+            start, end = parse_period(strip_tags(m_per.group(1)))
+            if not (start and end):
+                continue
+            title_daegu = strip_tags(m_tit.group(1))
+            if re.search(r"전시\s*일정$", title_daegu):    # 연간 일정 포스터·공지는 전시가 아니다
+                continue
+            m_place = re.search(r'<em class="info_tit">장소</em><span[^>]*>(.*?)</span>', blk, re.S)
+            place = strip_tags(m_place.group(1)) if m_place else "대구미술관"
+            m_img = re.search(r"<img src='([^']+)'", blk)
+            m_id = re.search(r"fnView\('(\w+)'\)", blk)
+            ehi = m_id.group(1) if m_id else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+            events.append(make_event(
+                "daegu", ehi, "전시", title_daegu, "대구미술관", "MA-0055",
+                "대구광역시", place, start, end,
+                url=("https://www.daeguartmuseum.or.kr/index.do?menu_id=%s"
+                     "&menu_link=/front/ehi/ehiViewFront.do&ehi_id=%s" % (menu, ehi)),
+                poster=poster_url(_abs_href(m_img.group(1) if m_img else "",
+                                            "https://www.daeguartmuseum.or.kr")),
+                source_label="대구미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    log("  · 대구미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 12. 부산광역시립미술관 (HTML, 현재·예정) ─────────────────────
+def collect_busanart(days, verbose=True):
+    events, errors = [], []
+    for path in ("listNowClient.nm", "listFutureClient.nm"):
+        url = "https://art.busan.go.kr/tblTsite07Display/" + path
+        try:
+            html_text = fetch(url, encoding="utf-8")
+        except Exception as e:                 # noqa: BLE001
+            errors.append("%s 실패: %s" % (path, e))
+            continue
+        for blk in re.split(r'<li>\s*<div class="thumb_img">', html_text)[1:]:
+            m_tit = re.search(r'<span class="tit">.*?<a[^>]*>(.*?)</a>', blk, re.S)
+            m_per = re.search(r'<span class="date">(.*?)</span>', blk, re.S)
+            if not (m_tit and m_per):
+                continue
+            start, end = parse_period(strip_tags(m_per.group(1)).replace("–", "~"))
+            start, end, _fixed = _open_end(start, end, days)
+            if not _in_window(start, end, days):
+                continue
+            m_img = re.search(r'<img src="([^"]+)"', blk)
+            m_id = re.search(r'viewNowClient\.nm\?id=(\w+)', blk)
+            vid = m_id.group(1) if m_id else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+            events.append(make_event(
+                "busanart", vid, "전시", strip_tags(m_tit.group(1)),
+                "부산광역시립미술관", "MA-0045", "부산광역시", "", start, end,
+                note="상설 전시(상시 관람)" if _fixed else "",
+                url="https://art.busan.go.kr/tblTsite07Display/viewNowClient.nm?id=%s" % vid,
+                poster=poster_url(_abs_href(urllib.parse.quote(m_img.group(1)) if m_img else "",
+                                            "https://art.busan.go.kr")),
+                source_label="부산광역시립미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    log("  · 부산광역시립미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 13. 부산현대미술관 (HTML, 현재·예정) ────────────────────────
+def collect_bmoca(days, verbose=True):
+    events, errors, skipped = [], [], 0
+    for path in ("exhibition01", "exhibition02"):
+        url = "https://www.busan.go.kr/moca/" + path
+        try:
+            html_text = fetch(url, encoding="utf-8")
+        except Exception as e:                 # noqa: BLE001
+            errors.append("%s 실패: %s" % (path, e))
+            continue
+        for blk in re.split(r'<li[^>]*>\s*<a href="/moca/%s/' % path, html_text)[1:]:
+            m_id = re.match(r"(\d+)", blk)
+            m_tit = re.search(r'<strong class="tit">(.*?)</strong>', blk, re.S)
+            m_per = re.search(r'<span class="date">(.*?)</span>', blk, re.S)
+            if not (m_tit and m_per):
+                continue
+            start, end = parse_period(strip_tags(m_per.group(1)))
+            if not (start and end):            # ‘~ 상설’은 기간을 만들 수 없다
+                skipped += 1
+                continue
+            m_img = re.search(r'<img src="([^"]+)"', blk)
+            eid = m_id.group(1) if m_id else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+            events.append(make_event(
+                "bmoca", eid, "전시", strip_tags(m_tit.group(1)),
+                "부산현대미술관", "MA-0046", "부산광역시", "", start, end,
+                url="https://www.busan.go.kr/moca/%s/%s" % (path, eid),
+                poster=poster_url(_abs_href(m_img.group(1) if m_img else "",
+                                            "https://www.busan.go.kr")),
+                source_label="부산현대미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    if skipped:
+        log("  · 부산현대미술관: 상설(기간 없음) %d건 제외" % skipped, verbose)
+    log("  · 부산현대미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 14. 제주도립미술관 (HTML, 진행·예정) ────────────────────────
+def collect_jeju(days, verbose=True):
+    events, errors = [], []
+    for stat in ("ING", "READY"):
+        url = "https://www.jeju.go.kr/jmoa/show/current.htm?stat=%s" % stat
+        try:
+            html_text = fetch(url, encoding="utf-8")
+        except Exception as e:                 # noqa: BLE001
+            errors.append("stat=%s 실패: %s" % (stat, e))
+            continue
+        for blk in re.split(r'<div class="list ex col-md-4', html_text)[1:]:
+            m_tit = re.search(r'<a[^>]+title="([^"]+)"', blk)
+            m_per = re.search(r"(20\d{2}\.\d{1,2}\.\d{1,2})\s*~\s*(20\d{2}\.\d{1,2}\.\d{1,2})",
+                              strip_tags(blk))
+            if not (m_tit and m_per):
+                continue
+            start, end = norm_date(m_per.group(1)), norm_date(m_per.group(2))
+            m_img = re.search(r"background-image:\s*url\((/files/exhibition/[^)]+)\)", blk)
+            m_seq = re.search(r"seq=(\d+)", blk)
+            seq = m_seq.group(1) if m_seq else re.sub(r"\W+", "", m_tit.group(1))[:40]
+            poster = _abs_href(m_img.group(1).replace("_t.jpg", ".jpg"), "https://www.jeju.go.kr") \
+                if m_img else ""
+            events.append(make_event(
+                "jeju", seq, "전시", strip_tags(m_tit.group(1)),
+                "제주도립미술관", "MA-0275", "제주특별자치도", "", start, end,
+                url="https://www.jeju.go.kr/jmoa/show/current.htm?act=view&seq=%s" % seq,
+                poster=poster_url(poster),
+                source_label="제주도립미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    log("  · 제주도립미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 15. 대전시립미술관 (HTML, 현재·예정) ────────────────────────
+def collect_daejeon(days, verbose=True):
+    events, errors = [], []
+    for ex_type, menu in (("01", "6082"), ("02", "6084")):
+        url = "https://www.daejeon.go.kr/dma/DmaExhibList.do?exType=%s&menuSeq=%s" % (ex_type, menu)
+        try:
+            html_text = fetch(url, encoding="utf-8")
+        except Exception as e:                 # noqa: BLE001
+            errors.append("exType=%s 실패: %s" % (ex_type, e))
+            continue
+        for blk in re.split(r'<li>\s*<a href="/dma/DmaExhibView.do', html_text)[1:]:
+            m_tit = re.search(r"<strong>(.*?)</strong>", blk, re.S)
+            m_per = re.search(r'<span class="info_date">(.*?)</span>', blk, re.S)
+            if not (m_tit and m_per):
+                continue
+            start, end = parse_period(strip_tags(m_per.group(1)))
+            if not (start and end):
+                continue
+            m_img = re.search(r'<img src="([^"]+)"', blk)
+            m_seq = re.search(r"exSeq=(\d+)", blk)
+            seq = m_seq.group(1) if m_seq else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+            events.append(make_event(
+                "daejeon", seq, "전시", strip_tags(m_tit.group(1)),
+                "대전시립미술관", "MA-0081", "대전광역시", "", start, end,
+                url=("https://www.daejeon.go.kr/dma/DmaExhibView.do?exType=%s&menuSeq=%s&exSeq=%s"
+                     % (ex_type, menu, seq)),
+                poster=poster_url(_abs_href(m_img.group(1) if m_img else "",
+                                            "https://www.daejeon.go.kr")),
+                source_label="대전시립미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    log("  · 대전시립미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 16. 광주시립미술관 (HTML, 현재·예정) ────────────────────────
+def collect_gwangju(days, verbose=True):
+    events, errors = [], []
+    for ex_tp, page_id in (("N", "artmuse0209000000"), ("F", "artmuse0210000000")):
+        url = ("https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php"
+               "?pageID=%s&action=list&exhiTp=%s" % (page_id, ex_tp))
+        try:
+            html_text = fetch(url, encoding="utf-8")
+        except Exception as e:                 # noqa: BLE001
+            errors.append("exhiTp=%s 실패: %s" % (ex_tp, e))
+            continue
+        for blk in re.split(r'<li>\s*<a href="/pj/pjExhibit.php', html_text)[1:]:
+            m_tit = re.search(r'<span class="title">(.*?)</span>', blk, re.S)
+            m_per = re.search(r"기간</span><p>(.*?)</p>", blk, re.S)
+            if not (m_tit and m_per):
+                continue
+            start, end = parse_period(strip_tags(m_per.group(1)))
+            if not (start and end):
+                continue
+            m_place = re.search(r"장소</span><p>(.*?)</p>", blk, re.S)
+            m_fee = re.search(r"관람료</span><p>(.*?)</p>", blk, re.S)
+            m_img = re.search(r'<img src="([^"]+)"', blk)
+            m_seq = re.search(r"eSeq=(\d+)", blk)
+            seq = m_seq.group(1) if m_seq else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+            events.append(make_event(
+                "gwangju", seq, "전시", strip_tags(m_tit.group(1)),
+                "광주시립미술관", "MA-0067", "광주광역시",
+                strip_tags(m_place.group(1)) if m_place else "", start, end,
+                fee=strip_tags(m_fee.group(1)) if m_fee else "",
+                url=("https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php"
+                     "?action=view&exhiTp=%s&lang=KOR&eSeq=%s" % (ex_tp, seq)),
+                poster=poster_url(_abs_href(m_img.group(1) if m_img else "",
+                                            "https://gjartmuse.jeonnam-gwangju.go.kr")),
+                source_label="광주시립미술관 공식 홈페이지",
+            ))
+        time.sleep(0.4)
+    log("  · 광주시립미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 17. 전북특별자치도립미술관 (HTML, 본관) ─────────────────────
+def collect_jeonbuk(days, verbose=True):
+    events, errors = [], []
+    url = "https://www.jma.go.kr/web/page.php?pcode=AA02"
+    try:
+        html_text = fetch(url, encoding="utf-8")
+    except Exception as e:                     # noqa: BLE001
+        return [], ["목록 실패: %s" % e]
+    for blk in re.split(r'<li>\s*<a href="https://www.jma.go.kr/web/page.php\?pcode=AA02', html_text)[1:]:
+        m_tit = re.search(r'<div class="tit">(.*?)</div>', blk, re.S)
+        m_etc = re.search(r'<div class="etc">(.*?)</div>', blk, re.S)
+        if not (m_tit and m_etc):
+            continue
+        etc = strip_tags(m_etc.group(1))
+        start, end = parse_period(etc.split("|")[-1])
+        if not (start and end):
+            continue
+        m_img = re.search(r'<img src="([^"]+)"', blk)
+        m_code = re.search(r"exhibit_code=(\d+)", blk)
+        code = m_code.group(1) if m_code else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+        events.append(make_event(
+            "jeonbuk", code, "전시", strip_tags(m_tit.group(1)),
+            "전북도립미술관", "MA-0192", "전북특별자치도", etc.split("|")[0].strip(), start, end,
+            url="https://www.jma.go.kr/web/page.php?pcode=AA02&exhibit_code=%s" % code,
+            poster=poster_url(_abs_href(m_img.group(1) if m_img else "")),
+            source_label="전북특별자치도립미술관 공식 홈페이지",
+        ))
+    log("  · 전북도립미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 18. 대구간송미술관 (HTML, 인증서 체인 보정) ─────────────────
+def collect_kansong(days, verbose=True):
+    events, errors = [], []
+    try:
+        html_text = _soft_fetch("https://www.kansong.org/daegu/index.do")
+    except Exception as e:                     # noqa: BLE001
+        return [], ["목록 실패: %s" % e]
+    i = html_text.find("slickwrap exhzone")     # 머리 배너를 빼고 전시 블록만 본다
+    seg = html_text[i:] if i > 0 else html_text
+    j = seg.find("교육ㆍ프로그램")
+    if j > 0:
+        seg = seg[:j]
+    for blk in re.split(r'<div class="item">', seg)[1:]:
+        m_tit = re.search(r'<span class="item_tit">(.*?)</span>', blk, re.S)
+        m_per = re.search(r'<span class="date">(.*?)</span>', blk, re.S)
+        if not (m_tit and m_per):
+            continue
+        start, end = parse_period(strip_tags(m_per.group(1)))
+        if not (start and end):
+            continue
+        m_place = re.search(r'<span class="place">(.*?)</span>', blk, re.S)
+        m_img = re.search(r'<img src="([^"]+)"', blk)
+        m_id = re.search(r"ehi_id=(\w+)", blk)
+        ehi = m_id.group(1) if m_id else re.sub(r"\W+", "", strip_tags(m_tit.group(1)))[:40]
+        events.append(make_event(
+            "kansong", ehi, "전시", strip_tags(m_tit.group(1)),
+            "대구간송미술관", "MA-0056", "대구광역시",
+            strip_tags(m_place.group(1)) if m_place else "", start, end,
+            url=("https://www.kansong.org/daegu/index.do"
+                 "?menu_link=/front/ehi/selectViewEhi.do&ehi_id=%s" % ehi),
+            poster=poster_url(_abs_href(m_img.group(1) if m_img else "",
+                                        "https://www.kansong.org")),
+            source_label="대구간송미술관 공식 홈페이지",
+        ))
+    log("  · 대구간송미술관: %d건" % len(events), verbose)
+    return events, errors
+
+
+# ── 출처 19. 서울 간송미술관(보화각) — 폼 POST 목록 (현재·예정 없으면 0건) ──
+def collect_kansong_seoul(days, verbose=True):
+    events, errors = [], []
+    shell_url = "https://www.kansong.org/seoul/index.do?menu_id=00004404"
+    try:
+        shell = _soft_fetch(shell_url)
+        i = shell.find('id="ehiVO"')
+        if i < 0:
+            return [], ["#ehiVO 폼을 찾지 못했습니다(사이트 개편 의심)"]
+        fs, fe = shell.rfind("<form", 0, i), shell.find("</form>", i)
+        data = dict(re.findall(r'<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"', shell[fs:fe]))
+        data.update({"menu_link": "/front/ehi/all/ehiListFront.do", "pageIndex": "1",
+                     "searchCondition2": "24"})
+        html_text = _soft_fetch("https://www.kansong.org/seoul/index.do", data=data,
+                                headers={"Content-Type": "application/x-www-form-urlencoded",
+                                         "Referer": shell_url})
+    except Exception as e:                     # noqa: BLE001
+        return [], ["목록 실패: %s" % e]
+    for m in re.finditer(r'<span class="tit">(.*?)</span>\s*<span class="desc">(.*?)</span>\s*'
+                         r'<span class="date">(.*?)</span>', html_text, re.S):
+        title = strip_tags(m.group(1))
+        venue = strip_tags(m.group(2)) or "간송미술관"
+        start, end = parse_period(strip_tags(m.group(3)))
+        if not (start and end):
+            continue
+        events.append(make_event(
+            "kansong-seoul", re.sub(r"\W+", "", title)[:40] + start, "전시", title,
+            "간송미술관", "MB-0043", "서울특별시", venue, start, end,
+            url=shell_url, source_label="간송미술관(서울 보화각) 공식 홈페이지",
+        ))
+    log("  · 서울 간송미술관: %d건(현재·예정만 남김)" % len(events), verbose)
+    return events, errors
+
+
+# ── 전시 지역(sido) 보완 ──────────────────────────────────────
+# 문화공공데이터광장 전시정보(API_CCA_145)는 AREA가 비어 오는 경우가 많아 지역 버튼
+# 검색에서 빠졌다. 기관명·장소·제목의 지역 키워드로 빈칸을 채운다. 긴 이름·구체적인
+# 이름을 먼저 보므로 ‘광주시립미술관’이 경기 광주시로 잘못 잡히지 않는다.
+SIDO_KEYWORDS = [
+    # 시·도 정식 이름
+    ("서울특별시", "서울특별시"), ("부산광역시", "부산광역시"), ("대구광역시", "대구광역시"),
+    ("인천광역시", "인천광역시"), ("광주광역시", "광주광역시"), ("대전광역시", "대전광역시"),
+    ("울산광역시", "울산광역시"), ("세종특별자치시", "세종특별자치시"), ("경기도", "경기도"),
+    ("강원특별자치도", "강원특별자치도"), ("강원도", "강원특별자치도"),
+    ("충청북도", "충청북도"), ("충청남도", "충청남도"),
+    ("전북특별자치도", "전북특별자치도"), ("전라북도", "전북특별자치도"),
+    ("전라남도", "전라남도"), ("경상북도", "경상북도"), ("경상남도", "경상남도"),
+    ("제주특별자치도", "제주특별자치도"),
+    # 기관·랜드마크
+    ("국립중앙박물관", "서울특별시"), ("국립민속박물관", "서울특별시"),
+    ("국립한글박물관", "서울특별시"), ("대한민국역사박물관", "서울특별시"),
+    ("서울공예박물관", "서울특별시"), ("서울역사박물관", "서울특별시"),
+    ("국립현대미술관 서울", "서울특별시"), ("국립현대미술관 덕수궁", "서울특별시"),
+    ("국립현대미술관 과천", "경기도"), ("국립현대미술관 청주", "충청북도"),
+    ("예술의전당", "서울특별시"), ("한가람", "서울특별시"), ("서예박물관", "서울특별시"),
+    ("덕수궁", "서울특별시"), ("광화문", "서울특별시"), ("안국", "서울특별시"),
+    ("삼청", "서울특별시"), ("종로", "서울특별시"), ("용산", "서울특별시"),
+    ("성북", "서울특별시"), ("서초", "서울특별시"), ("잠실", "서울특별시"),
+    ("노원", "서울특별시"), ("마포", "서울특별시"), ("여의도", "서울특별시"),
+    ("동대문디자인플라자", "서울특별시"), ("DDP", "서울특별시"), ("코엑스", "서울특별시"),
+    ("리움", "서울특별시"), ("아모레퍼시픽", "서울특별시"),
+    ("아시아문화전당", "광주광역시"), ("국립어린이청소년도서관", "서울특별시"),
+    ("한국예술종합학교", "서울특별시"), ("국립박물관문화재단", "서울특별시"),
+    ("국립현대미술관", "서울특별시"),
+    ("경기도 광주", "경기도"), ("과천", "경기도"), ("성남", "경기도"), ("수원", "경기도"),
+    ("고양", "경기도"), ("일산", "경기도"), ("킨텍스", "경기도"), ("용인", "경기도"),
+    ("부천", "경기도"), ("안양", "경기도"), ("안산", "경기도"), ("의정부", "경기도"),
+    ("남양주", "경기도"), ("하남", "경기도"), ("김포", "경기도"), ("광명", "경기도"),
+    ("시흥", "경기도"), ("군포", "경기도"), ("오산", "경기도"), ("이천", "경기도"),
+    ("평택", "경기도"), ("파주", "경기도"), ("분당", "경기도"), ("판교", "경기도"),
+    ("인천", "인천광역시"), ("송도", "인천광역시"), ("부평", "인천광역시"),
+    ("계양", "인천광역시"), ("연수", "인천광역시"),
+    ("부산", "부산광역시"), ("해운대", "부산광역시"), ("사하", "부산광역시"),
+    ("수영", "부산광역시"), ("금정", "부산광역시"), ("동래", "부산광역시"),
+    ("대구", "대구광역시"), ("수성", "대구광역시"), ("달서", "대구광역시"),
+    ("광주", "광주광역시"), ("대전", "대전광역시"), ("유성", "대전광역시"),
+    ("둔산", "대전광역시"), ("울산", "울산광역시"), ("세종", "세종특별자치시"),
+    ("춘천", "강원특별자치도"), ("원주", "강원특별자치도"), ("강릉", "강원특별자치도"),
+    ("속초", "강원특별자치도"), ("평창", "강원특별자치도"), ("양양", "강원특별자치도"),
+    ("동해", "강원특별자치도"), ("삼척", "강원특별자치도"), ("인제", "강원특별자치도"),
+    ("홍천", "강원특별자치도"), ("횡성", "강원특별자치도"), ("태백", "강원특별자치도"),
+    ("정선", "강원특별자치도"), ("철원", "강원특별자치도"), ("화천", "강원특별자치도"),
+    ("양구", "강원특별자치도"), ("영월", "강원특별자치도"),
+    ("청주", "충청북도"), ("충주", "충청북도"), ("제천", "충청북도"), ("단양", "충청북도"),
+    ("음성", "충청북도"), ("진천", "충청북도"), ("옥천", "충청북도"), ("영동", "충청북도"),
+    ("보은", "충청북도"), ("괴산", "충청북도"), ("증평", "충청북도"),
+    ("천안", "충청남도"), ("공주", "충청남도"), ("아산", "충청남도"), ("서산", "충청남도"),
+    ("논산", "충청남도"), ("부여", "충청남도"), ("당진", "충청남도"), ("금산", "충청남도"),
+    ("보령", "충청남도"), ("서천", "충청남도"), ("청양", "충청남도"), ("홍성", "충청남도"),
+    ("예산", "충청남도"), ("태안", "충청남도"),
+    ("전주", "전북특별자치도"), ("익산", "전북특별자치도"), ("군산", "전북특별자치도"),
+    ("정읍", "전북특별자치도"), ("남원", "전북특별자치도"), ("김제", "전북특별자치도"),
+    ("완주", "전북특별자치도"), ("부안", "전북특별자치도"), ("고창", "전북특별자치도"),
+    ("순창", "전북특별자치도"), ("임실", "전북특별자치도"), ("장수", "전북특별자치도"),
+    ("무주", "전북특별자치도"), ("진안", "전북특별자치도"),
+    ("목포", "전라남도"), ("여수", "전라남도"), ("순천", "전라남도"), ("나주", "전라남도"),
+    ("광양", "전라남도"), ("담양", "전라남도"), ("곡성", "전라남도"), ("구례", "전라남도"),
+    ("고흥", "전라남도"), ("보성", "전라남도"), ("화순", "전라남도"), ("장흥", "전라남도"),
+    ("강진", "전라남도"), ("해남", "전라남도"), ("영암", "전라남도"), ("무안", "전라남도"),
+    ("함평", "전라남도"), ("영광", "전라남도"), ("장성", "전라남도"), ("완도", "전라남도"),
+    ("진도", "전라남도"), ("신안", "전라남도"),
+    ("경주", "경상북도"), ("포항", "경상북도"), ("안동", "경상북도"), ("구미", "경상북도"),
+    ("김천", "경상북도"), ("영주", "경상북도"), ("영천", "경상북도"), ("상주", "경상북도"),
+    ("문경", "경상북도"), ("경산", "경상북도"), ("청도", "경상북도"), ("고령", "경상북도"),
+    ("성주", "경상북도"), ("봉화", "경상북도"), ("울진", "경상북도"), ("예천", "경상북도"),
+    ("창원", "경상남도"), ("진주", "경상남도"), ("김해", "경상남도"), ("양산", "경상남도"),
+    ("거제", "경상남도"), ("통영", "경상남도"), ("사천", "경상남도"), ("밀양", "경상남도"),
+    ("함안", "경상남도"), ("거창", "경상남도"), ("합천", "경상남도"), ("창녕", "경상남도"),
+    ("남해", "경상남도"), ("하동", "경상남도"), ("산청", "경상남도"), ("함양", "경상남도"),
+    ("의령", "경상남도"),
+    ("제주", "제주특별자치도"), ("서귀포", "제주특별자치도"),
+    # 영어 표기(국립한글박물관이 장소를 영어로 주는 경우)
+    ("Seoul", "서울특별시"), ("Busan", "부산광역시"), ("Incheon", "인천광역시"),
+    ("Gwangju", "광주광역시"), ("Daegu", "대구광역시"), ("Daejeon", "대전광역시"),
+    ("Jeju", "제주특별자치도"), ("Gyeonggi", "경기도"),
+]
+
+
+def infer_sido(venue_name, place="", title=""):
+    """기관명 → 장소 → 제목 순서로 지역 키워드를 찾아 시·도 정식 이름을 돌려준다."""
+    foreign = re.compile(r"\[(?:일본|중국|대만|홍콩|미국|프랑스|독일|영국|이탈리아|스페인|호주|캐나다|"
+                         r"러시아|싱가포르|태국|베트남|인도네시아|필리핀|말레이시아|오스트리아|네덜란드|"
+                         r"벨기에|스위스|스웨덴|노르웨이|덴마크|핀란드|폴란드|체코|헝가리|터키|이집트|브라질|"
+                         r"멕시코|아르헨티나|뉴질랜드|아랍에미리트|카타르|몽골|인도)")
+    for text in (venue_name, place, title):
+        t = str(text or "")
+        if not t:
+            continue
+        if foreign.search(t):
+            return "해외"
+        for kw, sido in VENUE_SIDO.items():        # 표에 있는 기관 이름이 먼저
+            if kw and kw in t:
+                return sido
+        for kw, sido in SIDO_KEYWORDS:
+            if kw in t:
+                return sido
+    return ""
+
+
+def fill_sido(events):
+    """sido가 빈 전시·공연을 기관명·장소 키워드로 채우고, 단축형(서울·경기…)은
+    정식 이름(서울특별시·경기도…)으로 맞춘다. (남은 빈칸, 바꿔 쓴 값)을 돌려준다."""
+    short = {"서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시",
+             "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시",
+             "울산": "울산광역시", "세종": "세종특별자치시", "경기": "경기도",
+             "강원": "강원특별자치도", "충북": "충청북도", "충남": "충청남도",
+             "전북": "전북특별자치도", "전남": "전라남도", "경북": "경상북도",
+             "경남": "경상남도", "제주": "제주특별자치도"}
+    left = fixed = 0
+    for e in events:
+        cur = (e.get("sido") or "").strip()
+        if cur:
+            full = short.get(cur)
+            if full:
+                e["sido"] = full
+                fixed += 1
+            continue
+        sido = infer_sido(e.get("venue_name"), e.get("place"), e.get("title"))
+        if sido:
+            e["sido"] = sido
+        else:
+            left += 1
+    return left, fixed
+
+
+def _plain_text(s):
+    """XML로 받은 평문 필드: 두 번 인코딩된 엔티티를 풀고 공백만 정리한다.
+    (제목의 ‘<오백에 삼십>’ 같은 궁샬호는 태그가 아니므로 지우지 않는다.)"""
+    t = html.unescape(html.unescape(str(s or "")))
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _ymd(s):
+    """'20261210' → '2026-12-10'"""
+    d = re.sub(r"\D", "", str(s or ""))
+    if len(d) != 8:
+        return None
+    return norm_date("%s-%s-%s" % (d[:4], d[4:6], d[6:]))
+
+
+# ── 출처 20. 공공데이터포털 ‘한눈에 보는 문화정보’ (DATA_GO_KR_API_KEY) ──
+#  경남도립미술관·지자체·문화재단처럼 개별 홈페이지에서 긁기 어려운 곳의 전시·공연이
+#  올라온다. 목록(period2)만으로는 상세 링크·요금이 없어 detail2를 항목별로 한 번 더
+#  읽는다(1건 약 0.5초). 그래서 전시를 먼저 채우고 정해진 시간 안에서만 상세를 본다.
+CULTUREINFO_URL = "https://apis.data.go.kr/B553457/cultureinfo/period2"
+CULTUREINFO_DETAIL_URL = "https://apis.data.go.kr/B553457/cultureinfo/detail2"
+CULTUREINFO_ROWS = 500
+CULTUREINFO_PAGES = 20
+CULTUREINFO_DETAIL_BUDGET = 150          # 상세(detail2) 조회에 쓸 수 있는 초
+CULTUREINFO_SIDO = {
+    "서울": "서울특별시", "서울시": "서울특별시", "부산": "부산광역시", "대구": "대구광역시",
+    "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시", "울산": "울산광역시",
+    "세종": "세종특별자치시", "경기": "경기도", "강원": "강원특별자치도",
+    "충북": "충청북도", "충남": "충청남도", "전북": "전북특별자치도",
+    "전북특별자치도": "전북특별자치도", "전남": "전라남도", "전남광주통합": "전남광주통합특별시",
+    "경북": "경상북도", "경남": "경상남도", "제주": "제주특별자치도",
+}
+
+
+def collect_cultureinfo(days, verbose=True):
+    key = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
+    if not key:
+        return None, ("DATA_GO_KR_API_KEY 없음 — 건너뜀(공공데이터포털 15138937 활용신청 후 "
+                      ".env에 DATA_GO_KR_API_KEY=... 로 넣으면 자동 수집)")
+    today, last = _window(days)
+    events, errors = [], []
+    raw_items, total = [], 0
+    for page in range(1, CULTUREINFO_PAGES + 1):
+        q = urllib.parse.urlencode({"serviceKey": key, "PageNo": page,
+                                    "numOfrows": CULTUREINFO_ROWS,
+                                    "from": today.strftime("%Y%m%d"),
+                                    "to": last.strftime("%Y%m%d"), "keyword": ""}, safe="%")
+        try:
+            raw = fetch(CULTUREINFO_URL + "?" + q, encoding="utf-8", retries=1)
+            root = ET.fromstring(raw)
+        except Exception as e:                 # noqa: BLE001
+            errors.append("%s쪽 실패: %s" % (page, e))
+            break
+        code = (root.findtext(".//resultCode") or "").strip()
+        if code and code != "00":
+            errors.append("오류 %s %s" % (code, (root.findtext(".//resultMsg") or "").strip()))
+            break
+        total = _to_int(root.findtext(".//totalCount"))
+        page_items = list(root.iter("item"))
+        if not page_items:
+            break
+        raw_items.extend(page_items)
+        if total and page * CULTUREINFO_ROWS >= total:
+            break
+        time.sleep(0.3)
+
+    skipped = {}
+    for it in raw_items:
+        svc = (it.findtext("serviceName") or "").strip()
+        if svc not in ("전시", "공연"):
+            skipped[svc or "분류없음"] = skipped.get(svc or "분류없음", 0) + 1
+            continue
+        title = _plain_text(it.findtext("title"))
+        start, end = _ymd(it.findtext("startDate")), _ymd(it.findtext("endDate"))
+        if not (title and start and end):
+            continue
+        venue = _plain_text(it.findtext("place"))
+        area = (it.findtext("area") or "").strip()
+        realm = _plain_text(it.findtext("realmName"))
+        seq = (it.findtext("seq") or "").strip() or re.sub(r"\W+", "", title)[:40] + start
+        gx = (it.findtext("gpsX") or "").strip()
+        gy = (it.findtext("gpsY") or "").strip()
+        extra = {}
+        if gx and gy:
+            extra["gps_x"], extra["gps_y"] = gx, gy
+        events.append(make_event(
+            "cultureinfo", seq, "전시" if svc == "전시" else "공연", title, venue,
+            _facility_of(venue), CULTUREINFO_SIDO.get(area, area), "", start, end,
+            note=realm, poster=poster_url(_plain_text(it.findtext("thumbnail"))),
+            extra=extra or None, source_label="공공데이터포털 한눈에 보는 문화정보",
+        ))
+
+    # 상세(detail2)로 요금·공식 링크·주소 보강 — 전시를 먼저.
+    events.sort(key=lambda e: 0 if e["kind"] == "전시" else 1)
+    deadline = time.time() + CULTUREINFO_DETAIL_BUDGET
+    filled = 0
+    for e in events:
+        if time.time() > deadline:
+            break
+        seq = e["id"].split(":", 1)[1]
+        q = urllib.parse.urlencode({"serviceKey": key, "seq": seq}, safe="%")
+        try:
+            node = ET.fromstring(fetch(CULTUREINFO_DETAIL_URL + "?" + q, encoding="utf-8", retries=1))
+        except Exception:                      # noqa: BLE001 (상세는 있으면 좋은 정도)
+            continue
+        item = next(node.iter("item"), None)
+        if item is None:
+            continue
+        price = _plain_text(item.findtext("price"))
+        link = _plain_text(item.findtext("url")) or _plain_text(item.findtext("placeUrl"))
+        img = _plain_text(item.findtext("imgUrl"))
+        addr = _plain_text(item.findtext("placeAddr"))
+        if price:
+            e["fee"] = norm_fee(price)
+        if link.startswith("https://"):
+            e["url"] = link
+        elif link.startswith("http://"):
+            e["url"] = "https://" + link[7:]
+        if img and not e.get("poster"):
+            e["poster"] = poster_url(img)
+        if addr:
+            e["addr"] = addr
+        filled += 1
+    if skipped:
+        log("  · 한눈에 보는 문화정보: 분야 밖 제외 " +
+            ", ".join("%s %d" % (k, v) for k, v in sorted(skipped.items())), verbose)
+    if len(events) > filled:
+        log("  · 한눈에 보는 문화정보: 상세 미조회 %d건(시간 한도) — 목록 정보만 실음"
+            % (len(events) - filled), verbose)
+    log("  · 한눈에 보는 문화정보: %d건(목록 %d / 상세 %d)" % (len(events), len(raw_items), filled), verbose)
+    return events, errors
+
+
 SOURCES = [
+    # 공식 홈페이지(기관이 직접 올린 기록)를 먼저 받아, 같은 전시가 API에도 있을 때
+    # 공식 기록이 남고 API 쪽 빈 칸만 채워지게 한다.
     ("mmca", "국립현대미술관", "https://www.mmca.go.kr/exhibitions/progressList.do", collect_mmca),
     ("nmk", "국립중앙박물관", "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?menuId=current", collect_nmk),
     ("acc", "국립아시아문화전당", "https://www.acc.go.kr/main/exhibition.do?PID=0202", collect_acc),
     ("sejong", "세종문화회관", "https://www.sejongpac.or.kr/portal/performance/performance/performList.do?menuNo=200320", collect_sejong),
+    # ── 2026-12-10 추가: 시·도립·사립 미술관 12곳(+서울 간송) ──────────
+    ("sema", "서울시립미술관", "https://sema.seoul.go.kr/kr/whatson/landing", collect_sema),
+    ("sac", "예술의전당", "https://www.sac.or.kr/site/main/show/show_list", collect_sac),
+    ("leeum", "리움미술관", "https://www.leeumhoam.org/leeum/exhibition", collect_leeum),
+    ("apma", "아모레퍼시픽미술관", "https://apma.amorepacific.com/contents/exhibition/index.do", collect_apma),
+    ("daegu", "대구미술관", "https://www.daeguartmuseum.or.kr/", collect_daegu),
+    ("busanart", "부산광역시립미술관", "https://art.busan.go.kr/", collect_busanart),
+    ("bmoca", "부산현대미술관", "https://www.busan.go.kr/moca/exhibition01", collect_bmoca),
+    ("jeju", "제주도립미술관", "https://www.jeju.go.kr/jmoa/", collect_jeju),
+    ("daejeon", "대전시립미술관", "https://www.daejeon.go.kr/dma/", collect_daejeon),
+    ("gwangju", "광주시립미술관", "https://gjartmuse.jeonnam-gwangju.go.kr/", collect_gwangju),
+    ("jeonbuk", "전북도립미술관", "https://www.jma.go.kr/web/page.php?pcode=AA02", collect_jeonbuk),
+    ("kansong", "대구간송미술관", "https://www.kansong.org/daegu/index.do", collect_kansong),
+    ("kansong-seoul", "간송미술관(서울)", "https://www.kansong.org/seoul/index.do", collect_kansong_seoul),
+    # ── 정부 공공 API ────────────────────────────
     ("kopis", "KOPIS 공연예술통합전산망", "http://www.kopis.or.kr/", collect_kopis),
     ("culture", "문화공공데이터광장 전시정보", "https://www.culture.go.kr/data/", collect_culture),
+    ("cultureinfo", "공공데이터포털 한눈에 보는 문화정보",
+     "https://www.data.go.kr/data/15138937/openapi.do", collect_cultureinfo),
 ]
 
 
@@ -812,6 +1788,27 @@ def _dup_tokens(t):
     """같은 전시인데 어순만 다른 제목 판정용(예: '2026 ACC 미래상' / 'ACC 미래상 2026')."""
     t = re.sub(r"\([^)]*\)|\[[^\]]*\]|〈[^〉]*〉|《[^》]*》|<[^>]*>", "", t or "").lower()
     return tuple(sorted(x for x in re.split(r"[^0-9a-z가-힣]+", t) if x))
+
+
+def _venue_like(a, b):
+    """기관 이름이 사실상 같은 곳인가: 'JTN아트홀' ↔ 'JTN 아트홀(구. 대학로예술마당)'처럼
+    한쪽 이름이 다른 쪽에 그대로 들어 있으면 같은 곳으로 본다."""
+    x, y = _dup_title(a), _dup_title(b)
+    if not x or not y:
+        return False
+    if x == y:
+        return True
+    short, long_ = (x, y) if len(x) <= len(y) else (y, x)
+    return len(short) >= 4 and short in long_
+
+
+def _facility_key(e):
+    """중복 비교용 시설 키. 예스트의전당처럼 한 기관이 전시장을 여러 개 가진 경우
+    전시장(한가람·디자인·서예)이 달라도 같은 기관 하나로 묶는다."""
+    fid = e.get("facility_id")
+    if fid:
+        return FACILITY_GROUP.get(fid, fid)
+    return _dup_title(e.get("venue_name"))
 
 
 def _host_score(e):
@@ -839,19 +1836,33 @@ def dedupe(events):
        보고 현장 기록(place가 있는 쪽)만 남긴다.
     """
     KEEP = ("source", "source_label", "id", "fetched_at")   # 병합해도 바꾸지 않는 값
-    seen, twin, tok, out = {}, {}, {}, []
+    seen, twin, tok, loose, out = {}, {}, {}, {}, []
     for e in events:
         key = e["id"]
         sig = (_dup_title(e.get("title")), e.get("start_date"), e.get("end_date"),
-               e.get("facility_id") or _dup_title(e.get("venue_name")))
+               _facility_key(e))
         tsig = (_dup_tokens(e.get("title")), e.get("start_date"), e.get("end_date"), e.get("facility_id"))
+        lkey = (_dup_title(e.get("title")), e.get("start_date"), e.get("end_date"))
         old = seen.get(key) or twin.get(sig) or (tok.get(tsig) if tsig[3] else None)
+        if old is None:
+            # 20번 출처(한눈에 보는 문화정보)는 다른 출처와 기관 이름 표기가 조금씩 다르다
+            # (예: KOPIS ‘JTN 아트홀(구. 대학로예술마당)’ / 문화정보 ‘JTN아트홀’).
+            # 제목·기간이 같고 기관 이름이 사실상 같으면 한 건으로 묶어 빈 칸만 보탠다.
+            ci = e.get("source") == "cultureinfo"
+            for cand in loose.get(lkey, []):
+                if ci == (cand.get("source") == "cultureinfo"):
+                    continue
+                if _venue_like(e.get("venue_name"), cand.get("venue_name")) or \
+                        (e.get("facility_id") and e.get("facility_id") == cand.get("facility_id")):
+                    old = cand
+                    break
         if old is not None:
             old.update({k: v for k, v in e.items() if v not in ("", None) and k not in KEEP})
             seen[key] = old
             continue
         seen[key] = e
         twin[sig] = e
+        loose.setdefault(lkey, []).append(e)
         if tsig[3]:
             tok[tsig] = e
         out.append(e)
@@ -926,7 +1937,10 @@ def main():
 
 자세한 절차: 같은 폴더의 '공공데이터_무료_인증키_2종_발급_안내서.md'""")
     ap.add_argument("--out", default=DEFAULT_OUT, help="캐시 파일 경로 (기본: 이 스크립트 옆 events_cache.json)")
-    ap.add_argument("--only", default="", help="쉼표로 출처 지정 (mmca,nmk,acc,sejong,kopis,culture)")
+    ap.add_argument("--only", default="",
+                    help="쉼표로 출처 지정 (mmca,nmk,acc,sejong,kopis,culture,"
+                         "sema,sac,leeum,apma,daegu,busanart,bmoca,jeju,daejeon,gwangju,jeonbuk,"
+                         "kansong,kansong-seoul)")
     ap.add_argument("--days", type=int, default=120, help="오늘부터 며칠 뒤까지 수집할지 (기본 120)")
     ap.add_argument("--keep-old-days", type=int, default=14, help="끝난 지 며칠 지난 항목까지 남길지 (기본 14)")
     ap.add_argument("--dry-run", action="store_true", help="파일을 쓰지 않고 결과만 요약")
@@ -948,6 +1962,17 @@ def main():
     all_events, status, failures = [], [], []
     for sid, name, url, fn in SOURCES:
         if only and sid not in only:
+            # --only로 일부만 받을 때는 나머지 출처의 직전 수집분과 그 상태 기록을 그대로 살린다.
+            kept = prev_by_source.get(sid, [])
+            if kept:
+                all_events.extend(kept)
+                prev_status = {s.get("id"): s for s in ((prev or {}).get("sources") or [])}
+                st = dict(prev_status.get(sid) or {"id": sid, "name": name, "url": url,
+                                                   "status": "kept", "count": len(kept),
+                                                   "message": "이번 수집 대상이 아니어서 직전 수집분 유지",
+                                                   "fetched_at": None})
+                st.setdefault("elapsed_s", 0.0)
+                status.append(st)
             continue
         print("[%s] %s" % (sid, name))
         t0 = time.time()
@@ -979,6 +2004,14 @@ def main():
                if e.get("start_date") and e.get("end_date") and e["end_date"] >= cutoff]
     cleaned.sort(key=lambda e: (e.get("start_date") or "", e.get("venue_name") or "", e.get("title") or ""))
 
+    # 지역(sido) 빈칸 보완 — 기관명·장소·제목 키워드로 채운다.
+    missing_sido, sido_fixed = fill_sido(cleaned)
+    print("\n지역(sido) 빈칸: %d건 / 전체 %d건 (단축형→정식 이름 정리 %d건)"
+          % (missing_sido, len(cleaned), sido_fixed))
+    for e in [x for x in cleaned if not (x.get("sido") or "").strip()][:8]:
+        print("  · 아직 빈칸: %s | %s" % ((e.get("venue_name") or "(기관명 없음)")[:40],
+                                       (e.get("title") or "")[:40]))
+
     venues = {}
     for e in cleaned:
         venues.setdefault(e.get("venue_name") or "기타", 0)
@@ -993,7 +2026,7 @@ def main():
         "totals": {"events": len(cleaned),
                    "exhibitions": sum(1 for e in cleaned if e["kind"] == "전시"),
                    "performances": sum(1 for e in cleaned if e["kind"] == "공연"),
-                   "venues": len(venues)},
+                   "venues": len(venues), "sido_missing": missing_sido},
         "sources": status,
         "events": cleaned,
     }
