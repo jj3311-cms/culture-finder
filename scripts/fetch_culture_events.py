@@ -24,11 +24,14 @@
            맥·리눅스           : export KOPIS_API_KEY="발급받은키"
 
 환경변수(선택)
-    KOPIS_API_KEY    : 공연예술통합전산망(www.kopis.or.kr) OPEN API 인증키
-                       → kopis.or.kr > OPEN API > 인증키 발급신청 (신청 직후 메일로 발급)
-    CULTURE_API_KEY  : 문화공공데이터광장(culture.go.kr/data) '문화체육관광부_12개 기관 전시정보'
-                       서비스키 → culture.go.kr/data 에서 API별 활용신청 후 메일로 발급
-                       (data.go.kr 에서 받는 인증키와는 별개입니다. api.kcisa.kr 는 이 키만 받습니다.)
+    KOPIS_API_KEY        : 공연예술통합전산망(www.kopis.or.kr) OPEN API 인증키
+                           → kopis.or.kr > OPEN API > 인증키 발급신청 (신청 직후 메일로 발급)
+    CULTURE_API_KEY      : 문화공공데이터광장(culture.go.kr/data) '문화체육관광부_12개 기관 전시정보'
+                           서비스키 → culture.go.kr/data 에서 API별 활용신청 후 메일로 발급
+                           (data.go.kr 에서 받는 인증키와는 별개입니다. api.kcisa.kr 는 이 키만 받습니다.)
+    DATA_GO_KR_API_KEY   : 공공데이터포털(data.go.kr 15138937) '한눈에 보는 문화정보' 서비스키 (자동승인)
+    SEOUL_API_KEY        : 서울 열린데이터광장(data.seoul.go.kr OA-15486) '서울시 문화행사 정보' 인증키
+                           (즉시 발급 · 8088 포트를 쓰므로 막힌 환경에서는 이 출처만 건너뜁니다)
 
 설계 원칙
   1) 키 없이도 동작한다. 키가 없으면 해당 출처는 status="skipped"로 기록만 하고 넘어간다.
