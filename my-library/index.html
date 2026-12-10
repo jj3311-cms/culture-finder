@@ -187,8 +187,8 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 
 /* ── 하단/도움말 ───────────────────────── */
 .footer{margin-top:18px;display:grid;gap:10px}
-.tools{display:flex;flex-wrap:wrap;gap:9px}
-.tools .btn{flex:1;min-width:140px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tools .btn{width:100%;min-width:0}
 details.help{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0;box-shadow:var(--shadow)}
 details.help summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:15.5px;list-style:none}
 details.help summary::-webkit-details-marker{display:none}
@@ -244,7 +244,6 @@ details.help .body b{color:var(--ink)}
   .footer{grid-area:foot;margin-top:16px}
   #bookList{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card + .card{margin-top:16px}
-  .tools{flex-direction:column}
   .tools .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
@@ -351,8 +350,8 @@ details.help .body b{color:var(--ink)}
 
       <section class="card backup-card" id="backupCard">
         <div class="bh"><span aria-hidden="true">💾</span>백업 파일로 저장해 두세요</div>
-        <p>서재는 이 브라우저에만 저장됩니다. 폰을 바꾸거나 브라우저 기록을 지우면 함께 사라지니, 가끔 파일로 내려받아 두세요. 한 번 누르면 책 목록 전체가 저장됩니다.</p>
-        <button class="btn backup" type="button" id="btnBackupBig">💾 내 책 목록 백업 파일 저장</button>
+        <p>서재는 이 브라우저에만 저장됩니다. 폰을 바꾸거나 브라우저 기록을 지우면 함께 사라지니, 가끔 파일로 내려받아 두세요. 한 번 누르면 책 목록 전체가 JSON 파일 하나로 저장됩니다.</p>
+        <button class="btn backup" type="button" id="btnBackupBig">💾 내 책 목록 JSON 백업</button>
         <div class="bmeta">
           <span class="bstate" id="backupState">아직 백업한 적이 없습니다</span>
           <span aria-hidden="true">·</span>
@@ -393,10 +392,8 @@ details.help .body b{color:var(--ink)}
 
     <div class="footer">
       <div class="tools">
-        <button class="btn" id="btnExport">⬇️ 엑셀(CSV)로 내려받기</button>
         <button class="btn" id="btnImport">⬆️ CSV 가져오기</button>
-        <button class="btn" id="btnJsonBackup">🗂️ JSON 백업</button>
-        <button class="btn" id="btnJsonRestore">🗂️ JSON 복원</button>
+        <button class="btn" id="btnJsonRestore">📂 JSON 복원</button>
         <input type="file" id="importFile" accept=".csv,text/csv" hidden>
         <input type="file" id="jsonFile" accept=".json,application/json" hidden>
       </div>
@@ -406,7 +403,7 @@ details.help .body b{color:var(--ink)}
             <p><b>1. 바코드 찍기</b> — 휴대폰 브라우저에서 여는 것을 권합니다. 처음 한 번 카메라 사용을 허용해 주세요. 카메라가 열리지 않으면 ISBN 13자리를 직접 입력해도 같은 결과가 나옵니다.</p>
             <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문학·자기계발·경제/경영·전문서적 등 11개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
             <p><b>2-1. 책값</b> — 책값(원)은 선택 입력입니다. 통계 위쪽에 <b>총 책값</b>이, 분야별 줄 끝에 그 분야 책값 합계(예: <b>2권 · 38,000원</b>)가 함께 나옵니다. CSV·JSON 백업에도 책값이 함께 저장됩니다.</p>
-            <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 백업 파일 저장</b>을 가끔 눌러 파일로 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
+            <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 JSON 백업</b>을 가끔 눌러 파일로 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
             <p><b>4. 다른 기기로 옮기기</b> — 내려받은 CSV를 새 기기에서 <b>CSV 가져오기</b>로 불러오면 그대로 복원됩니다. 이미 있는 ISBN은 건너뜁니다.</p>
             <p><b>5. 친구에게 보내기</b> — 이 HTML 파일 하나만 보내면 됩니다. 설치도, 회원가입도 없습니다. (책 정보 조회와 표지 그림은 인터넷이 필요합니다.)</p>
           </div>
@@ -1891,13 +1888,11 @@ details.help .body b{color:var(--ink)}
     $('#delCancel').addEventListener('click', function () { $('#delModal').hidden = true; state.deletingId = null; });
     $('#delOk').addEventListener('click', doDelete);
 
-    $('#btnExport').addEventListener('click', exportCSV);
     $('#btnImport').addEventListener('click', function () { $('#importFile').click(); });
     $('#importFile').addEventListener('change', function () {
       if (this.files && this.files[0]) importCSV(this.files[0]);
       this.value = '';
     });
-    $('#btnJsonBackup').addEventListener('click', exportJSON);
     $('#btnJsonRestore').addEventListener('click', function () { $('#jsonFile').click(); });
     $('#jsonFile').addEventListener('change', function () {
       if (this.files && this.files[0]) importJSON(this.files[0]);
