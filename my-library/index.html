@@ -110,9 +110,10 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   border-radius:999px;padding:5px 12px;white-space:nowrap;letter-spacing:0}
 .stat-money b{font-weight:850;font-variant-numeric:tabular-nums}
 .stat-note{margin-left:auto;font-size:13px;color:var(--ink-3);text-align:right;line-height:1.4}
-.cat-list{display:grid;gap:2px;margin-top:4px}
-.cat-row{display:grid;grid-template-columns:80px minmax(34px,1fr) auto;gap:10px;align-items:center;padding:7px 9px;border-radius:11px;
+.cat-list{display:grid;gap:2px;margin-top:4px;--cl-w:84px;--cn-w:104px}
+.cat-row{display:grid;grid-template-columns:var(--cl-w) minmax(34px,1fr) var(--cn-w);gap:10px;align-items:center;padding:7px 9px;border-radius:11px;
   background:transparent;border:0;text-align:left;cursor:pointer;width:100%}
+.cat-list.measuring .cat-row{grid-template-columns:max-content minmax(0,1fr) max-content}
 .cat-row:hover{background:#FBF5EC}
 .cat-row.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .cat-row .cl{font-size:14.5px;font-weight:700;color:var(--ink-2);display:flex;gap:6px;align-items:center;white-space:nowrap}
@@ -123,6 +124,20 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .bar{height:9px;border-radius:99px;background:#F0E7D9;overflow:hidden}
 .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#BE8B5C);transition:width .35s ease}
 .cat-row[data-cat="기타"] .bar > i{background:linear-gradient(90deg,#A99C8B,#C6BCAD)}
+
+/* ── 백업 강조 카드 ─────────────────────── */
+.backup-card{background:linear-gradient(180deg,#FFF9EF,#F6E8D6);border:2px solid var(--accent-line);
+  box-shadow:0 12px 26px -22px rgba(122,81,41,.85)}
+.backup-card .bh{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:850;color:#5E3D22;letter-spacing:-.02em}
+.backup-card p{margin:6px 0 12px;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.btn.backup{width:100%;min-height:54px;font-size:17px;border-radius:14px;letter-spacing:-.02em;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:#7A5129;
+  box-shadow:0 12px 24px -16px rgba(122,81,41,.95)}
+.backup-card .bmeta{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--ink-3);line-height:1.45}
+.backup-card .bstate{font-weight:800;color:var(--ink-2)}
+.backup-card.dirty .bstate{color:var(--warn)}
+.backup-card .blink{background:none;border:0;padding:0;font:inherit;font-size:13px;color:#6B4A2C;
+  font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* ── 목록 필터 ─────────────────────────── */
 .filters{display:grid;gap:9px;margin-bottom:12px}
@@ -211,6 +226,13 @@ details.help .body b{color:var(--ink)}
   background:#33291E;color:#FFF8EE;padding:12px 18px;border-radius:999px;font-size:14.5px;font-weight:700;
   box-shadow:0 16px 40px -18px rgba(0,0,0,.7);transition:opacity .2s, transform .2s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.actionable{left:50%;right:auto;border-radius:16px;padding:13px 15px;
+  text-align:left;line-height:1.5;width:max-content;max-width:min(92vw,430px)}
+#toast.actionable.show{pointer-events:auto}
+#toast .tmsg{display:block;font-size:14px}
+#toast .tact{display:flex;margin:10px 0 0 auto;border:1px solid rgba(255,248,238,.5);background:rgba(255,248,238,.16);
+  color:#FFF8EE;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+#toast .tact:active{background:rgba(255,248,238,.3)}
 
 /* ── 데스크톱 ───────────────────────────── */
 @media (min-width:900px){
@@ -327,6 +349,17 @@ details.help .body b{color:var(--ink)}
         <p class="hint" id="statHint">분야를 누르면 그 분야 책만 보여 드립니다.</p>
       </section>
 
+      <section class="card backup-card" id="backupCard">
+        <div class="bh"><span aria-hidden="true">💾</span>백업 파일로 저장해 두세요</div>
+        <p>서재는 이 브라우저에만 저장됩니다. 폰을 바꾸거나 브라우저 기록을 지우면 함께 사라지니, 가끔 파일로 내려받아 두세요. 한 번 누르면 책 목록 전체가 저장됩니다.</p>
+        <button class="btn backup" type="button" id="btnBackupBig">💾 내 책 목록 백업 파일 저장</button>
+        <div class="bmeta">
+          <span class="bstate" id="backupState">아직 백업한 적이 없습니다</span>
+          <span aria-hidden="true">·</span>
+          <button class="blink" type="button" id="btnBackupCsv">엑셀(CSV)로 받기</button>
+        </div>
+      </section>
+
       <section class="card" id="listCard">
         <div class="list-head">
           <h2>서재 목록 <span class="sub" id="listCount"></span></h2>
@@ -373,7 +406,7 @@ details.help .body b{color:var(--ink)}
             <p><b>1. 바코드 찍기</b> — 휴대폰 브라우저에서 여는 것을 권합니다. 처음 한 번 카메라 사용을 허용해 주세요. 카메라가 열리지 않으면 ISBN 13자리를 직접 입력해도 같은 결과가 나옵니다.</p>
             <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문학·자기계발·경제/경영·전문서적 등 11개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
             <p><b>2-1. 책값</b> — 책값(원)은 선택 입력입니다. 통계 위쪽에 <b>총 책값</b>이, 분야별 줄 끝에 그 분야 책값 합계(예: <b>2권 · 38,000원</b>)가 함께 나옵니다. CSV·JSON 백업에도 책값이 함께 저장됩니다.</p>
-            <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 가끔 <b>엑셀(CSV)로 내려받기</b>로 백업해 두세요.</p>
+            <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 백업 파일 저장</b>을 가끔 눌러 파일로 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
             <p><b>4. 다른 기기로 옮기기</b> — 내려받은 CSV를 새 기기에서 <b>CSV 가져오기</b>로 불러오면 그대로 복원됩니다. 이미 있는 ISBN은 건너뜁니다.</p>
             <p><b>5. 친구에게 보내기</b> — 이 HTML 파일 하나만 보내면 됩니다. 설치도, 회원가입도 없습니다. (책 정보 조회와 표지 그림은 인터넷이 필요합니다.)</p>
           </div>
@@ -535,7 +568,9 @@ details.help .body b{color:var(--ink)}
     deletingId: null,
     pending: null,        // 조회해 온 책(저장 전)
     dupArmed: false,      // 중복 경고 후 한 번 더 누른 상태
-    fromScan: false
+    fromScan: false,
+    backupAt: 0,          // 마지막 백업 시각(ms)
+    changedAt: 0          // 마지막으로 목록이 바뀐 시각(ms)
   };
 
   /* ── 2. 작은 도구 ─────────────────────────── */
@@ -571,12 +606,35 @@ details.help .body b{color:var(--ink)}
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
-  function toast(msg) {
+  // msg와 함께 단추를 하나 달 수 있습니다. {label:'💾 지금 백업', run:함수}
+  function toast(msg, act) {
     var t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    if (act && act.label) {
+      t.textContent = '';
+      var span = document.createElement('span');
+      span.className = 'tmsg';
+      span.textContent = msg;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tact';
+      btn.textContent = act.label;
+      btn.addEventListener('click', function () { hideToast(); act.run(); });
+      t.appendChild(span);
+      t.appendChild(btn);
+      t.classList.add('actionable');
+    } else {
+      t.textContent = msg;
+      t.classList.remove('actionable');
+    }
+    t.classList.add('show');
+    toast._t = setTimeout(hideToast, act ? 6500 : 2600);
+  }
+  function hideToast() {
+    var t = $('#toast');
+    if (!t) return;
+    t.classList.remove('show');
+    t.classList.remove('actionable');
   }
   function normISBN(raw) {
     return String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
@@ -622,15 +680,59 @@ details.help .body b{color:var(--ink)}
       state.books = [];
       toast('저장된 목록을 읽지 못했어요.');
     }
+    state.backupAt = lsNum(BK_KEY);
+    state.changedAt = lsNum(CH_KEY);
   }
   function save() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(state.books));
+      markChanged();
       return true;
     } catch (e) {
       toast('저장 공간이 가득 찼어요. CSV로 백업한 뒤 정리해 주세요.');
       return false;
     }
+  }
+
+  /* ── 3-1. 백업 상태 ────────────────────── */
+  var BK_KEY = 'naeseoja_backup_at_v1', CH_KEY = 'naeseoja_changed_at_v1';
+  function lsNum(k) {
+    try { var v = Number(localStorage.getItem(k)); return isFinite(v) ? v : 0; } catch (e) { return 0; }
+  }
+  function lsSetNum(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  // 마지막 백업 이후 바뀐 내용이 남아 있는가
+  function isDirty() { return state.books.length > 0 && (state.changedAt || 0) > (state.backupAt || 0); }
+  function markChanged() {
+    state.changedAt = Date.now();
+    lsSetNum(CH_KEY, state.changedAt);
+    updateBackupUI();
+  }
+  function markBackedUp() {
+    state.backupAt = Date.now();
+    lsSetNum(BK_KEY, state.backupAt);
+    updateBackupUI();
+  }
+  function fmtStamp(ms) {
+    var d = new Date(ms), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function updateBackupUI() {
+    var card = $('#backupCard');
+    if (!card) return;
+    var st = $('#backupState');
+    card.classList.toggle('dirty', isDirty());
+    if (!state.books.length) st.textContent = '아직 담긴 책이 없습니다';
+    else if (isDirty()) st.textContent = '아직 백업하지 않은 변경이 있습니다';
+    else if (state.backupAt) st.textContent = '마지막 백업 ' + fmtStamp(state.backupAt);
+    else st.textContent = '아직 백업한 적이 없습니다';
+  }
+  function backupNow() {
+    if (!state.books.length) { toast('백업할 책이 없습니다.'); return; }
+    exportJSON();
+  }
+  // 담기·수정 뒤에 한 번씩 백업을 권합니다.
+  function askBackup(msg) {
+    toast(msg, { label: '💾 지금 백업', run: backupNow });
   }
 
   /* ── 4. 분야 자동 분류 ────────────────────── */
@@ -1091,7 +1193,7 @@ details.help .body b{color:var(--ink)}
     state.dupArmed = false;
     resetForm();
     render();
-    toast('《' + book.title + '》을 서재에 담았어요. 총 ' + state.books.length + '권');
+    askBackup('《' + book.title + '》 담았어요(총 ' + state.books.length + '권). 폰 변경·삭제에 대비해 백업해 두세요.');
     beep();
 
     // 스캔으로 담았으면 다음 책을 이어서 찍을 수 있게
@@ -1139,7 +1241,7 @@ details.help .body b{color:var(--ink)}
     save();
     closeEdit();
     render();
-    toast('수정했어요.');
+    askBackup('수정했어요. 바뀐 내용, 폰 변경·삭제에 대비해 백업해 두세요.');
   }
   function askDelete(id) {
     var b = state.books.filter(function (x) { return x.id === id; })[0];
@@ -1194,6 +1296,7 @@ details.help .body b{color:var(--ink)}
         '<span class="cn"><b>' + n + '</b>권<span aria-hidden="true"> · </span><span class="cm">' + fmtWon(sums[c.key]) + '</span></span></button>';
     });
     $('#catList').innerHTML = html;
+    fitCatCols();
     $('#statPrice').textContent = fmtWon(totalPrice);
 
     var notes = [];
@@ -1203,6 +1306,30 @@ details.help .body b{color:var(--ink)}
     $('#statHint').textContent = state.filter.cat
       ? '‘' + state.filter.cat + '’ 분야만 보고 있습니다. 같은 분야를 다시 누르면 해제됩니다.'
       : '분야를 누르면 그 분야 책만 보여 드립니다.';
+  }
+
+  /* 분야별 막대의 시작선·끝선을 모든 줄에서 같은 X좌표에 맞춘다.
+     라벨 열과 권수·책값 열을 실제 글자 너비(max-content)로 재어 고정 폭으로 잡고,
+     남는 폭을 막대에 준다. 숫자가 길어져도 열 폭이 함께 늘어나 끝선이 흘들리지 않는다. */
+  function fitCatCols() {
+    var list = document.getElementById('catList');
+    if (!list) return;
+    var rows = list.children;
+    if (!rows.length) return;
+    list.classList.add('measuring');
+    var maxL = 0, maxC = 0, i, w;
+    for (i = 0; i < rows.length; i++) {
+      w = rows[i].children[0].getBoundingClientRect().width;
+      if (w > maxL) maxL = w;
+      w = rows[i].children[2].getBoundingClientRect().width;
+      if (w > maxC) maxC = w;
+    }
+    list.classList.remove('measuring');
+    var avail = list.clientWidth - 18; /* 줄 좌우 여백 9px씩 */
+    maxL = Math.min(Math.ceil(maxL) + 1, Math.round(avail * 0.44));
+    maxC = Math.min(Math.ceil(maxC) + 1, Math.round(avail * 0.46));
+    list.style.setProperty('--cl-w', Math.max(maxL, 68) + 'px');
+    list.style.setProperty('--cn-w', Math.max(maxC, 56) + 'px');
   }
 
   function renderYearFilter() {
@@ -1351,7 +1478,8 @@ details.help .body b{color:var(--ink)}
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    toast(state.books.length + '권을 CSV로 내려받았어요.');
+    markBackedUp();
+    toast(state.books.length + '권을 CSV로 내려받았어요. 이 파일이 백업본입니다.');
   }
 
   function parseCSV(text) {
@@ -1457,7 +1585,8 @@ details.help .body b{color:var(--ink)}
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    toast(state.books.length + '권을 JSON으로 백업했어요.');
+    markBackedUp();
+    toast(state.books.length + '권을 백업 파일로 저장했어요. 폰이 바뀌어도 이 파일로 되살릴 수 있습니다.');
   }
 
   function importJSON(file) {
@@ -1731,6 +1860,8 @@ details.help .body b{color:var(--ink)}
       }, 180);
     });
     $('#sortSelect').addEventListener('change', function () { state.sort = this.value; renderList(); });
+    window.addEventListener('resize', fitCatCols);
+    window.addEventListener('orientationchange', fitCatCols);
 
     $('#activeChips').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-clear]');
@@ -1786,6 +1917,17 @@ details.help .body b{color:var(--ink)}
       if (!$('#delModal').hidden) { $('#delModal').hidden = true; state.deletingId = null; }
     });
     window.addEventListener('pagehide', stopScan);
+
+    // ── 백업 강조 ──────────────────────────
+    $('#btnBackupBig').addEventListener('click', backupNow);
+    $('#btnBackupCsv').addEventListener('click', exportCSV);
+    // 백업하지 않은 변경이 있으면 나가기 전에 한 번 더 묻습니다.
+    window.addEventListener('beforeunload', function (e) {
+      if (!isDirty()) return;
+      e.preventDefault();
+      e.returnValue = '아직 백업하지 않은 책 목록이 있습니다. 백업하지 않고 나가시겠어요?';
+      return e.returnValue;
+    });
   }
 
   /* ── 12. 시작 ────────────────────────────── */
@@ -1794,6 +1936,7 @@ details.help .body b{color:var(--ink)}
   render();
   renderChips();
   updateDupNote();
+  updateBackupUI();
 
   // 테스트/자동화에서 쓰기 위한 최소한의 손잡이
   window.__naeseoja = {
