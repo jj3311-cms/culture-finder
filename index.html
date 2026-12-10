@@ -825,13 +825,38 @@ h1 em{color:#8B5E34}
 .real-today .all.ghost{background:#F7F2E8;border-color:#E2D7C2;color:#5C5348}
 .ev-note{color:#8C8275}
 
-  /* 기간 버튼은 테마가 정한 글자 크기(14.5px)를 그대로 쓰고, 좌우 여백과 간격만 줄여
-     오늘 · 이번 주말 · 📅 날짜 선택 · 전체 네 개가 360px에서도 한 줄에 놓이게 한다. */
-  .ev-filter .ev-period-row{gap:4px;margin-bottom:8px}
-  .ev-filter .ev-period-row .chips{flex-wrap:nowrap;gap:4px;margin-bottom:0}
-  .ev-filter .ev-period-row .chip{padding:7px 8px}
-  .ev-filter .ev-period-row .ev-date{padding:0 8px 0 6px;gap:4px}
-  @media(min-width:1000px){.ev-filter .ev-period-row{gap:8px}.ev-filter .ev-period-row .chip{padding:7px 12px}}
+  /* 기간 버튼 네 개(오늘 · 이번 주말 · 📅 날짜 선택 · 전체)가 위 검색창과 아래 유형·지역 줄과
+     같은 폭을 네 칸으로 똑같이 나눠 채운다 — 오른쪽 끝선이 위아래 줄과 딱 맞는다. */
+  .ev-filter .ev-period-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;align-items:stretch;margin-bottom:8px}
+  .ev-filter .ev-period-row > #evPeriodChips{grid-column:1/span 2;display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit;margin:0}
+  .ev-filter .ev-period-row > #evPeriodChipsAll{grid-column:4;display:grid;
+    grid-template-columns:minmax(0,1fr);gap:inherit;margin:0}
+  .ev-filter .ev-period-row .chip{width:100%;min-width:0;padding:7px 4px;text-align:center}
+  .ev-filter .ev-period-row .ev-date{width:100%;min-width:0;min-height:40px;padding:0 4px;gap:4px;justify-content:center}
+  /* 360~390px: 네 칸이 좁아 ‘📅 날짜 선택’이 넘치므로 글자·여백·달력 아이콘만 살짝 줄인다 */
+  @media(max-width:430px){
+    .ev-filter .ev-period-row{gap:4px}
+    .ev-filter .ev-period-row .chips{gap:4px}
+    .ev-filter .ev-period-row .chip{font-size:13px;padding:7px 3px;letter-spacing:-.02em}
+    .ev-filter .ev-period-row .ev-date{padding:0 3px;gap:2px}
+    .ev-filter .ev-period-row .ev-date .ico{font-size:10px}
+    .ev-filter .ev-period-row .ev-date .dt-label{font-size:13px;letter-spacing:-.02em}
+  }
+  /* 360px 폰에서는 ‘📅 날짜 선택’이 테두리에 닿지 않게 한 단계 더 줄인다 */
+  @media(max-width:370px){
+    .ev-filter .ev-period-row .chip{font-size:12.5px;padding:7px 2px}
+    .ev-filter .ev-period-row .ev-date{padding:0 2px}
+    .ev-filter .ev-period-row .ev-date .ico{font-size:9px}
+    .ev-filter .ev-period-row .ev-date .dt-label{font-size:12.5px}
+  }
+  /* 320px대 아주 작은 화면: 달력 아이콘만 빼고 글자는 그대로 한 줄에 둔다 */
+  @media(max-width:340px){
+    .ev-filter .ev-period-row .ev-date .ico{display:none}
+    .ev-filter .ev-period-row .chip{font-size:12px}
+    .ev-filter .ev-period-row .ev-date .dt-label{font-size:12px}
+  }
 
 /* 상세 */
 .modal-panel{background:#FFFDF9;border-radius:14px}
