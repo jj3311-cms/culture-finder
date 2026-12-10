@@ -1557,6 +1557,20 @@ var GA4_MEASUREMENT_ID = "";
     rec.closedDow = days;
   });
 
+  /* ── 시설 휴관일 판별(일정 탭이 함께 쓴다) ─────────────────
+     시설 탭이 쓰는 infoFor()와 같은 규칙이다 — 요일 휴관(closedDow·c.h),
+     설·추석·1월 1일 같은 문구, 총람 기준 ‘휴관 중(status=1)’.
+     ‘오늘’·‘날짜 선택’처럼 하루를 보는 화면에서 그날 문을 닫은 기관의 전시를 빼는 데 쓴다.
+     (예: 월요일 휴관인 국립진주박물관·경남도립미술관 전시가 12/14(월)에 뜨던 문제) */
+  function isFacilityClosedOnDate(facility, dateStr){
+    if(!facility) return false;
+    if(facility.status === 1) return true;                  // 총람 기준 휴관 중
+    var d = (dateStr instanceof Date) ? dateStr : parseDayParam(dateStr);
+    if(!d) return false;
+    var info = infoFor(facility, d);
+    return !!(info && info.closed);
+  }
+
   function statusOf(rec){
     var info = infoFor(rec, T);
     if(rec.cur && rec.cur.perf){
@@ -2712,12 +2726,29 @@ var GA4_MEASUREMENT_ID = "";
   }
   /* 시·도: 데이터의 정식 명칭(서울특별시·전남광주통합특별시…)을 버튼 표기(서울·전남광주…)로 줄인다 */
   function evSidoShort(e){ return stSidoShort(e && e.sido) || ""; }
-  function evFiltered(kind, p, q, sido){
+  /* 일정이 연결된 시설(evFacilityKey 결과) */
+  function evFacilityOf(e){ return (e && e.key) ? (KEY2REC[e.key] || null) : null; }
+  /* 그날 그 시설이 휴관이면 전시는 목록에서 뺀다.
+     공연은 그날 실제 무대가 있는 일정이라 시설의 정기 휴관과 따로 본다(월요일 공연은 그대로 남는다). */
+  function evClosedOnDay(e, dayStr){
+    if(!e || !dayStr) return false;
+    if(e.kind === "공연") return false;
+    return isFacilityClosedOnDate(evFacilityOf(e), dayStr);
+  }
+  /* 기간 버튼 → 하루 기준 날짜. ‘오늘’·‘날짜 선택’만 휴관일을 따진다(주말·전체는 그대로). */
+  function evDayKey(p){
+    if(p === "today") return dstr(T);
+    if(p === "date") return parseDayParam(S.evDate) ? S.evDate : "";
+    return "";
+  }
+  function evFiltered(kind, p, q, sido, opts){
     q = String(q || "").trim().toLowerCase();
     if(sido === undefined) sido = S.evSido || "전국";
+    var dayStr = evDayKey(p), keepClosed = !!(opts && opts.keepClosed);   // keepClosed: 몇 건을 뺐는지 세는 용도
     return EVENTS.filter(function(e){
       if(kind !== "전체" && e.kind !== kind) return false;
       if(!evInPeriod(e, p)) return false;
+      if(dayStr && evClosedOnDay(e, dayStr) && !keepClosed) return false;   // 그날 휴관인 시설의 전시는 뺀다
       if(sido !== "전국" && evSidoShort(e) !== sido) return false;
       if(q && foldQ(e.title + "|" + e.venue_name + "|" + (e.place || "")).indexOf(foldQ(q)) === -1) return false;
       return true;
@@ -2832,7 +2863,11 @@ var GA4_MEASUREMENT_ID = "";
       : ("진행 중 + 예정 · " + md(T) + " 기준");
     if(p === "date" && S.evDate && S.evDate < dstr(T)) basis += " · 지난 날짜";
     if(sd !== "전국") basis = sd + " · " + basis;
+    var closedOut = 0;
+    if(p === "today" || p === "date")
+      closedOut = evFiltered(kind, p, q, sd, {keepClosed:true}).length - list.length;   // 그날 휴관이라 뺀 건수
     var sub = basis + " · " + list.length.toLocaleString() + "건";
+    if(closedOut > 0) sub += " · 휴관일이라 뺀 전시 " + closedOut.toLocaleString() + "건";
     if(p === "all"){ var ended = evEndedCount(kind, sd); if(ended) sub += " (지난 일정 " + ended.toLocaleString() + "건 제외)"; }
     $("evTitle").textContent = "📅 전시·공연 일정";
     $("evSub").textContent = sub;
@@ -2845,7 +2880,10 @@ var GA4_MEASUREMENT_ID = "";
     var page = Math.max(1, S.evPage || 1);
     var shown = list.slice(0, page * EVPAGE);
     if(!list.length){
-      ul.appendChild(el("li", "empty", (q ? "‘" + q + "’에 맞는 일정이 없어요. " : "") + "다른 기간·유형·지역을 눌러 보세요."));
+      var none = closedOut > 0
+        ? ("이 날은 연결된 기관이 휴관이라 전시 " + closedOut.toLocaleString() + "건을 뺐어요. 다른 날짜를 골라 보세요.")
+        : "다른 기간·유형·지역을 눌러 보세요.";
+      ul.appendChild(el("li", "empty", (q ? "‘" + q + "’에 맞는 일정이 없어요. " : "") + none));
     }
     shown.forEach(function(e){
       var li = el("li");
