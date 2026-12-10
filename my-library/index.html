@@ -423,7 +423,8 @@ details.help .body b{color:var(--ink)}
         <div class="empty" id="emptyState">
           <span class="big">📚</span>
           <b>아직 담긴 책이 없습니다.</b><br>
-          위에서 바코드를 찍거나 ISBN을 입력해 첫 책을 담아 보세요.
+          위에서 바코드를 찍거나 ISBN을 입력해 첫 책을 담아 보세요.<br>
+          <span style="font-size:13px">ISBN이 없는 전시 도록은 <b>✏️ ISBN 없는 책 직접 적기</b>로 제목만 적어도 됩니다.</span>
         </div>
       </section>
     </div>
@@ -1582,7 +1583,8 @@ details.help .body b{color:var(--ink)}
     if (!state.books.length) {
       ul.innerHTML = '';
       empty.hidden = false;
-      empty.innerHTML = '<span class="big">📚</span><b>아직 담긴 책이 없습니다.</b><br>위에서 바코드를 찍거나 ISBN을 입력해 첫 책을 담아 보세요.';
+      empty.innerHTML = '<span class="big">📚</span><b>아직 담긴 책이 없습니다.</b><br>위에서 바코드를 찍거나 ISBN을 입력해 첫 책을 담아 보세요.' +
+        '<br><span style="font-size:13px">ISBN이 없는 전시 도록은 <b>✏️ ISBN 없는 책 직접 적기</b>로 제목만 적어도 됩니다.</span>';
       return;
     }
     if (!list.length) {
