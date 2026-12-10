@@ -250,7 +250,7 @@
   .real-list .k.공연{background:#f3e8ef;color:#6d3050;border:1px solid #e6d2df}
   .real-list b{font-weight:700;color:#333a46;overflow-wrap:anywhere;min-width:0}
   .real-list .sub{display:block;color:#7b766c;font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
-  .real-list .sub.note{color:#8a8577;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .real-list .sub.evnote{color:#8a8577;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .real-today .all{appearance:none;font-family:inherit;font-size:12px;font-weight:700;color:#2f4a6e;background:#fff;
     border:1px solid #d3ddec;border-radius:999px;padding:7px 13px;margin-top:10px;cursor:pointer}
   .real-today .all.ghost{color:#5f5a50;background:#f7f3e9;border-color:#e0d6c2}
@@ -311,7 +311,7 @@
   .dm-ev .k.공연{background:#f3e8ef;color:#6d3050;border:1px solid #e6d2df}
   .dm-ev b{display:block;font-weight:700;color:#2b3140;overflow-wrap:anywhere}
   .dm-ev .meta2{display:block;color:#7b766c;font-size:11.8px;margin-top:2px}
-  .dm-ev .meta2.note{color:#8a8577;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+  .dm-ev .meta2.evnote{color:#8a8577;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
   .dm-ev .src{display:block;margin-top:4px;font-size:11px;color:#8a8d92}
   .dm-ev .src a{color:#2f4a6e;font-weight:700;text-decoration:none;border-bottom:1px solid #c3d0e4}
   .dm-empty{font-size:12.5px;color:#8a8d92;background:#f7f4ec;border:1px dashed var(--line);border-radius:10px;padding:11px 12px}
@@ -1013,7 +1013,7 @@
   function evThumb(e, cls){
     var u = posterUrl(e);
     if(!u) return null;
-    var box = el("span", cls || "thumb");
+    var box = el("span", cls || "th");
     var img = document.createElement("img");
     img.loading = "lazy"; img.decoding = "async"; img.alt = "";
     img.referrerPolicy = "no-referrer";
@@ -1852,7 +1852,7 @@
         bits.push([stt.text, urg]);
         metaLine(dbody, bits);
         var nt = cleanNote(e.note);
-        if(nt) dbody.appendChild(el("span", "meta2 note", nt));
+        if(nt) dbody.appendChild(el("span", "meta2 evnote", nt));
         var srcLine = el("span", "src", (e.source_label || "공식 안내") + " ");
         var u = safeUrl(e.url);
         if(u){
@@ -1909,7 +1909,7 @@
         bits.push([evStatus(e).text, urg]);
         metaLine(dbody, bits);
         var nt = cleanNote(e.note);
-        if(nt) dbody.appendChild(el("span", "meta2 note", nt));
+        if(nt) dbody.appendChild(el("span", "meta2 evnote", nt));
         var srcLine = el("span", "src", (e.source_label || "공식 안내") + " ");
         var u = safeUrl(e.url);
         if(u){
@@ -2125,7 +2125,7 @@
       bits.push([st.text, urg || (ahead > 0 && ahead <= 7)]);   // 마감 임박·곧 개막은 빨간 글자
       metaLine(body, bits, "sub");
       var nt = cleanNote(e.note);
-      if(nt) body.appendChild(el("span", "sub note", nt));
+      if(nt) body.appendChild(el("span", "sub evnote", nt));
       li.appendChild(body);
       li.addEventListener("click", function(){ openEventList(e.venue_name + " · " + e.kind + " 일정", [e]); });
       ul.appendChild(li);
