@@ -85,7 +85,8 @@ def main():
     args = ap.parse_args()
 
     load_dotenv()
-    missing = [k for k in ("KOPIS_API_KEY", "CULTURE_API_KEY") if not os.environ.get(k)]
+    missing = [k for k in ("KOPIS_API_KEY", "CULTURE_API_KEY", "DATA_GO_KR_API_KEY", "SEOUL_API_KEY")
+               if not os.environ.get(k)]
     if missing:
         print("::warning::인증키 없음: %s — 해당 출처는 건너뜁니다" % ", ".join(missing))
 

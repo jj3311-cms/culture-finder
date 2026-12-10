@@ -1739,6 +1739,96 @@ def collect_cultureinfo(days, verbose=True):
     return events, errors
 
 
+# ── 출처 21. 서울 열린데이터광장 ‘서울시 문화행사 정보’ (SEOUL_API_KEY) ──
+#  서울시·자치구·등록 사립 갤러리의 전시와 공연이 한꺼번에 온다.
+#  주의: 이 서비스는 8088 포트를 쓴다. 일부 개발 환경은 이 포트를 막아 두므로,
+#        연결이 안 되면 경고만 남기고 나머지 출처 수집을 계속한다(GitHub Actions에서는 열려 있다).
+SEOUL_URL = "http://openapi.seoul.go.kr:8088/%s/json/culturalEventInfo/%d/%d/"
+SEOUL_ROWS = 1000
+SEOUL_MAX_ROWS = 6000
+SEOUL_EXHIBIT = ("전시/미술", "전시")
+SEOUL_PERFORM = ("콘서트", "클래식", "연극", "뮤지컬/오페라", "뮤지컬", "오페라", "국악", "무용", "영화")
+
+
+def _seoul_date(s):
+    m = re.search(r"(20\d{2})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})", str(s or ""))
+    if not m:
+        return None
+    try:
+        return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+    except ValueError:
+        return None
+
+
+def collect_seoul(days, verbose=True):
+    key = os.environ.get("SEOUL_API_KEY", "").strip()
+    if not key:
+        return None, ("SEOUL_API_KEY 없음 — 건너뜀(서울 열린데이터광장 OA-15486 인증키를 "
+                      ".env에 SEOUL_API_KEY=... 로 넣으면 자동 수집)")
+    rows, errors, total = [], [], None
+    first = 1
+    while first <= SEOUL_MAX_ROWS:
+        url = SEOUL_URL % (urllib.parse.quote(key, safe=""), first, first + SEOUL_ROWS - 1)
+        try:
+            data = json.loads(fetch(url, encoding="utf-8", timeout=15, retries=0))
+        except Exception as e:                 # noqa: BLE001 (8088 차단 포함)
+            errors.append("호출 실패(%d~%d): %s" % (first, first + SEOUL_ROWS - 1, e))
+            break
+        body = data.get("culturalEventInfo") if isinstance(data, dict) else None
+        if not isinstance(body, dict):
+            res = (data.get("RESULT") or {}) if isinstance(data, dict) else {}
+            errors.append("응답 형식 오류: %s" % ((res.get("MESSAGE") or str(data))[:160]))
+            break
+        page_rows = body.get("row") or []
+        if isinstance(page_rows, dict):
+            page_rows = [page_rows]
+        total = _to_int(body.get("list_total_count") or total)
+        rows.extend(page_rows)
+        if not page_rows or (total and first + SEOUL_ROWS > total):
+            break
+        first += SEOUL_ROWS
+
+    events, skipped = [], {}
+    for r in rows:
+        code = _plain_text(r.get("CODENAME"))
+        if code in SEOUL_EXHIBIT:
+            kind = "전시"
+        elif code in SEOUL_PERFORM:
+            kind = "공연"
+        else:                                  # 축제·교육/체험·기타는 전시·공연이 아니다
+            skipped[code or "분류없음"] = skipped.get(code or "분류없음", 0) + 1
+            continue
+        title = _plain_text(r.get("TITLE"))
+        start, end = parse_period(_plain_text(r.get("DATE")))
+        if not start:
+            start = _seoul_date(r.get("STRTDATE"))
+            end = _seoul_date(r.get("END_DATE")) or start
+        if not (title and start and end):
+            continue
+        venue = _plain_text(r.get("PLACE"))
+        gu = _plain_text(r.get("GUNAME"))
+        fee = _plain_text(r.get("USE_FEE"))
+        if not fee and _plain_text(r.get("IS_FREE")) == "무료":
+            fee = "무료"
+        link = _plain_text(r.get("ORG_LINK")) or _plain_text(r.get("HMPG_ADDR"))
+        extra = {}
+        lat, lon = _plain_text(r.get("LAT")), _plain_text(r.get("LOT"))
+        if lat and lon:
+            extra["gps_x"], extra["gps_y"] = lon, lat
+        events.append(make_event(
+            "seoul", re.sub(r"\W+", "", title)[:40] + start, kind, title, venue,
+            _facility_of(venue), "서울특별시", gu, start, end, fee=fee, url=link,
+            note=code, poster=poster_url(_plain_text(r.get("MAIN_IMG"))),
+            extra=extra or None, source_label="서울 열린데이터광장 문화행사 정보",
+        ))
+    if skipped:
+        log("  · 서울 문화행사: 분야 밖 제외 " +
+            ", ".join("%s %d" % (k, v) for k, v in sorted(skipped.items())), verbose)
+    log("  · 서울 문화행사: %d건(목록 %d건 / 전체 %s건)"
+        % (len(events), len(rows), total if total is not None else "?"), verbose)
+    return events, errors
+
+
 SOURCES = [
     # 공식 홈페이지(기관이 직접 올린 기록)를 먼저 받아, 같은 전시가 API에도 있을 때
     # 공식 기록이 남고 API 쪽 빈 칸만 채워지게 한다.
@@ -1765,6 +1855,8 @@ SOURCES = [
     ("culture", "문화공공데이터광장 전시정보", "https://www.culture.go.kr/data/", collect_culture),
     ("cultureinfo", "공공데이터포털 한눈에 보는 문화정보",
      "https://www.data.go.kr/data/15138937/openapi.do", collect_cultureinfo),
+    ("seoul", "서울 열린데이터광장 문화행사 정보",
+     "https://data.seoul.go.kr/dataList/OA-15486/S/1/datasetView.do", collect_seoul),
 ]
 
 
@@ -1817,8 +1909,15 @@ def _title_close(a, b):
     if not x or not y:
         return False
     short, long_ = (x, y) if len(x) <= len(y) else (y, x)
-    if len(short) >= 10 and short in long_:
-        return True
+    if short in long_:
+        extra = long_.replace(short, "", 1)
+        # ‘뮤지컬 …’, ‘연극 <…>’, ‘서울시뮤지컬단, …’처럼 종류·단체 이름만 앞뒤에 붙은 경우.
+        # 단 ‘… 플러스’·‘… 시즌2’처럼 다른 프로그램을 가리키는 말이 붙으면 묶지 않는다.
+        if len(short) >= 6 and len(extra) <= 12 and not re.search(
+                r"[0-9]|플러스|plus|시즌|season|앙코르|encore|2부|part", extra):
+            return True
+        if len(short) >= 10:
+            return True
     return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() >= 0.88
 
 
@@ -1829,6 +1928,13 @@ def _facility_key(e):
     if fid:
         return FACILITY_GROUP.get(fid, fid)
     return _dup_title(e.get("venue_name"))
+
+
+def _dup_title_key(t):
+    """중복 판정용 제목 키. 제목이 《…》 안에만 있으면 _dup_title이 빈 문자열을 돌려줘
+    서로 다른 전시가 한 건으로 묶일 수 있으므로, 그때는 괄호 안까지 살린 글자를 쓴다."""
+    v = _dup_title(t)
+    return v or _title_full(t)
 
 
 def _host_score(e):
@@ -1856,13 +1962,13 @@ def dedupe(events):
        보고 현장 기록(place가 있는 쪽)만 남긴다.
     """
     KEEP = ("source", "source_label", "id", "fetched_at")   # 병합해도 바꾸지 않는 값
-    seen, twin, tok, loose, fam, out = {}, {}, {}, {}, {}, []
+    seen, twin, tok, loose, fam, pidx, out = {}, {}, {}, {}, {}, {}, []
     for e in events:
         key = e["id"]
-        sig = (_dup_title(e.get("title")), e.get("start_date"), e.get("end_date"),
+        sig = (_dup_title_key(e.get("title")), e.get("start_date"), e.get("end_date"),
                _facility_key(e))
         tsig = (_dup_tokens(e.get("title")), e.get("start_date"), e.get("end_date"), e.get("facility_id"))
-        lkey = (_dup_title(e.get("title")), e.get("start_date"), e.get("end_date"))
+        lkey = (_dup_title_key(e.get("title")), e.get("start_date"), e.get("end_date"))
         fkey = (_facility_key(e), e.get("start_date"), e.get("end_date"), e.get("kind"))
         old = seen.get(key) or twin.get(sig) or (tok.get(tsig) if tsig[3] else None)
         if old is None:
@@ -1878,19 +1984,38 @@ def dedupe(events):
                     old = cand
                     break
         if old is None:
-            # 같은 기관·같은 기간에 제목만 살짝 다른 기록(출저마다 다른 표기)도 하나로 묶는다.
+            # 같은 기관·같은 기간에 제목만 살짝 다른 기록(출처마다 다른 표기)도 하나로 묶는다.
             for cand in fam.get(fkey, []):
                 if _title_close(e.get("title"), cand.get("title")):
                     old = cand
                     break
+        soft = False
+        if old is None:
+            # 제목은 같고 기간만 한쪽이 다른 쪽을 품는 기록(출처마다 종료일이 며칠 다른 경우)은
+            # 날짜는 그대로 두고 빈 칸만 보탠다.
+            pkey = (_title_full(e.get("title")), _facility_key(e), e.get("kind"))
+            for cand in pidx.get(pkey, []):
+                if not (cand.get("start_date") and e.get("start_date")):
+                    continue
+                if (cand["start_date"] <= e["start_date"] and cand["end_date"] >= e["end_date"]) or \
+                   (e["start_date"] <= cand["start_date"] and e["end_date"] >= cand["end_date"]):
+                    old = cand
+                    soft = True
+                    break
         if old is not None:
-            old.update({k: v for k, v in e.items() if v not in ("", None) and k not in KEEP})
+            if soft:
+                for k, v in e.items():
+                    if v not in ("", None) and k not in KEEP and not old.get(k):
+                        old[k] = v
+            else:
+                old.update({k: v for k, v in e.items() if v not in ("", None) and k not in KEEP})
             seen[key] = old
             continue
         seen[key] = e
         twin[sig] = e
         loose.setdefault(lkey, []).append(e)
         fam.setdefault(fkey, []).append(e)
+        pidx.setdefault((_title_full(e.get("title")), _facility_key(e), e.get("kind")), []).append(e)
         if tsig[3]:
             tok[tsig] = e
         out.append(e)

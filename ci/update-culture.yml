@@ -1,6 +1,6 @@
 name: 전시·공연 일정 갱신
 
-# 매일 한국시간 05:00(UTC 20:00)에 20개 출처를 새로 수집해 index.html의 데이터 블록만 바꿔 커밋한다.
+# 매일 한국시간 05:00(UTC 20:00)에 21개 출처를 새로 수집해 index.html의 데이터 블록만 바꿔 커밋한다.
 # 수동 실행: Actions 탭 → 이 워크플로우 → Run workflow
 on:
   schedule:
@@ -37,6 +37,7 @@ jobs:
           KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
           CULTURE_API_KEY: ${{ secrets.CULTURE_API_KEY }}
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
           DAYS: ${{ inputs.days || '120' }}
         run: python3 scripts/update_events.py --days "$DAYS"
 
