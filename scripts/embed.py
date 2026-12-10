@@ -4,6 +4,10 @@
 
 - 바꾸는 것은 `var EVENTS_EMB = [...];` 한 줄과 `var EVENTS_META = {...};` 한 줄뿐이다.
   나머지 HTML(화면·스크립트·스타일)은 한 글자도 건드리지 않는다.
+- 심기 전에 cache 규칙(culture_normalize.py)을 한 번 더 적용한다:
+  지방 국립박물관 기관·지역 정정, 교차출처 중복 병합, 시작일>종료일 제거,
+  광주/전남 → 전남광주통합특별시 통일. 고친 것이 있으면 캐시 파일도 같이 고쳐
+  index.html의 내장 데이터와 events_cache.json(외부 캐시)이 늘 같은 내용이 되게 한다.
 - 심은 뒤 두 블록을 다시 꺼내 JSON으로 풀어 보고, 데이터 밖 글자가 그대로인지 확인한다.
   하나라도 어긋나면 파일을 쓰지 않고 실패한다(깨진 페이지를 올리지 않기 위해서).
 
@@ -12,6 +16,12 @@
 import json
 import os
 import sys
+
+try:
+    from culture_normalize import normalize as normalize_events, adjustments_of
+except ImportError:                              # 스크립트 폴더가 sys.path에 없을 때
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from culture_normalize import normalize as normalize_events, adjustments_of
 
 EMB_START = "var EVENTS_EMB = "
 META_START = "var EVENTS_META = "
@@ -36,8 +46,9 @@ def load_cache(path):
 def meta_of(cache):
     meta = {k: cache[k] for k in ("schema_version", "generated_at", "window", "totals", "sources")
             if k in cache}
-    if "enrichment" in cache:
-        meta["enrichment"] = cache["enrichment"]
+    for k in ("enrichment", "adjustments"):        # 화면 ‘자료 안내’가 보여 주는 보정 내역
+        if k in cache:
+            meta[k] = cache[k]
     return meta
 
 
@@ -57,6 +68,31 @@ def split_source(src):
     return i, j, k, m
 
 
+def counts(events):
+    venues = {e.get("venue_name") for e in events if e.get("venue_name")}
+    return {"events": len(events),
+            "exhibitions": sum(1 for e in events if e.get("kind") == "전시"),
+            "performances": sum(1 for e in events if e.get("kind") == "공연"),
+            "venues": len(venues),
+            "sido_missing": sum(1 for e in events if not (e.get("sido") or "").strip())}
+
+
+def sync_cache(path, cache, events, stats):
+    """정규화로 내용이 달라졌으면 캐시 파일도 같은 내용으로 맞춘다."""
+    if not stats or not (stats.get("dedupe_merged") or stats.get("museum_fixed") or
+                         stats.get("sido_unified") or stats.get("date_dropped")):
+        return False
+    cache = dict(cache)
+    cache["events"] = events
+    cache["totals"] = counts(events)
+    cache["adjustments"] = adjustments_of(stats)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+    return True
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
@@ -64,7 +100,20 @@ def main():
     data_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "events_cache.json")
 
     cache = load_cache(data_path)
-    events = cache["events"]
+    events, stats = normalize_events(cache["events"])
+    if not events:
+        fail("정규화 뒤 일정이 하나도 남지 않았습니다")
+    if stats:
+        print("정규화: %d건 → %d건 (국립박물관 %d · 지역 통일 %d · 기간 모순 %d · 중복 병합 %d)"
+              % (stats.get("base_total", 0), len(events), stats.get("museum_fixed", 0),
+                 stats.get("sido_unified", 0), stats.get("date_dropped", 0),
+                 stats.get("dedupe_merged", 0)))
+        if sync_cache(data_path, cache, events, stats):
+            cache = dict(cache, events=events, totals=counts(events),
+                         adjustments=adjustments_of(stats))
+            print("· 캐시도 정규화 내용으로 맞춤: %s" % data_path)
+    cache = dict(cache, totals=counts(events))
+
     src = open(html_path, encoding="utf-8").read()
 
     i, j, k, m = split_source(src)

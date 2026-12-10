@@ -64,6 +64,14 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 
+# 수집기와 임베더가 함께 쓰는 정규화 규칙(지방 국립박물관 정정·교차출처 중복 병합·
+# 시작>종료 제거·광주/전남 통일)은 같은 폴더의 culture_normalize.py에 있다.
+try:
+    from culture_normalize import normalize as normalize_events, adjustments_of
+except ImportError:                              # 스크립트 폴더가 sys.path에 없을 때
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from culture_normalize import normalize as normalize_events, adjustments_of
+
 SCHEMA_VERSION = "1.0"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
@@ -1587,10 +1595,12 @@ def fill_sido(events):
     """sido가 빈 전시·공연을 기관명·장소 키워드로 채우고, 단축형(서울·경기…)은
     정식 이름(서울특별시·경기도…)으로 맞춘다. (남은 빈칸, 바꿔 쓴 값)을 돌려준다."""
     short = {"서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시",
-             "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시",
+             "인천": "인천광역시", "광주": "전남광주통합특별시", "대전": "대전광역시",
              "울산": "울산광역시", "세종": "세종특별자치시", "경기": "경기도",
+             "광주광역시": "전남광주통합특별시", "전남": "전남광주통합특별시",
+             "전라남도": "전남광주통합특별시", "전남광주": "전남광주통합특별시",
              "강원": "강원특별자치도", "충북": "충청북도", "충남": "충청남도",
-             "전북": "전북특별자치도", "전남": "전라남도", "경북": "경상북도",
+             "전북": "전북특별자치도", "전라북도": "전북특별자치도", "경북": "경상북도",
              "경남": "경상남도", "제주": "제주특별자치도"}
     left = fixed = 0
     for e in events:
@@ -1635,10 +1645,11 @@ CULTUREINFO_PAGES = 20
 CULTUREINFO_DETAIL_BUDGET = 150          # 상세(detail2) 조회에 쓸 수 있는 초
 CULTUREINFO_SIDO = {
     "서울": "서울특별시", "서울시": "서울특별시", "부산": "부산광역시", "대구": "대구광역시",
-    "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시", "울산": "울산광역시",
+    "인천": "인천광역시", "광주": "전남광주통합특별시", "대전": "대전광역시", "울산": "울산광역시",
     "세종": "세종특별자치시", "경기": "경기도", "강원": "강원특별자치도",
     "충북": "충청북도", "충남": "충청남도", "전북": "전북특별자치도",
-    "전북특별자치도": "전북특별자치도", "전남": "전라남도", "전남광주통합": "전남광주통합특별시",
+    "전북특별자치도": "전북특별자치도", "전남": "전남광주통합특별시", "전남광주통합": "전남광주통합특별시",
+    "전라남도": "전남광주통합특별시", "광주광역시": "전남광주통합특별시",
     "경북": "경상북도", "경남": "경상남도", "제주": "제주특별자치도",
 }
 
@@ -2166,6 +2177,16 @@ def main():
 
     # 지역(sido) 빈칸 보완 — 기관명·장소·제목 키워드로 채운다.
     missing_sido, sido_fixed = fill_sido(cleaned)
+
+    # 내용 정규화 — 지방 국립박물관 기관·지역 정정, 교차출처 중복 병합,
+    # 시작일>종료일 모순 제거, 광주/전남 → 전남광주통합특별시 통일.
+    before = len(cleaned)
+    cleaned, nstats = normalize_events(cleaned)
+    cleanup = adjustments_of(nstats)
+    print("내용 정규화: %d건 → %d건 (국립박물관 정정 %d · 지역 통일 %d · 기간 모순 제거 %d · 중복 병합 %d)"
+          % (before, len(cleaned), cleanup["museum_fixed"], cleanup["sido_normalized"],
+             cleanup["date_range_fixed"], cleanup["dedupe_removed"]))
+    missing_sido = sum(1 for e in cleaned if not (e.get("sido") or "").strip())
     print("\n지역(sido) 빈칸: %d건 / 전체 %d건 (단축형→정식 이름 정리 %d건)"
           % (missing_sido, len(cleaned), sido_fixed))
     for e in [x for x in cleaned if not (x.get("sido") or "").strip()][:8]:
@@ -2188,6 +2209,7 @@ def main():
                    "performances": sum(1 for e in cleaned if e["kind"] == "공연"),
                    "venues": len(venues), "sido_missing": missing_sido},
         "sources": status,
+        "adjustments": cleanup,
         "events": cleaned,
     }
 
