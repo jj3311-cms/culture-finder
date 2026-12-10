@@ -45,6 +45,7 @@
 
 import argparse
 import datetime as dt
+import difflib
 import html
 import io
 import json
@@ -1802,6 +1803,25 @@ def _venue_like(a, b):
     return len(short) >= 4 and short in long_
 
 
+def _title_full(t):
+    """비교용 제목: 괄호·괄샬호를 지우지 않고 글자·숫자만 남긴다.
+    《…》 안이 실제 작품명인 기록이 많아, 지우면 서로 다른 전시가 빈 문자열로 같아진다."""
+    return re.sub(r"[^0-9a-z가-힣]+", "", str(t or "").lower())
+
+
+def _title_close(a, b):
+    """같은 기관·같은 기간의 두 전시·공연이 같은 것인지 제목으로 판단한다.
+    ‘제26회 이인성미술상 수상자/수상자전’, ‘2026 어미홀 프로젝트 《…》/《…》’처럼
+    앞뒤 수식어만 다른 제목을 묶기 위한 것이다(비슷한 이름의 다른 프로그램을 묶지 않도록 기준은 높게)."""
+    x, y = _title_full(a), _title_full(b)
+    if not x or not y:
+        return False
+    short, long_ = (x, y) if len(x) <= len(y) else (y, x)
+    if len(short) >= 10 and short in long_:
+        return True
+    return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() >= 0.88
+
+
 def _facility_key(e):
     """중복 비교용 시설 키. 예스트의전당처럼 한 기관이 전시장을 여러 개 가진 경우
     전시장(한가람·디자인·서예)이 달라도 같은 기관 하나로 묶는다."""
@@ -1836,13 +1856,14 @@ def dedupe(events):
        보고 현장 기록(place가 있는 쪽)만 남긴다.
     """
     KEEP = ("source", "source_label", "id", "fetched_at")   # 병합해도 바꾸지 않는 값
-    seen, twin, tok, loose, out = {}, {}, {}, {}, []
+    seen, twin, tok, loose, fam, out = {}, {}, {}, {}, {}, []
     for e in events:
         key = e["id"]
         sig = (_dup_title(e.get("title")), e.get("start_date"), e.get("end_date"),
                _facility_key(e))
         tsig = (_dup_tokens(e.get("title")), e.get("start_date"), e.get("end_date"), e.get("facility_id"))
         lkey = (_dup_title(e.get("title")), e.get("start_date"), e.get("end_date"))
+        fkey = (_facility_key(e), e.get("start_date"), e.get("end_date"), e.get("kind"))
         old = seen.get(key) or twin.get(sig) or (tok.get(tsig) if tsig[3] else None)
         if old is None:
             # 20번 출처(한눈에 보는 문화정보)는 다른 출처와 기관 이름 표기가 조금씩 다르다
@@ -1856,6 +1877,12 @@ def dedupe(events):
                         (e.get("facility_id") and e.get("facility_id") == cand.get("facility_id")):
                     old = cand
                     break
+        if old is None:
+            # 같은 기관·같은 기간에 제목만 살짝 다른 기록(출저마다 다른 표기)도 하나로 묶는다.
+            for cand in fam.get(fkey, []):
+                if _title_close(e.get("title"), cand.get("title")):
+                    old = cand
+                    break
         if old is not None:
             old.update({k: v for k, v in e.items() if v not in ("", None) and k not in KEEP})
             seen[key] = old
@@ -1863,6 +1890,7 @@ def dedupe(events):
         seen[key] = e
         twin[sig] = e
         loose.setdefault(lkey, []).append(e)
+        fam.setdefault(fkey, []).append(e)
         if tsig[3]:
             tok[tsig] = e
         out.append(e)
