@@ -7,10 +7,10 @@
   "to": "2027-04-09"
  },
  "totals": {
-  "events": 3572,
-  "exhibitions": 459,
-  "performances": 3113,
-  "venues": 1477,
+  "events": 3560,
+  "exhibitions": 458,
+  "performances": 3102,
+  "venues": 1472,
   "sido_missing": 0
  },
  "sources": [
@@ -247,13 +247,13 @@
   }
  ],
  "adjustments": {
-  "base_total": 3627,
-  "dedupe_clusters": 47,
-  "dedupe_removed": 48,
-  "dedupe_merged_records": 95,
-  "sido_normalized": 69,
-  "date_range_fixed": 2,
-  "note": "교차검증(2026-12-10) 개선 반영: 교차출처 중복 병합, 광주/전남 통합, 시작>종료 보정"
+  "base_total": 3572,
+  "dedupe_clusters": 12,
+  "dedupe_removed": 12,
+  "museum_fixed": 0,
+  "sido_normalized": 0,
+  "date_range_fixed": 0,
+  "note": "내용 규칙 반영: 지방 국립박물관 기관·지역 정정, 교차출처 중복 병합, 시작>종료 제거, 광주/전남 통합"
  },
  "events": [
   {
@@ -2468,28 +2468,6 @@
    "gps_y": "37.28265312084571"
   },
   {
-   "id": "cultureinfo:387182",
-   "kind": "공연",
-   "title": "키즈 마티네 콘서트 - 일반권(전회차)",
-   "venue_name": "김포아트홀",
-   "facility_id": null,
-   "sido": "경기도",
-   "place": "",
-   "start_date": "2026-02-21",
-   "end_date": "2026-12-19",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "음악/콘서트",
-   "poster": "https://www.culture.go.kr/upload/rdf/26/07/rdf_202607022122377635.jpg",
-   "gps_x": "126.72014532269485",
-   "gps_y": "37.61892300218952"
-  },
-  {
    "id": "kopis:PF283487",
    "kind": "공연",
    "title": "키즈 마티네 콘서트 [김포]",
@@ -2507,7 +2485,19 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:47:23+09:00",
    "note": "복합",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF283487_260120_100059.jpg"
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF283487_260120_100059.jpg",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:387182",
+     "start_date": "2026-02-21",
+     "end_date": "2026-12-19",
+     "venue_name": "김포아트홀"
+    }
+   ],
+   "gps_x": "126.72014532269485",
+   "gps_y": "37.61892300218952"
   },
   {
    "id": "kopis:PF284226",
@@ -11782,33 +11772,11 @@
    "gps_y": "35.86336329499768"
   },
   {
-   "id": "sema:1607817",
-   "kind": "전시",
-   "title": "《확산의 물결》",
-   "venue_name": "서울시립 사진미술관",
-   "facility_id": "MA-0004",
-   "sido": "서울특별시",
-   "place": "",
-   "start_date": "2026-11-25",
-   "end_date": "2027-03-21",
-   "time_text": "",
-   "fee": "",
-   "url": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1607817",
-   "source": "sema",
-   "source_label": "서울시립미술관 공식 홈페이지",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:45:37+09:00",
-   "poster": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/fefaf5b885f741d2bfa538a7a4157d85.jpg",
-   "note": "전시",
-   "gps_x": "127.04893942490888",
-   "gps_y": "37.65550934985558"
-  },
-  {
    "id": "seoul:서울시립사진미술관확산의물결2026-11-25",
    "kind": "전시",
    "title": "[서울시립 사진미술관] 확산의 물결",
    "venue_name": "서울시립 사진미술관 2층",
-   "facility_id": null,
+   "facility_id": "MA-0004",
    "sido": "서울특별시",
    "place": "도봉구",
    "start_date": "2026-11-25",
@@ -11823,7 +11791,17 @@
    "note": "전시/미술",
    "poster": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=d542a6a313664bb6bb2504ed4bbf103f&thumb=Y",
    "gps_x": "127.048947814686",
-   "gps_y": "37.6555150225578"
+   "gps_y": "37.6555150225578",
+   "also_in": [
+    {
+     "source": "sema",
+     "source_label": "서울시립미술관 공식 홈페이지",
+     "id": "sema:1607817",
+     "start_date": "2026-11-25",
+     "end_date": "2027-03-21",
+     "venue_name": "서울시립 사진미술관"
+    }
+   ]
   },
   {
    "id": "kopis:PF306149",
@@ -14631,27 +14609,17 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:47:20+09:00",
    "note": "연극",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF304792_261029_110038.jpg"
-  },
-  {
-   "id": "cultureinfo:408915",
-   "kind": "공연",
-   "title": "연극 <타자기 치는 남자>",
-   "venue_name": "보라아트홀",
-   "facility_id": null,
-   "sido": "서울특별시",
-   "place": "",
-   "start_date": "2026-12-03",
-   "end_date": "2026-12-26",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "연극",
-   "poster": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/a4616289f5584410829f589c3bbc2a6d.jpg",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF304792_261029_110038.jpg",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:408915",
+     "start_date": "2026-12-03",
+     "end_date": "2026-12-26",
+     "venue_name": "보라아트홀"
+    }
+   ],
    "gps_x": "127.0005434427202",
    "gps_y": "37.58443832258553"
   },
@@ -23923,24 +23891,34 @@
    "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF307798_261130_144529.jpg"
   },
   {
-   "id": "cultureinfo:401593",
+   "id": "kopis:PF302435",
    "kind": "공연",
-   "title": "이자람 판소리 <눈, 눈, 눈>",
-   "venue_name": "경기아트센터 대극장",
+   "title": "이자람 판소리: 눈, 눈, 눈 [수원]",
+   "venue_name": "경기아트센터(구. 경기도문화의전당)",
    "facility_id": null,
    "sido": "경기도",
-   "place": "",
+   "place": "경기아트센터(구. 경기도문화의전당)",
    "start_date": "2026-12-12",
    "end_date": "2026-12-13",
    "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
+   "fee": "공연별 상이",
+   "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20id=PF302435",
+   "source": "kopis",
+   "source_label": "KOPIS 공연예술통합전산망",
    "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "국악",
-   "poster": "https://www.culture.go.kr/upload/ucms/myRlyPerfInfo/2026/202610/74458502a2614bcf90f581d29c9928fa.png",
+   "fetched_at": "2026-12-10T19:47:09+09:00",
+   "note": "한국음악(국악)",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF302435_261002_164420.jpg",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:401593",
+     "start_date": "2026-12-12",
+     "end_date": "2026-12-13",
+     "venue_name": "경기아트센터 대극장"
+    }
+   ],
    "gps_x": "127.0374319",
    "gps_y": "37.2618899"
   },
@@ -23965,26 +23943,6 @@
    "poster": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/3bfa0d1db8404d07bff9f13c844e29a3.jpg",
    "gps_x": "127.0374319",
    "gps_y": "37.2618899"
-  },
-  {
-   "id": "kopis:PF302435",
-   "kind": "공연",
-   "title": "이자람 판소리: 눈, 눈, 눈 [수원]",
-   "venue_name": "경기아트센터(구. 경기도문화의전당)",
-   "facility_id": null,
-   "sido": "경기도",
-   "place": "경기아트센터(구. 경기도문화의전당)",
-   "start_date": "2026-12-12",
-   "end_date": "2026-12-13",
-   "time_text": "",
-   "fee": "공연별 상이",
-   "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20id=PF302435",
-   "source": "kopis",
-   "source_label": "KOPIS 공연예술통합전산망",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:47:09+09:00",
-   "note": "한국음악(국악)",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF302435_261002_164420.jpg"
   },
   {
    "id": "kopis:PF303367",
@@ -35117,27 +35075,17 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:47:00+09:00",
    "note": "연극",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF306900_261118_171422.gif"
-  },
-  {
-   "id": "cultureinfo:410253",
-   "kind": "공연",
-   "title": "연극 마지막 미노타우로스",
-   "venue_name": "서강대 메리홀 소극장",
-   "facility_id": null,
-   "sido": "서울특별시",
-   "place": "",
-   "start_date": "2026-12-17",
-   "end_date": "2026-12-20",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "연극",
-   "poster": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/b6d1f375296544019bb5548f3bc36d4f.png",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF306900_261118_171422.gif",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:410253",
+     "start_date": "2026-12-17",
+     "end_date": "2026-12-20",
+     "venue_name": "서강대 메리홀 소극장"
+    }
+   ],
    "gps_x": "126.93953698758351",
    "gps_y": "37.55212890557593"
   },
@@ -39059,7 +39007,19 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:47:07+09:00",
    "note": "한국음악(국악)",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF302827_261008_135232.jpg"
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF302827_261008_135232.jpg",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:401893",
+     "start_date": "2026-12-19",
+     "end_date": "2026-12-19",
+     "venue_name": "강동아트센터 대극장 한강"
+    }
+   ],
+   "gps_x": "127.157342546961",
+   "gps_y": "37.5512204558342"
   },
   {
    "id": "kopis:PF304755",
@@ -39080,28 +39040,6 @@
    "fetched_at": "2026-12-10T19:47:05+09:00",
    "note": "뮤지컬",
    "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF304755_261028_155241.gif"
-  },
-  {
-   "id": "cultureinfo:401893",
-   "kind": "공연",
-   "title": "[강동문화재단] 이자람 판소리 갈라 시리즈 [바탕]",
-   "venue_name": "강동아트센터 대극장 한강",
-   "facility_id": null,
-   "sido": "서울특별시",
-   "place": "강동구",
-   "start_date": "2026-12-19",
-   "end_date": "2026-12-19",
-   "time_text": "",
-   "fee": "R석 60,000원 / S석 50,000원 / A석 40,000원",
-   "url": "https://www.gdfac.or.kr/product/ko/performance/258496",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "국악",
-   "poster": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=b620018f973c4ef4bf2aa54bdf5eced3&thumb=Y",
-   "gps_x": "127.157342546961",
-   "gps_y": "37.5512204558342"
   },
   {
    "id": "kopis:PF305246",
@@ -39345,27 +39283,17 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:47:02+09:00",
    "note": "서양음악(클래식)",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF305984_261110_142210.jpeg"
-  },
-  {
-   "id": "cultureinfo:410766",
-   "kind": "공연",
-   "title": "2026 고양월드클래식, 고양-몽펠리에 페스티벌 오케스트라 with 백건우",
-   "venue_name": "고양아람누리 아람음악당",
-   "facility_id": null,
-   "sido": "경기도",
-   "place": "",
-   "start_date": "2026-12-19",
-   "end_date": "2026-12-19",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "음악/콘서트",
-   "poster": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321242282573.jpeg",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF305984_261110_142210.jpeg",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:410766",
+     "start_date": "2026-12-19",
+     "end_date": "2026-12-19",
+     "venue_name": "고양아람누리 아람음악당"
+    }
+   ],
    "gps_x": "126.77444820852426",
    "gps_y": "37.66148459454342"
   },
@@ -42085,27 +42013,17 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:47:04+09:00",
    "note": "뮤지컬",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF305395_261104_105402.gif"
-  },
-  {
-   "id": "cultureinfo:405557",
-   "kind": "공연",
-   "title": "뮤지컬 <바둑이와 세리>",
-   "venue_name": "용인문화예술원 마루홀",
-   "facility_id": null,
-   "sido": "경기도",
-   "place": "",
-   "start_date": "2026-12-19",
-   "end_date": "2026-12-19",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "뮤지컬/오페라",
-   "poster": "https://www.culture.go.kr/upload/ucms/myRlyPerfInfo/2026/202610/13dba8ad94764dc3bcd20af6da08529e.jpg",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF305395_261104_105402.gif",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:405557",
+     "start_date": "2026-12-19",
+     "end_date": "2026-12-19",
+     "venue_name": "용인문화예술원 마루홀"
+    }
+   ],
    "gps_x": "127.17921130572333",
    "gps_y": "37.24061109275685"
   },
@@ -46209,27 +46127,17 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:46:49+09:00",
    "note": "서양음악(클래식)",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF308525_261209_101247.jpg"
-  },
-  {
-   "id": "cultureinfo:412805",
-   "kind": "공연",
-   "title": "2026 김천시립예술단 송년음악회: Symphony No.9 “Choral”",
-   "venue_name": "김천시문화예술회관 대공연장",
-   "facility_id": null,
-   "sido": "경상북도",
-   "place": "",
-   "start_date": "2026-12-22",
-   "end_date": "2026-12-22",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "음악/콘서트",
-   "poster": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120921172902229.jpg",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF308525_261209_101247.jpg",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:412805",
+     "start_date": "2026-12-22",
+     "end_date": "2026-12-22",
+     "venue_name": "김천시문화예술회관 대공연장"
+    }
+   ],
    "gps_x": "128.088635391",
    "gps_y": "36.1382399095"
   },
@@ -49538,7 +49446,17 @@
    "note": "연극",
    "poster": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=9c85b0f131e24de1ac028b852f4809ae&thumb=Y",
    "gps_x": "126.99976518",
-   "gps_y": "37.5868126204241"
+   "gps_y": "37.5868126204241",
+   "also_in": [
+    {
+     "source": "kopis",
+     "source_label": "KOPIS 공연예술통합전산망",
+     "id": "kopis:PF308688",
+     "start_date": "2026-12-24",
+     "end_date": "2026-12-27",
+     "venue_name": "선돌극장"
+    }
+   ]
   },
   {
    "id": "kopis:PF308388",
@@ -49558,27 +49476,17 @@
    "verified": true,
    "fetched_at": "2026-12-10T19:46:50+09:00",
    "note": "연극",
-   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF308388_261207_153921.gif"
-  },
-  {
-   "id": "cultureinfo:412304",
-   "kind": "공연",
-   "title": "연극 <그 밤과 친구들>",
-   "venue_name": "대학로 스카이씨어터 대학로 스카이씨어터 2관(5층 구 JK아트홀)",
-   "facility_id": null,
-   "sido": "서울특별시",
-   "place": "",
-   "start_date": "2026-12-24",
-   "end_date": "2026-12-27",
-   "time_text": "",
-   "fee": "",
-   "url": "",
-   "source": "cultureinfo",
-   "source_label": "공공데이터포털 한눈에 보는 문화정보",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:48:29+09:00",
-   "note": "연극",
-   "poster": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/e69c235e234648d8b014cd44cdf26a2a.jpg",
+   "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF308388_261207_153921.gif",
+   "also_in": [
+    {
+     "source": "cultureinfo",
+     "source_label": "공공데이터포털 한눈에 보는 문화정보",
+     "id": "cultureinfo:412304",
+     "start_date": "2026-12-24",
+     "end_date": "2026-12-27",
+     "venue_name": "대학로 스카이씨어터 대학로 스카이씨어터 2관(5층 구 JK아트홀)"
+    }
+   ],
    "gps_x": "127.00264923161491",
    "gps_y": "37.5829809374114"
   },
@@ -50119,28 +50027,6 @@
    "poster": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120121172396076.gif",
    "gps_x": "127.0359537840288",
    "gps_y": "37.48182009545239"
-  },
-  {
-   "id": "kopis:PF308688",
-   "kind": "공연",
-   "title": "긴 제목의 연극",
-   "venue_name": "선돌극장",
-   "facility_id": null,
-   "sido": "서울특별시",
-   "place": "선돌극장",
-   "start_date": "2026-12-24",
-   "end_date": "2026-12-27",
-   "time_text": "",
-   "fee": "공연별 상이",
-   "url": "https://www.kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20id=PF308688",
-   "source": "kopis",
-   "source_label": "KOPIS 공연예술통합전산망",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:46:49+09:00",
-   "note": "연극",
-   "poster": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/b217355a91724704b5b0357f1df80136.png",
-   "gps_x": "126.99977638877492",
-   "gps_y": "37.58684172252058"
   },
   {
    "id": "kopis:PF304575",
@@ -63017,7 +62903,7 @@
    "kind": "공연",
    "title": "연극 [노인의 꿈]",
    "venue_name": "세종M씨어터",
-   "facility_id": null,
+   "facility_id": "MC-0021",
    "sido": "서울특별시",
    "place": "종로구",
    "start_date": "2027-01-06",
@@ -63032,7 +62918,17 @@
    "note": "연극",
    "poster": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=84c21fa3c4dc415bbbc9f1b81bfa0504&thumb=Y",
    "gps_x": "126.97577534746529",
-   "gps_y": "37.57260128068914"
+   "gps_y": "37.57260128068914",
+   "also_in": [
+    {
+     "source": "sejong",
+     "source_label": "세종문화회관 공식 공연일정",
+     "id": "sejong:연극노인의꿈2027-01-06",
+     "start_date": "2027-01-06",
+     "end_date": "2027-03-01",
+     "venue_name": "세종문화회관 세종M씨어터"
+    }
+   ]
   },
   {
    "id": "kopis:PF308653",
@@ -63053,25 +62949,6 @@
    "fetched_at": "2026-12-10T19:46:49+09:00",
    "note": "연극",
    "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF308653_261210_112629.gif"
-  },
-  {
-   "id": "sejong:연극노인의꿈2027-01-06",
-   "kind": "공연",
-   "title": "연극 <노인의 꿈>",
-   "venue_name": "세종문화회관 세종M씨어터",
-   "facility_id": "MC-0021",
-   "sido": "서울특별시",
-   "place": "세종M씨어터",
-   "start_date": "2027-01-06",
-   "end_date": "2027-03-01",
-   "time_text": "",
-   "fee": "공연별 상이",
-   "url": "https://www.sejongpac.or.kr/portal/performance/performance/performList.do?menuNo=200320",
-   "source": "sejong",
-   "source_label": "세종문화회관 공식 공연일정",
-   "verified": true,
-   "fetched_at": "2026-12-10T19:45:34+09:00",
-   "note": "장르 · 연극"
   },
   {
    "id": "kopis:PF308005",
