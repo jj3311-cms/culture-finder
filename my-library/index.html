@@ -136,8 +136,19 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .backup-card .bmeta{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--ink-3);line-height:1.45}
 .backup-card .bstate{font-weight:800;color:var(--ink-2)}
 .backup-card.dirty .bstate{color:var(--warn)}
-.backup-card .blink{background:none;border:0;padding:0;font:inherit;font-size:13px;color:#6B4A2C;
-  font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 선택 패널: 버튼 아래에서 부드럽게 펼쳐집니다(백업·복원 공통) */
+.bchoice{max-height:0;margin-top:0;overflow:hidden;opacity:0;visibility:hidden;
+  transition:max-height .3s ease,opacity .24s ease,margin-top .3s ease,visibility 0s linear .3s}
+.bchoice.open{max-height:340px;margin-top:11px;opacity:1;visibility:visible;
+  transition:max-height .3s ease,opacity .24s ease,margin-top .3s ease,visibility 0s}
+.bchoice-in{display:grid;gap:8px}
+.bopt{display:grid;gap:3px;width:100%;min-height:auto;text-align:left;cursor:pointer;font-family:inherit;
+  background:#fff;border:1.5px solid #E3CFB4;border-radius:12px;padding:11px 13px;color:#4A3018;
+  box-shadow:0 1px 2px rgba(70,50,30,.05);transition:background .15s ease,border-color .15s ease,transform .1s ease}
+.bopt:hover{background:#FFFBF4;border-color:#D3B48D}
+.bopt:active{background:#FBF1E2;transform:scale(.995)}
+.bopt .t{font-size:15.5px;font-weight:850;letter-spacing:-.02em}
+.bopt .d{font-size:12.5px;color:var(--ink-3);line-height:1.45;font-weight:600}
 
 /* ── 목록 필터 ─────────────────────────── */
 .filters{display:grid;gap:9px;margin-bottom:12px}
@@ -187,8 +198,9 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 
 /* ── 하단/도움말 ───────────────────────── */
 .footer{margin-top:18px;display:grid;gap:10px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tools{display:grid;grid-template-columns:1fr;gap:0}
 .tools .btn{width:100%;min-width:0}
+.btn.import{min-height:52px;font-size:16px;border-radius:14px;letter-spacing:-.02em;font-weight:850}
 details.help{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0;box-shadow:var(--shadow)}
 details.help summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:15.5px;list-style:none}
 details.help summary::-webkit-details-marker{display:none}
@@ -350,12 +362,22 @@ details.help .body b{color:var(--ink)}
 
       <section class="card backup-card" id="backupCard">
         <div class="bh"><span aria-hidden="true">💾</span>백업 파일로 저장해 두세요</div>
-        <p>서재는 이 브라우저에만 저장됩니다. 폰을 바꾸거나 브라우저 기록을 지우면 함께 사라지니, 가끔 파일로 내려받아 두세요. 한 번 누르면 책 목록 전체가 JSON 파일 하나로 저장됩니다.</p>
-        <button class="btn backup" type="button" id="btnBackupBig">💾 내 책 목록 JSON 백업</button>
+        <p>서재는 이 브라우저에만 저장됩니다. 폰을 바꾸거나 브라우저 기록을 지우면 함께 사라지니, 가끔 파일로 내려받아 두세요. 버튼을 누르면 복원용 JSON과 엑셀(CSV) 중에서 골라 받을 수 있습니다.</p>
+        <button class="btn backup" type="button" id="btnBackupBig" aria-expanded="false" aria-controls="backupChoice">💾 내 책 목록 백업</button>
+        <div class="bchoice" id="backupChoice">
+          <div class="bchoice-in">
+            <button class="bopt" type="button" id="btnBackupJson">
+              <span class="t">📁 JSON 백업 저장</span>
+              <span class="d">복원용 원본 — 폰을 바꿔도 되살아납니다</span>
+            </button>
+            <button class="bopt" type="button" id="btnBackupCsv">
+              <span class="t">📊 엑셀(CSV) 받기</span>
+              <span class="d">엑셀에서 열어보기 — 다른 기기로 옮길 때도 씁니다</span>
+            </button>
+          </div>
+        </div>
         <div class="bmeta">
           <span class="bstate" id="backupState">아직 백업한 적이 없습니다</span>
-          <span aria-hidden="true">·</span>
-          <button class="blink" type="button" id="btnBackupCsv">엑셀(CSV)로 받기</button>
         </div>
       </section>
 
@@ -391,9 +413,20 @@ details.help .body b{color:var(--ink)}
     </div>
 
     <div class="footer">
-      <div class="tools">
-        <button class="btn" id="btnImport">⬆️ CSV 가져오기</button>
-        <button class="btn" id="btnJsonRestore">📂 JSON 복원</button>
+      <div class="tools" id="importTools">
+        <button class="btn import" type="button" id="btnImportBig" aria-expanded="false" aria-controls="importChoice">📥 책 목록 가져오기 (복원)</button>
+        <div class="bchoice" id="importChoice">
+          <div class="bchoice-in">
+            <button class="bopt" type="button" id="btnJsonRestore">
+              <span class="t">📂 JSON 파일 복원</span>
+              <span class="d">JSON 백업 파일을 골라 그대로 되살립니다</span>
+            </button>
+            <button class="bopt" type="button" id="btnImport">
+              <span class="t">⬆️ 엑셀(CSV) 가져오기</span>
+              <span class="d">엑셀(CSV) 파일에서 책 목록을 불러옵니다</span>
+            </button>
+          </div>
+        </div>
         <input type="file" id="importFile" accept=".csv,text/csv" hidden>
         <input type="file" id="jsonFile" accept=".json,application/json" hidden>
       </div>
@@ -403,8 +436,8 @@ details.help .body b{color:var(--ink)}
             <p><b>1. 바코드 찍기</b> — 휴대폰 브라우저에서 여는 것을 권합니다. 처음 한 번 카메라 사용을 허용해 주세요. 카메라가 열리지 않으면 ISBN 13자리를 직접 입력해도 같은 결과가 나옵니다.</p>
             <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문학·자기계발·경제/경영·전문서적 등 11개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
             <p><b>2-1. 책값</b> — 책값(원)은 선택 입력입니다. 통계 위쪽에 <b>총 책값</b>이, 분야별 줄 끝에 그 분야 책값 합계(예: <b>2권 · 38,000원</b>)가 함께 나옵니다. CSV·JSON 백업에도 책값이 함께 저장됩니다.</p>
-            <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 JSON 백업</b>을 가끔 눌러 파일로 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
-            <p><b>4. 다른 기기로 옮기기</b> — 내려받은 CSV를 새 기기에서 <b>CSV 가져오기</b>로 불러오면 그대로 복원됩니다. 이미 있는 ISBN은 건너뜁니다.</p>
+            <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 백업</b>을 가끔 눌러 <b>📁 JSON 백업 저장</b>(복원용 원본) 또는 <b>📊 엑셀(CSV) 받기</b>(엑셀에서 열어보기) 중에서 골라 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
+            <p><b>4. 다른 기기로 옮기기</b> — 내려받은 <b>JSON</b>은 <b>📥 책 목록 가져오기 (복원)</b> → <b>📂 JSON 파일 복원</b>으로, <b>CSV</b>는 같은 버튼의 <b>⬆️ 엑셀(CSV) 가져오기</b>로 불러오면 그대로 복원됩니다. 이미 있는 ISBN은 건너뜁니다.</p>
             <p><b>5. 친구에게 보내기</b> — 이 HTML 파일 하나만 보내면 됩니다. 설치도, 회원가입도 없습니다. (책 정보 조회와 표지 그림은 인터넷이 필요합니다.)</p>
           </div>
         </details>
@@ -724,12 +757,45 @@ details.help .body b{color:var(--ink)}
     else st.textContent = '아직 백업한 적이 없습니다';
   }
   function backupNow() {
-    if (!state.books.length) { toast('백업할 책이 없습니다.'); return; }
+    if (!state.books.length) { toast('백업할 책이 없습니다. 먼저 책을 담아 주세요.'); return; }
     exportJSON();
+  }
+  // 백업 선택 패널: 💾 내 책 목록 백업 → JSON 또는 엑셀(CSV)
+  var backupPanelOpen = false;
+  function setBackupPanel(open) {
+    var panel = $('#backupChoice'), btn = $('#btnBackupBig');
+    if (!panel || !btn) return;
+    backupPanelOpen = !!open;
+    panel.classList.toggle('open', backupPanelOpen);
+    btn.setAttribute('aria-expanded', backupPanelOpen ? 'true' : 'false');
+  }
+  function openBackupPanel() {
+    if (!state.books.length) { toast('백업할 책이 없습니다. 먼저 책을 담아 주세요.'); return; }
+    setBackupPanel(true);
+    var card = $('#backupCard');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function toggleBackupPanel() {
+    if (!state.books.length) { toast('백업할 책이 없습니다. 먼저 책을 담아 주세요.'); return; }
+    if (backupPanelOpen) { setBackupPanel(false); return; }
+    openBackupPanel();
+  }
+  // 가져오기 선택 패널: 📥 책 목록 가져오기 (복원) → JSON 또는 엑셀(CSV)
+  var importPanelOpen = false;
+  function setImportPanel(open) {
+    var panel = $('#importChoice'), btn = $('#btnImportBig'), tools = $('#importTools');
+    if (!panel || !btn) return;
+    importPanelOpen = !!open;
+    panel.classList.toggle('open', importPanelOpen);
+    btn.setAttribute('aria-expanded', importPanelOpen ? 'true' : 'false');
+    // 열면 선택 버튼이 화면 안에 들어오게 합니다(모바일에서 페이지 맨 아래일 때).
+    if (importPanelOpen && tools && tools.scrollIntoView) {
+      setTimeout(function () { tools.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    }
   }
   // 담기·수정 뒤에 한 번씩 백업을 권합니다.
   function askBackup(msg) {
-    toast(msg, { label: '💾 지금 백업', run: backupNow });
+    toast(msg, { label: '💾 지금 백업', run: toggleBackupPanel });
   }
 
   /* ── 4. 분야 자동 분류 ────────────────────── */
@@ -1888,12 +1954,13 @@ details.help .body b{color:var(--ink)}
     $('#delCancel').addEventListener('click', function () { $('#delModal').hidden = true; state.deletingId = null; });
     $('#delOk').addEventListener('click', doDelete);
 
-    $('#btnImport').addEventListener('click', function () { $('#importFile').click(); });
+    $('#btnImportBig').addEventListener('click', function () { setImportPanel(!importPanelOpen); });
+    $('#btnImport').addEventListener('click', function () { setImportPanel(false); $('#importFile').click(); });
     $('#importFile').addEventListener('change', function () {
       if (this.files && this.files[0]) importCSV(this.files[0]);
       this.value = '';
     });
-    $('#btnJsonRestore').addEventListener('click', function () { $('#jsonFile').click(); });
+    $('#btnJsonRestore').addEventListener('click', function () { setImportPanel(false); $('#jsonFile').click(); });
     $('#jsonFile').addEventListener('change', function () {
       if (this.files && this.files[0]) importJSON(this.files[0]);
       this.value = '';
@@ -1907,6 +1974,8 @@ details.help .body b{color:var(--ink)}
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (backupPanelOpen) setBackupPanel(false);
+      if (importPanelOpen) setImportPanel(false);
       if (!$('#scanModal').hidden) closeScan();
       if (!$('#editModal').hidden) closeEdit();
       if (!$('#delModal').hidden) { $('#delModal').hidden = true; state.deletingId = null; }
@@ -1914,8 +1983,20 @@ details.help .body b{color:var(--ink)}
     window.addEventListener('pagehide', stopScan);
 
     // ── 백업 강조 ──────────────────────────
-    $('#btnBackupBig').addEventListener('click', backupNow);
-    $('#btnBackupCsv').addEventListener('click', exportCSV);
+    $('#btnBackupBig').addEventListener('click', toggleBackupPanel);
+    $('#btnBackupJson').addEventListener('click', function () { setBackupPanel(false); backupNow(); });
+    $('#btnBackupCsv').addEventListener('click', function () { setBackupPanel(false); exportCSV(); });
+    // 패널 밖을 누르면 닫습니다.
+    document.addEventListener('click', function (e) {
+      if (backupPanelOpen) {
+        var card = $('#backupCard');
+        if (!card || !card.contains(e.target)) setBackupPanel(false);
+      }
+      if (importPanelOpen) {
+        var tools = $('#importTools');
+        if (!tools || !tools.contains(e.target)) setImportPanel(false);
+      }
+    });
     // 백업하지 않은 변경이 있으면 나가기 전에 한 번 더 묻습니다.
     window.addEventListener('beforeunload', function (e) {
       if (!isDirty()) return;
@@ -1941,6 +2022,9 @@ details.help .body b{color:var(--ink)}
     addBook: addBook,
     exportCSV: exportCSV,
     exportJSON: exportJSON,
+    openBackupPanel: openBackupPanel,
+    setBackupPanel: setBackupPanel,
+    setImportPanel: setImportPanel,
     parsePrice: parsePrice,
     fmtWon: fmtWon,
     version: '1.1'
