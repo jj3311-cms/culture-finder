@@ -117,13 +117,14 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .cat-row:hover{background:#FBF5EC}
 .cat-row.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .cat-row .cl{font-size:14.5px;font-weight:700;color:var(--ink-2);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.cat-row .cl .em{display:inline-block;width:20px;flex:0 0 20px;text-align:center;font-size:14px;line-height:1}
 .cat-row .cn{font-size:14px;font-weight:800;color:var(--accent);text-align:right;font-variant-numeric:tabular-nums;
   white-space:nowrap;line-height:1.35}
 .cat-row .cn .cm{color:var(--ink-2);font-weight:700;font-size:13px;letter-spacing:-.02em}
 .cat-row[data-cat="전문서적"] .bar > i{background:linear-gradient(90deg,#7A6A9B,#A496BE)}
 .bar{height:9px;border-radius:99px;background:#F0E7D9;overflow:hidden}
 .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#BE8B5C);transition:width .35s ease}
-.cat-row[data-cat="기타"] .bar > i{background:linear-gradient(90deg,#A99C8B,#C6BCAD)}
+.cat-row[data-cat="기타도서"] .bar > i{background:linear-gradient(90deg,#A99C8B,#C6BCAD)}
 
 /* ── 백업 강조 카드 ─────────────────────── */
 .backup-card{background:linear-gradient(180deg,#FFF9EF,#F6E8D6);border:2px solid var(--accent-line);
@@ -434,7 +435,7 @@ details.help .body b{color:var(--ink)}
           <summary>이용 안내 · 백업 · 친구에게 보내기</summary>
           <div class="body">
             <p><b>1. 바코드 찍기</b> — 휴대폰 브라우저에서 여는 것을 권합니다. 처음 한 번 카메라 사용을 허용해 주세요. 카메라가 열리지 않으면 ISBN 13자리를 직접 입력해도 같은 결과가 나옵니다.</p>
-            <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문학·자기계발·경제/경영·전문서적 등 11개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
+            <p><b>2. 분야 자동 분류</b> — 책 정보의 제목·소개글을 보고 인문교양·자기계발·경제경영·전문서적 등 11개 분야로 자동으로 나눕니다. 틀리면 목록에서 <b>수정</b>을 눌러 바꾸시면 됩니다.</p>
             <p><b>2-1. 책값</b> — 책값(원)은 선택 입력입니다. 통계 위쪽에 <b>총 책값</b>이, 분야별 줄 끝에 그 분야 책값 합계(예: <b>2권 · 38,000원</b>)가 함께 나옵니다. CSV·JSON 백업에도 책값이 함께 저장됩니다.</p>
             <p><b>3. 기록은 이 기기에만</b> — 담은 책은 이 브라우저(localStorage)에만 저장되고 어디로도 보내지지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 통계 아래 <b>💾 내 책 목록 백업</b>을 가끔 눌러 <b>📁 JSON 백업 저장</b>(복원용 원본) 또는 <b>📊 엑셀(CSV) 받기</b>(엑셀에서 열어보기) 중에서 골라 받아 두세요. 백업하지 않은 변경이 있으면 창을 닫을 때 한 번 묻습니다.</p>
             <p><b>4. 다른 기기로 옮기기</b> — 내려받은 <b>JSON</b>은 <b>📥 책 목록 가져오기 (복원)</b> → <b>📂 JSON 파일 복원</b>으로, <b>CSV</b>는 같은 버튼의 <b>⬆️ 엑셀(CSV) 가져오기</b>로 불러오면 그대로 복원됩니다. 이미 있는 ISBN은 건너뜁니다.</p>
@@ -529,63 +530,92 @@ details.help .body b{color:var(--ink)}
   // 본인 키가 있으면 아래에 넣으면 v1 API가 자동으로 함께 쓰입니다.
   var GOOGLE_BOOKS_KEY = '';
 
+  // 11개 분야 이름은 모두 한글 4글자로 맞춥니다(통계·드롭다운·배지가 같은 폭으로 정렬됩니다).
   var CATEGORIES = [
-    { key: '인문학',    label: '인문학',    emoji: '📖' },
-    { key: '자기계발',  label: '자기계발',  emoji: '🌱' },
-    { key: '경제/경영', label: '경제·경영', emoji: '📈' },
-    { key: '역사/문화', label: '역사·문화', emoji: '🏛️' },
-    { key: '사회/정치', label: '사회·정치', emoji: '⚖️' },
-    { key: '문학/소설', label: '문학·소설', emoji: '✒️' },
-    { key: '예술/건축', label: '예술·건축', emoji: '🎨' },
-    { key: '과학/IT',   label: '과학·IT',   emoji: '🔬' },
-    { key: '건강/취미', label: '건강·취미', emoji: '🍀' },
-    { key: '전문서적',  label: '전문서적',  emoji: '🎓' },
-    { key: '기타',      label: '기타',      emoji: '📚' }
+    { key: '인문교양', label: '인문교양', emoji: '📖' },
+    { key: '자기계발', label: '자기계발', emoji: '🌱' },
+    { key: '경제경영', label: '경제경영', emoji: '📈' },
+    { key: '역사문화', label: '역사문화', emoji: '🏛️' },
+    { key: '사회정치', label: '사회정치', emoji: '⚖️' },
+    { key: '문학소설', label: '문학소설', emoji: '✒️' },
+    { key: '예술건축', label: '예술건축', emoji: '🎨' },
+    { key: '과학기술', label: '과학기술', emoji: '🔬' },
+    { key: '건강취미', label: '건강취미', emoji: '🍀' },
+    { key: '전문서적', label: '전문서적', emoji: '🎓' },
+    { key: '기타도서', label: '기타도서', emoji: '📚' }
   ];
   var CAT_KEYS = CATEGORIES.map(function (c) { return c.key; });
+
+  // 예전 이름(인문학 · 경제·경영 · 경제/경영 · 과학/IT …)으로 저장된 책이나 백업 파일을
+  // 새 4글자 이름으로 맞춥니다. 모르는 이름은 '기타도서'로 모읍니다.
+  var CAT_ALIAS = {
+    '인문학': '인문교양', '인문': '인문교양',
+    '경제': '경제경영',
+    '역사': '역사문화', '문화': '역사문화',
+    '사회': '사회정치', '정치': '사회정치',
+    '문학': '문학소설', '소설': '문학소설',
+    '예술': '예술건축', '건축': '예술건축',
+    '과학': '과학기술', '과학it': '과학기술', 'it': '과학기술',
+    '건강': '건강취미', '취미': '건강취미',
+    '기타': '기타도서', '일반': '기타도서', '미분류': '기타도서'
+  };
+  function catKeyOf(v) {
+    return String(v == null ? '' : v).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  }
+  function normalizeCat(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '기타도서';
+    if (CAT_KEYS.indexOf(s) !== -1) return s;
+    var k = catKeyOf(s);
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      if (catKeyOf(CATEGORIES[i].key) === k || catKeyOf(CATEGORIES[i].label) === k) return CATEGORIES[i].key;
+    }
+    if (CAT_ALIAS[k]) return CAT_ALIAS[k];
+    return '기타도서';
+  }
   var LS_KEY = 'naeseoja_books_v1';
 
   // 분야 자동 분류용 낱말 사전 (제목 > 소개글 순으로 가중치)
   var KO_HINTS = {
-    '인문학': ['인문','철학','사상','윤리','종교','논어','니체','칸트','플라톤','소크라테스','하이데거','명상','인식론','존재론','고전','서양철학','동양철학'],
+    '인문교양': ['인문','철학','사상','윤리','종교','논어','니체','칸트','플라톤','소크라테스','하이데거','명상','인식론','존재론','고전','서양철학','동양철학'],
     '자기계발': ['자기계발','습관','성장','성공','동기','행복','인간관계','처세','리더십','공부법','시간관리','목표','용기','아들러','긍정','회복탄력성','미라클','자존감','말투','마음챙김','아침'],
-    '경제/경영': ['경제','경영','마케팅','투자','주식','재테크','부동산','창업','회계','세금','금융','비즈니스','기업','브랜드','소비','무역','환율','연금','자산','부의','돈의','스타트업','상권','경제학'],
-    '역사/문화': ['역사','한국사','세계사','조선','고려','삼국','개항','근대','문화유산','문화재','박물관','민속','전통','왕조','일제','독립운동','유물','유적','사료','인류','문명','궁궐','향토'],
-    '사회/정치': ['사회','정치','시사','정의','행정','정책','복지','국제','외교','언론','노동','계급','인권','민주','선거','도시','젠더','페미니즘','불평등','지방자치','조례','법률','법학','헌법','판례'],
-    '문학/소설': ['소설','시집','시인','문학','에세이','수필','희곡','단편','장편','동화','그림책','산문','작가','소설가','옛이야기'],
-    '예술/건축': ['미술','예술','건축','디자인','사진','음악','클래식','오페라','영화','공예','도자','서예','전시','회화','조각','화가','미술관','베토벤','모차르트','바흐','피아노','판소리','큐레이션','건축가','문화예술'],
-    '과학/IT': ['과학','물리','화학','생물','수학','천문','우주','뇌','인공지능','컴퓨터','프로그래밍','데이터','알고리즘','인터넷','기술','반도체','로봇','유전자','기후','에너지','코딩','수리'],
-    '건강/취미': ['건강','요리','레시피','여행','운동','등산','골프','낚시','원예','반려','다이어트','의학','병원','치유','수면','산책','커피','자전거','파크골프','캠핑','정원','밥상'],
+    '경제경영': ['경제','경영','마케팅','투자','주식','재테크','부동산','창업','회계','세금','금융','비즈니스','기업','브랜드','소비','무역','환율','연금','자산','부의','돈의','스타트업','상권','경제학'],
+    '역사문화': ['역사','한국사','세계사','조선','고려','삼국','개항','근대','문화유산','문화재','박물관','민속','전통','왕조','일제','독립운동','유물','유적','사료','인류','문명','궁궐','향토'],
+    '사회정치': ['사회','정치','시사','정의','행정','정책','복지','국제','외교','언론','노동','계급','인권','민주','선거','도시','젠더','페미니즘','불평등','지방자치','조례','법률','법학','헌법','판례'],
+    '문학소설': ['소설','시집','시인','문학','에세이','수필','희곡','단편','장편','동화','그림책','산문','작가','소설가','옛이야기'],
+    '예술건축': ['미술','예술','건축','디자인','사진','음악','클래식','오페라','영화','공예','도자','서예','전시','회화','조각','화가','미술관','베토벤','모차르트','바흐','피아노','판소리','큐레이션','건축가','문화예술'],
+    '과학기술': ['과학','물리','화학','생물','수학','천문','우주','뇌','인공지능','컴퓨터','프로그래밍','데이터','알고리즘','인터넷','기술','반도체','로봇','유전자','기후','에너지','코딩','수리'],
+    '건강취미': ['건강','요리','레시피','여행','운동','등산','골프','낚시','원예','반려','다이어트','의학','병원','치유','수면','산책','커피','자전거','파크골프','캠핑','정원','밥상'],
     // 전공·학술– 전문 도서. 너무 흔한 낱말은 넣지 않습니다(일반 교양서 오분류 방지).
     '전문서적': ['전문서적','전공서','전공','학술','학술서','논문','개론','교과서','법학','민법','형법','상법','행정법','소송법','헌법학','법해설','의학','내과학','외과학','해부학','병리학','약학','간호학','치의학','한의학','수의학','공학','기계공학','전자공학','토목공학','화학공학','행정학','정책학','경제학','회계학','세무학','통계학','재무학']
   };
   var EN_MAP = {
-    'philosophy':'인문학','psychology':'인문학','religion':'인문학','language arts & disciplines':'인문학','literary criticism':'문학/소설',
-    'self-help':'자기계발','body, mind & spirit':'자기계발','business & economics':'경제/경영','economics':'경제/경영','business':'경제/경영','finance':'경제/경영',
-    'history':'역사/문화','social science':'사회/정치','political science':'사회/정치','law':'사회/정치','sociology':'사회/정치',
-    'fiction':'문학/소설','poetry':'문학/소설','literature':'문학/소설','juvenile fiction':'문학/소설','drama':'문학/소설','comics & graphic novels':'문학/소설',
-    'art':'예술/건축','architecture':'예술/건축','music':'예술/건축','photography':'예술/건축','design':'예술/건축','performing arts':'예술/건축',
-    'science':'과학/IT','computers':'과학/IT','mathematics':'과학/IT','technology & engineering':'과학/IT','nature':'과학/IT',
-    'medical':'건강/취미','health & fitness':'건강/취미','cooking':'건강/취미','travel':'건강/취미','sports & recreation':'건강/취미',
-    'gardening':'건강/취미','crafts & hobbies':'건강/취미','house & home':'건강/취미','biography & autobiography':'역사/문화',
+    'philosophy':'인문교양','psychology':'인문교양','religion':'인문교양','language arts & disciplines':'인문교양','literary criticism':'문학소설',
+    'self-help':'자기계발','body, mind & spirit':'자기계발','business & economics':'경제경영','economics':'경제경영','business':'경제경영','finance':'경제경영',
+    'history':'역사문화','social science':'사회정치','political science':'사회정치','law':'사회정치','sociology':'사회정치',
+    'fiction':'문학소설','poetry':'문학소설','literature':'문학소설','juvenile fiction':'문학소설','drama':'문학소설','comics & graphic novels':'문학소설',
+    'art':'예술건축','architecture':'예술건축','music':'예술건축','photography':'예술건축','design':'예술건축','performing arts':'예술건축',
+    'science':'과학기술','computers':'과학기술','mathematics':'과학기술','technology & engineering':'과학기술','nature':'과학기술',
+    'medical':'건강취미','health & fitness':'건강취미','cooking':'건강취미','travel':'건강취미','sports & recreation':'건강취미',
+    'gardening':'건강취미','crafts & hobbies':'건강취미','house & home':'건강취미','biography & autobiography':'역사문화',
     'textbooks':'전문서적','study aids':'전문서적','reference':'전문서적','jurisprudence':'전문서적','public administration':'전문서적',
     'nursing':'전문서적','medicine':'전문서적','engineering':'전문서적','accounting':'전문서적'
   };
   // Open Library에는 거의 모든 책에 'History'가 붙어 있어 분류 근거로 쓰면 안 됩니다.
   var NOISE_SUBJECTS = ['history','non-fiction','nonfiction','general','korea','korean','korean literature','juvenile','adult','miscellanea'];
   var PUBLISHER_HINTS = [
-    { words: ['문학동네','민음사','창비','은행나무','한겨레출판','자음과모음','문예중앙','작가정신'], cat: '문학/소설' },
-    { words: ['아르테','arte','클래식'], cat: '예술/건축' },
+    { words: ['문학동네','민음사','창비','은행나무','한겨레출판','자음과모음','문예중앙','작가정신'], cat: '문학소설' },
+    { words: ['아르테','arte','클래식'], cat: '예술건축' },
     { words: ['박영사','법문사','세창출판사','홍문사','대한의학서적','군자출판사','한미의학','청문각','형설출판사','탑북스','유원북스','맥그로힐','피어슨'], cat: '전문서적' }
   ];
 
   // 인터넷이 없어도 1클릭 테스트가 되도록 넣어 둔 기본 정보(실제 도서)
   var SAMPLES = {
-    '9788937834790': { title: '정의란 무엇인가', subtitle: '', authors: ['마이클 샌델'], publisher: '와이즈베리', year: '2014', category: '사회/정치',
+    '9788937834790': { title: '정의란 무엇인가', subtitle: '', authors: ['마이클 샌델'], publisher: '와이즈베리', year: '2014', category: '사회정치',
       description: '구제 금융, 대리 출산, 과거사 공개 사과 등 현대 사회의 문제를 통해 정의란 무엇인지 묻는다.' },
-    '9788950986155': { title: '클래식 클라우드 017 - 베토벤', subtitle: '절망의 심연에서 불러낸 환희의 선율', authors: ['최은규'], publisher: '아르테', year: '2020', category: '예술/건축',
+    '9788950986155': { title: '클래식 클라우드 017 - 베토벤', subtitle: '절망의 심연에서 불러낸 환희의 선율', authors: ['최은규'], publisher: '아르테', year: '2020', category: '예술건축',
       description: '베토벤의 음악 세계와 서양음악사에 끼친 영향을 연대기로 살핀다.' },
-    '9788936439002': { title: '두고 온 여름', subtitle: '성해나 소설', authors: ['성해나'], publisher: '창비', year: '2023', category: '문학/소설',
+    '9788936439002': { title: '두고 온 여름', subtitle: '성해나 소설', authors: ['성해나'], publisher: '창비', year: '2023', category: '문학소설',
       description: '성해나 소설.' }
   };
 
@@ -706,6 +736,14 @@ details.help .body b{color:var(--ink)}
       var raw = localStorage.getItem(LS_KEY);
       state.books = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(state.books)) state.books = [];
+      // 예전 이름(인문학·경제·경영 등)으로 저장된 책은 새 4글자 이름으로 한 번 맞춥니다.
+      var fixed = false;
+      state.books.forEach(function (b) {
+        if (!b || typeof b !== 'object') return;
+        var c = normalizeCat(b.category);
+        if (b.category !== c) { b.category = c; fixed = true; }
+      });
+      if (fixed) { try { localStorage.setItem(LS_KEY, JSON.stringify(state.books)); } catch (e) {} }
     } catch (e) {
       state.books = [];
       toast('저장된 목록을 읽지 못했어요.');
@@ -856,12 +894,12 @@ details.help .body b{color:var(--ink)}
       if (p.words.some(function (w) { return pub.indexOf(w) !== -1; })) score[p.cat] += 2;
     });
 
-    var best = '기타', bestScore = 0;
+    var best = '기타도서', bestScore = 0;
     CAT_KEYS.forEach(function (cat) {
-      if (cat === '기타') return;
+      if (cat === '기타도서') return;
       if (score[cat] > bestScore) { bestScore = score[cat]; best = cat; }
     });
-    return bestScore > 0 ? best : '기타';
+    return bestScore > 0 ? best : '기타도서';
   }
 
   /* ── 5. 조회: Google Books(JSONP) → v1 → Open Library ── */
@@ -1088,7 +1126,7 @@ details.help .body b{color:var(--ink)}
     $('#fAuthor').value = (book.authors || []).join(', ');
     $('#fPublisher').value = book.publisher || '';
     $('#fYear').value = book.year || '';
-    $('#fCategory').value = book.category || '기타';
+    $('#fCategory').value = normalizeCat(book.category);
     $('#fShelf').value = '';
     $('#fMemo').value = '';
     $('#fPrice').value = '';
@@ -1197,7 +1235,7 @@ details.help .body b{color:var(--ink)}
       authors: $('#fAuthor').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
       publisher: $('#fPublisher').value.trim(),
       year: $('#fYear').value.trim(),
-      category: $('#fCategory').value || '기타',
+      category: normalizeCat($('#fCategory').value),
       purchasedAt: $('#fUnknown').checked ? '' : $('#fDate').value,
       purchaseUnknown: $('#fUnknown').checked,
       shelf: $('#fShelf').value.trim(),
@@ -1241,7 +1279,7 @@ details.help .body b{color:var(--ink)}
     }
     var book = {
       id: uid(), isbn: data.isbn, title: data.title, authors: data.authors,
-      publisher: data.publisher, year: data.year, category: CAT_KEYS.indexOf(data.category) !== -1 ? data.category : '기타',
+      publisher: data.publisher, year: data.year, category: normalizeCat(data.category),
       coverCandidates: data.coverCandidates,
       purchasedAt: data.purchasedAt, purchaseUnknown: data.purchaseUnknown,
       shelf: data.shelf, memo: data.memo, price: data.price, addedAt: new Date().toISOString()
@@ -1275,7 +1313,7 @@ details.help .body b{color:var(--ink)}
     $('#eAuthor').value = (b.authors || []).join(', ');
     $('#ePublisher').value = b.publisher || '';
     $('#eYear').value = b.year || '';
-    $('#eCategory').value = b.category || '기타';
+    $('#eCategory').value = normalizeCat(b.category);
     $('#eDate').value = b.purchasedAt || '';
     $('#eDate').disabled = !!b.purchaseUnknown;
     $('#eUnknown').checked = !!b.purchaseUnknown;
@@ -1295,7 +1333,7 @@ details.help .body b{color:var(--ink)}
     b.authors = $('#eAuthor').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     b.publisher = $('#ePublisher').value.trim();
     b.year = $('#eYear').value.trim();
-    b.category = $('#eCategory').value;
+    b.category = normalizeCat($('#eCategory').value);
     b.purchaseUnknown = $('#eUnknown').checked;
     b.purchasedAt = b.purchaseUnknown ? '' : $('#eDate').value;
     b.shelf = $('#eShelf').value.trim();
@@ -1339,7 +1377,7 @@ details.help .body b{color:var(--ink)}
     CAT_KEYS.forEach(function (c) { counts[c] = 0; sums[c] = 0; });
     var thisYear = new Date().getFullYear(), yearCount = 0, unknown = 0, totalPrice = 0;
     state.books.forEach(function (b) {
-      var c = CAT_KEYS.indexOf(b.category) !== -1 ? b.category : '기타';
+      var c = normalizeCat(b.category);
       counts[c] += 1;
       var p = priceOf(b);
       sums[c] += p;
@@ -1354,7 +1392,7 @@ details.help .body b{color:var(--ink)}
       var pct = max ? Math.round((n / max) * 100) : 0;
       html += '<button class="cat-row' + (state.filter.cat === c.key ? ' on' : '') + '" data-cat="' + esc(c.key) + '"' +
         ' aria-pressed="' + (state.filter.cat === c.key) + '">' +
-        '<span class="cl"><span aria-hidden="true">' + c.emoji + '</span>' + esc(c.label) + '</span>' +
+        '<span class="cl"><span class="em" aria-hidden="true">' + c.emoji + '</span>' + esc(c.label) + '</span>' +
         '<span class="bar"><i style="width:' + (n ? Math.max(pct, 6) : 0) + '%"></i></span>' +
         '<span class="cn"><b>' + n + '</b>권<span aria-hidden="true"> · </span><span class="cm">' + fmtWon(sums[c.key]) + '</span></span></button>';
     });
@@ -1425,7 +1463,7 @@ details.help .body b{color:var(--ink)}
   function filtered() {
     var q = state.filter.q.trim().toLowerCase();
     var list = state.books.filter(function (b) {
-      if (state.filter.cat && (b.category || '기타') !== state.filter.cat) return false;
+      if (state.filter.cat && normalizeCat(b.category) !== state.filter.cat) return false;
       if (state.filter.year !== 'all') {
         var y = (b.purchasedAt || '').slice(0, 4);
         if (state.filter.year === 'unknown') { if (y) return false; }
@@ -1474,7 +1512,7 @@ details.help .body b{color:var(--ink)}
     }
     empty.hidden = true;
     ul.innerHTML = list.map(function (b) {
-      var tags = '<span class="tag cat">' + esc(b.category || '기타') + '</span>';
+      var tags = '<span class="tag cat">' + esc(normalizeCat(b.category)) + '</span>';
       if (b.purchaseUnknown || !b.purchasedAt) tags += '<span class="tag unknown">구입일 미상</span>';
       else tags += '<span class="tag date">' + esc(fmtDate(b.purchasedAt)) + ' 구입</span>';
       if (b.shelf) tags += '<span class="tag">' + esc(b.shelf) + '</span>';
@@ -1528,7 +1566,7 @@ details.help .body b{color:var(--ink)}
     state.books.slice().sort(function (a, b) { return String(a.addedAt).localeCompare(String(b.addedAt)); })
       .forEach(function (b) {
         rows.push([b.isbn || '', b.title || '', (b.authors || []).join(', '), b.publisher || '', b.year || '',
-          b.category || '기타', priceOf(b) ? String(priceOf(b)) : '', b.purchasedAt || '', (b.purchaseUnknown || !b.purchasedAt) ? 'Y' : '',
+          normalizeCat(b.category), priceOf(b) ? String(priceOf(b)) : '', b.purchasedAt || '', (b.purchaseUnknown || !b.purchasedAt) ? 'Y' : '',
           b.shelf || '', b.memo || '', localDateStr(b.addedAt)].map(csvCell).join(','));
       });
     var csv = '\uFEFF' + rows.join('\r\n');
@@ -1610,7 +1648,7 @@ details.help .body b{color:var(--ink)}
             id: uid(), isbn: isbn, title: title,
             authors: get(idx.author).split(',').map(function (s) { return s.trim(); }).filter(Boolean),
             publisher: get(idx.publisher), year: get(idx.year),
-            category: CAT_KEYS.indexOf(get(idx.category)) !== -1 ? get(idx.category) : '기타',
+            category: normalizeCat(get(idx.category)),
             coverCandidates: [],
             price: parsePrice(get(idx.price)),
             purchasedAt: unknown ? '' : date,
@@ -1669,13 +1707,13 @@ details.help .body b{color:var(--ink)}
           if (!title) return;
           if (isbn && have[isbn]) { skipped += 1; return; }
           if (raw.id && ids[raw.id]) { skipped += 1; return; }
-          var cat = String(raw.category || '기타');
+          var cat = normalizeCat(raw.category);
           var date = String(raw.purchasedAt || '').slice(0, 10);
           var book = {
             id: raw.id || uid(), isbn: isbn, title: title,
             authors: Array.isArray(raw.authors) ? raw.authors.filter(Boolean) : [],
             publisher: raw.publisher || '', year: String(raw.year || ''),
-            category: CAT_KEYS.indexOf(cat) !== -1 ? cat : '기타',
+            category: cat,
             coverCandidates: Array.isArray(raw.coverCandidates) ? raw.coverCandidates.filter(Boolean).slice(0, 6) : [],
             purchasedAt: date,
             purchaseUnknown: !!raw.purchaseUnknown || !date,
@@ -1861,7 +1899,7 @@ details.help .body b{color:var(--ink)}
   /* ── 11. 이벤트 연결 ─────────────────────── */
   function fillCategorySelect(sel) {
     sel.innerHTML = CATEGORIES.map(function (c) {
-      return '<option value="' + esc(c.key) + '">' + esc(c.label) + (c.key === '기타' ? '' : '') + '</option>';
+      return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>';
     }).join('');
   }
 
@@ -2020,6 +2058,7 @@ details.help .body b{color:var(--ink)}
   window.__naeseoja = {
     state: state,
     classify: classify,
+    normalizeCat: normalizeCat,
     lookupISBN: lookupISBN,
     addBook: addBook,
     exportCSV: exportCSV,
