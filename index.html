@@ -279,9 +279,6 @@
   .ev-date:focus-within{outline:2px solid #c9b48c;outline-offset:1px}
   .ev-date input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7}
   .ev-date.on input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.9}
-  .ev-date-x{appearance:none;border:1px solid var(--line);background:#f7f3e9;color:#5f5a50;border-radius:999px;
-    font-family:inherit;font-size:12px;font-weight:700;padding:0 11px;min-height:38px;cursor:pointer}
-  .ev-date-x:hover{border-color:#c9b48c}
   .cond-note{font-size:11px;color:#8a8d92;margin:6px 2px 0;line-height:1.5}
   .cond-note b{color:#5f5a50;font-weight:700}
   .ev-search{margin:0 0 10px}
@@ -828,6 +825,14 @@ h1 em{color:#8B5E34}
 .real-today .all.ghost{background:#F7F2E8;border-color:#E2D7C2;color:#5C5348}
 .ev-note{color:#8C8275}
 
+  /* 기간 버튼은 테마가 정한 글자 크기(14.5px)를 그대로 쓰고, 좌우 여백과 간격만 줄여
+     오늘 · 이번 주말 · 📅 날짜 선택 · 전체 네 개가 360px에서도 한 줄에 놓이게 한다. */
+  .ev-filter .ev-period-row{gap:4px;margin-bottom:8px}
+  .ev-filter .ev-period-row .chips{flex-wrap:nowrap;gap:4px;margin-bottom:0}
+  .ev-filter .ev-period-row .chip{padding:7px 8px}
+  .ev-filter .ev-period-row .ev-date{padding:0 8px 0 6px;gap:4px}
+  @media(min-width:1000px){.ev-filter .ev-period-row{gap:8px}.ev-filter .ev-period-row .chip{padding:7px 12px}}
+
 /* 상세 */
 .modal-panel{background:#FFFDF9;border-radius:14px}
 .modal-head{border-bottom:1px solid #E5DEC9}
@@ -1071,10 +1076,7 @@ var GA4_MEASUREMENT_ID = "";
               <span class="dt-label" id="evDateLabel">날짜 선택</span>
               <input type="date" id="evDate" aria-label="날짜 직접 선택">
             </label>
-          </div>
-          <div class="ev-period-row ev-period-row-all">
             <div class="chips" id="evPeriodChipsAll" role="group" aria-label="기간 선택 — 전체"></div>
-            <button type="button" class="ev-date-x" id="evDateClear" hidden>✕ 날짜 해제</button>
           </div>
           <div class="row-label">유형</div>
           <div class="chips" id="evKindChips" role="group" aria-label="전시·공연 구분"></div>
@@ -2791,7 +2793,8 @@ var GA4_MEASUREMENT_ID = "";
     var b = el("button", "chip", label);
     b.type = "button";
     b.setAttribute("aria-pressed", pressed ? "true" : "false");
-    b.appendChild(el("span", "n", count.toLocaleString()));
+    // count 를 null 로 주면 숫자를 붙이지 않는다(기간 버튼: 숫자는 아래 유형·지역 버튼에만)
+    if(count !== null && count !== undefined) b.appendChild(el("span", "n", Number(count).toLocaleString()));
     b.addEventListener("click", function(){
       trackEvent("filter_click", {filter: fname || "", value: fval || label, tab: "today"});
       on();
@@ -2804,7 +2807,6 @@ var GA4_MEASUREMENT_ID = "";
     var lab = $("evDateLabel"); if(lab) lab.textContent = S.evDate ? (fmtDateLabel(S.evDate) || S.evDate) : "날짜 선택";
     var on = p === "date" && !!S.evDate;
     var wrap = $("evDateWrap"); if(wrap) wrap.classList.toggle("on", on);
-    var x = $("evDateClear"); if(x) x.hidden = !on;
     var win = (EV_META && EV_META.window) || {};     // 수집 기간 밖 날짜는 달력에서 막는다
     if(win.from && !di.min) di.min = win.from;
     if(win.to && !di.max) di.max = win.to;
@@ -2820,11 +2822,11 @@ var GA4_MEASUREMENT_ID = "";
 
     var pc = $("evPeriodChips"); if(pc) pc.textContent = "";
     var pa = $("evPeriodChipsAll"); if(pa) pa.textContent = "";
-    /* 첫 줄: 오늘 · 이번 주말 · 📅 날짜 선택 / 둘째 줄: 전체 (자리가 정해져 좁은 화면에서도 ‘전체’가 첫 줄을 밀어내지 않는다) */
+    /* 기간 버튼은 숫자 없이 라벨만 — 오늘 · 이번 주말 · 📅 날짜 선택 · 전체가 한 줄에 놓인다 */
     EV_PERIODS.forEach(function(o){
       var box = (o.k === "all" && pa) ? pa : pc;
       if(!box) return;
-      evChip(box, o.l, evFiltered(kind, o.k, q).length, function(){
+      evChip(box, o.l, null, function(){
         S.evPeriod = o.k; S.evDate = ""; S.evPage = 1; renderRealToday();   // 기간 버튼을 누르면 날짜 지정은 풀린다
       }, p === o.k, "period", o.k);
     });
@@ -3486,10 +3488,6 @@ var GA4_MEASUREMENT_ID = "";
       renderRealToday();
     });
   }
-  var evDateClearEl = $("evDateClear");
-  if(evDateClearEl) evDateClearEl.addEventListener("click", function(){
-    S.evDate = ""; S.evPeriod = "all"; S.evPage = 1; renderRealToday();
-  });
   $("evMore").addEventListener("click", function(){ S.evPage = (S.evPage || 1) + 1; renderRealToday(); });
   $("evAll").addEventListener("click", function(){
     var cur = evCurrent();
