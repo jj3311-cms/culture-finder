@@ -76,11 +76,6 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .scan-btn{width:100%;min-height:56px;font-size:17px;border-radius:14px;margin-bottom:12px}
 .isbn-line{display:grid;grid-template-columns:1fr auto;gap:8px}
 .isbn-line input{font-variant-numeric:tabular-nums;letter-spacing:.06em;font-size:18px;font-weight:650}
-.samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;align-items:center}
-.samples > span{font-size:13px;color:var(--ink-3);font-weight:650}
-.sample{border:1px dashed var(--accent-line);background:#FFFCF6;border-radius:999px;padding:7px 12px;font-size:13.5px;
-  font-weight:650;color:#6B4A2C;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sample:hover{background:var(--accent-soft)}
 .status{margin-top:12px;border-radius:12px;padding:11px 13px;font-size:14.5px;line-height:1.5;display:none}
 .status.show{display:block}
 .status.busy{background:#F7F1E7;color:var(--ink-2);border:1px solid var(--line)}
@@ -258,13 +253,6 @@ details.help .body b{color:var(--ink)}
           <button class="btn" id="btnLookup">조회</button>
         </div>
         <p class="hint">바코드 아래 숫자를 그대로 입력해도 됩니다. (예: 9788937834790)</p>
-
-        <div class="samples">
-          <span>테스트 책:</span>
-          <button class="sample" data-sample="9788937834790">정의란 무엇인가</button>
-          <button class="sample" data-sample="9788950986155">클래식 클라우드·베토벤</button>
-          <button class="sample" data-sample="9788936439002">두고 온 여름</button>
-        </div>
 
         <div class="status" id="lookupStatus" role="status" aria-live="polite"></div>
         <div class="dup" id="dupNote"></div>
@@ -1707,14 +1695,6 @@ details.help .body b{color:var(--ink)}
       var digits = normISBN(v).slice(0, 13);
       if (v.replace(/[\s-]/g, '') !== digits && /[^0-9Xx\s-]/.test(v)) this.value = digits;
       updateDupNote();
-    });
-
-    document.querySelectorAll('.sample').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.fromScan = false;
-        $('#isbnInput').value = btn.getAttribute('data-sample');
-        doLookup(btn.getAttribute('data-sample'));
-      });
     });
 
     $('#bookForm').addEventListener('submit', addBook);
