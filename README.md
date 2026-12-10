@@ -5,7 +5,13 @@ https://jj3311-cms.github.io/culture-finder/
 
 ## 매일 자동 갱신
 
-`.github/workflows/update-culture.yml` 이 매일 한국시간 05:00 에 아래를 실행한다.
+> 한 번만 손으로 해 두면 되는 일 두 가지(2026-12-10 기준, Pickle의 GitHub 연결에
+> Workflows·Secrets 권한이 없어 대신 넣지 못했다):
+> 1. `ci/update-culture.yml` 을 `.github/workflows/update-culture.yml` 로 옮긴다
+>    (GitHub 웹에서 https://github.com/jj3311-cms/culture-finder/new/main/.github/workflows → 파일 이름 `update-culture.yml` → 내용 붙여넣기 → Commit).
+> 2. Settings → Secrets and variables → Actions 에 `KOPIS_API_KEY`, `CULTURE_API_KEY` 등록.
+
+`.github/workflows/update-culture.yml`(= `ci/update-culture.yml`) 이 매일 한국시간 05:00 에 아래를 실행한다.
 
 1. `scripts/fetch_culture_events.py` — 6개 출처(KOPIS · 문화공공데이터광장 전시정보 · 국립현대미술관 · 국립아시아문화전당 · 국립중앙박물관 · 세종문화회관)를 새로 수집해 `events_cache.json` 생성
 2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음

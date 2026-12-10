@@ -78,6 +78,8 @@ def apply_poster_fallback(cache_path):
 def main():
     ap = argparse.ArgumentParser(description="문화 일정 수집 + index.html 갱신")
     ap.add_argument("--days", type=int, default=120, help="오늘부터 며칠 뒤까지 모을지 (기본 120)")
+    ap.add_argument("--only", default="",
+                    help="일부 출처만 수집(mmca,nmk,acc,sejong,kopis,culture) — 손으로 확인할 때")
     ap.add_argument("--cache", default=os.path.join(ROOT, "events_cache.json"))
     ap.add_argument("--html", default=os.path.join(ROOT, "index.html"))
     args = ap.parse_args()
@@ -88,8 +90,11 @@ def main():
         print("::warning::인증키 없음: %s — 해당 출처는 건너뜁니다" % ", ".join(missing))
 
     # 1) 수집 — 한 출처가 실패해도 수집기는 이전 데이터로 채우고 계속한다.
-    rc = run([sys.executable, os.path.join(HERE, "fetch_culture_events.py"),
-              "--out", args.cache, "--days", str(args.days)])
+    cmd = [sys.executable, os.path.join(HERE, "fetch_culture_events.py"),
+           "--out", args.cache, "--days", str(args.days)]
+    if args.only:
+        cmd += ["--only", args.only]
+    rc = run(cmd)
     if not os.path.isfile(args.cache):
         print("::error::캐시 파일이 만들어지지 않았습니다: %s" % args.cache)
         return 1
