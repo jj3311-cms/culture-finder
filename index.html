@@ -507,6 +507,15 @@
   .st-note{margin:7px 0 0;font-size:10.5px;color:#8a8d92;line-height:1.5}
   .st-empty{margin:4px 0 0;font-size:11.5px;color:#8a8d92}
   .st-foot{margin:0 0 4px;font-size:10.5px;color:#8a8d92;line-height:1.6}
+
+.hero-top{position:relative}
+.hero-gear{position:absolute;top:0;right:0;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;line-height:1}
+.hero-gear[hidden],.rq-admin[hidden]{display:none !important}
+.hero-gear:active{transform:scale(.95)}
+.hero-gear-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#d93025;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.hero-gear-badge[hidden]{display:none}
+.rq-admin{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);text-align:right}
+.rq-admin a{font-size:12px;color:var(--muted);text-decoration:underline}
 </style>
 
 <!-- 시안: 웹폰트 (Pretendard · MaruBuri) -->
@@ -1302,6 +1311,331 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   .hot-prev-all{width:100%}
 }
 </style>
+<style id="calendar-tab">
+/* ════════════════════════════════════════════════════════════════
+   📅 달력 탭 (2026-12-12) — 참고 화면(달력 앱 사진)에 맞춘 판
+   · 월 이동 바: ‹ 2026년 12월 …… 오늘(12) ›
+   · 전체 / 🎨 전시 / 🎭 공연 세그먼트
+   · 칸에는 날짜 숫자 + 일정이 있는 날만 작은 가로 막대(—)
+   · 고른 날짜만 짙은 브라운 둥근 배지(흰 글씨)
+   · 아래 목록: 왼쪽 세로 컬러 바 · 제목 · 기관명·지역 · ›
+   포스터 이미지는 쓰지 않는다(오프라인에서도 그대로 보이게).
+   ════════════════════════════════════════════════════════════════ */
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:360px){
+  .tab{font-size:10.8px;padding:8px 1px;letter-spacing:-.03em}
+  .tab .ti{font-size:11.5px}
+}
+
+#viewCal{padding-top:2px}
+.cal-card{background:#FFFDF8;border:1px solid #E6DCC6;border-radius:12px;box-shadow:0 1px 2px rgba(83,62,38,.04);
+  margin:8px 0 8px;padding:9px 10px 7px;min-width:0}
+
+/* ── 월 이동 바 ── */
+.cal-bar{display:flex;align-items:center;gap:2px;margin:0 0 8px;min-width:0}
+.cal-arrow{appearance:none;flex:0 0 auto;width:32px;height:32px;border:0;background:transparent;color:#4A4136;
+  font-size:21px;line-height:1;cursor:pointer;padding:0;border-radius:8px;
+  display:flex;align-items:center;justify-content:center}
+.cal-arrow:hover{background:#F4EEE2;color:#6B4A2F}
+.cal-arrow:focus-visible{outline:2px solid #C9AE86;outline-offset:1px}
+.cal-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:'MaruBuri','Noto Serif CJK KR','Noto Serif KR','AppleMyungjo','Batang',Georgia,serif;
+  font-size:clamp(18px,4.8vw,21px);font-weight:700;color:#1F2937;letter-spacing:-.02em;line-height:1.25}
+.cal-right{flex:0 0 auto;display:flex;align-items:center;gap:2px}
+.cal-today{appearance:none;font-family:inherit;display:inline-flex;align-items:baseline;gap:1px;
+  border:1px solid #D9C9AE;background:#fff;border-radius:9px;padding:4px 8px;cursor:pointer;line-height:1.2;
+  font-size:11.5px;font-weight:700;color:#8C8275;white-space:nowrap}
+.cal-today b{font-size:13.5px;font-weight:800;color:#6B4A2F;letter-spacing:-.02em}
+.cal-today:hover{border-color:#B99B6E;color:#6B4A2F}
+.cal-today[aria-pressed="true"]{background:#F7F0E3;border-color:#C9A876}
+.cal-today:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+
+/* ── 세그먼트: 전체 · 🎨 전시 · 🎭 공연 ── */
+.cal-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#F2ECE1;
+  border:1px solid #EADFCB;border-radius:10px;padding:3px;margin:0 0 9px}
+.cal-seg button{appearance:none;font-family:inherit;border:0;background:transparent;border-radius:8px;
+  padding:8px 2px;font-size:13px;font-weight:700;color:#7A7165;cursor:pointer;line-height:1.2;
+  white-space:nowrap;min-width:0;letter-spacing:-.02em}
+.cal-seg button:hover{color:#4A4136}
+.cal-seg button[aria-pressed="true"]{background:#6B4A2F;color:#FBF7EE;box-shadow:0 1px 2px rgba(83,62,38,.22)}
+.cal-seg button[aria-pressed="true"]:hover{color:#FBF7EE}
+.cal-seg button:focus-visible{outline:2px solid #C9AE86;outline-offset:1px}
+
+/* ── 요일 · 날짜칸 ── */
+.cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 0 1px}
+.cal-dow span{text-align:center;font-size:11.5px;font-weight:700;color:#8C8275;padding:2px 0;line-height:1.3}
+.cal-dow span.sun{color:#C0604F}
+.cal-dow span.sat{color:#5B7396}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-cell{appearance:none;font-family:inherit;min-width:0;background:transparent;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0 4px;border-radius:8px;color:#333A46}
+.cal-cell:hover{background:#F7F2E6}
+.cal-cell:focus-visible{outline:2px solid #C9AE86;outline-offset:-2px}
+.cal-cell .dn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;
+  font-size:14.5px;font-weight:600;letter-spacing:-.02em;line-height:1;border-radius:9px}
+.cal-cell.sun .dn{color:#C0604F}
+.cal-cell.sat .dn{color:#5B7396}
+.cal-cell.today:not(.sel) .dn{color:#6B4A2F;font-weight:800;box-shadow:inset 0 0 0 1px #C9A876}
+.cal-cell.sel .dn{background:#6B4A2F;color:#FBF7EE;font-weight:800}
+.cal-cell .ddash{display:block;width:12px;height:2px;border-radius:2px;background:#C0AA8C}
+.cal-cell .ddash.off{background:transparent}
+.cal-cell.sel .ddash{background:#8B5E34}
+.cal-cell.out{visibility:hidden}
+.cal-legend{margin:5px 0 0;font-size:10.8px;line-height:1.4;color:#A2988A}
+/* 넓은 화면: 세그먼트와 달력 칸이 화면 폭만큼 늘어나 숫자가 흩어지지 않게 폭을 잡아 둔다 */
+@media(min-width:900px){
+  .cal-seg{max-width:420px}
+  .cal-dow,.cal-grid{max-width:780px}
+  .cal-cell .dn{width:32px;height:32px;font-size:15.5px}
+  .cal-cell{padding:3px 0 6px;gap:4px}
+  .cal-cell .ddash{width:14px}
+}
+@media(max-width:360px){
+  .cal-card{padding:8px 7px 6px}
+  .cal-cell{padding:1px 0 3px;gap:2px}
+  .cal-cell .dn{width:26px;height:26px;font-size:13.5px}
+  .cal-cell .ddash{width:10px}
+  .cal-title{font-size:17px}
+  .cal-arrow{width:28px;font-size:19px}
+  .cal-today{padding:4px 6px;font-size:11px}
+  .cal-today b{font-size:13px}
+  .cal-seg button{font-size:12px;padding:7px 1px}
+}
+
+/* ── 날짜별 목록 ── */
+.cal-panel{background:#FFFDF8;border:1px solid #E6DCC6;border-radius:12px;box-shadow:0 1px 2px rgba(83,62,38,.04);
+  padding:10px 11px 6px;margin:0 0 12px;min-width:0}
+.cal-panel-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 2px;padding-bottom:8px;
+  border-bottom:1px solid #EFE7D8}
+.cal-panel-head h2{font-family:'MaruBuri','Noto Serif CJK KR','Noto Serif KR','AppleMyungjo','Batang',Georgia,serif;
+  font-size:17.5px;font-weight:700;line-height:1.3;margin:0;color:#1F2937;letter-spacing:-.02em}
+.cal-panel-count{font-size:12.5px;line-height:1.45;color:#7A7165}
+.cal-panel-count b{font-size:13.5px;font-weight:800;color:#6B4A2F}
+.cal-sort{margin-left:auto;font-size:11.5px;color:#A2988A;white-space:nowrap}
+.cal-list{display:block}
+.cal-row{appearance:none;font-family:inherit;display:grid;grid-template-columns:3px minmax(0,1fr) 12px;
+  align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #F1EBDF;
+  padding:10px 2px;text-align:left;cursor:pointer;min-width:0}
+.cal-row:last-child{border-bottom:0}
+.cal-row:hover{background:#FBF6EC}
+.cal-row:focus-visible{outline:2px solid #C9AE86;outline-offset:-2px}
+.cal-row .cb{display:block;width:3px;align-self:stretch;min-height:32px;border-radius:3px;background:#C0AA8C}
+.cal-row .cb.전시{background:#3E5F86}
+.cal-row .cb.공연{background:#7C4A5F}
+.cal-rb{display:block;min-width:0}
+.cal-rt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+  font-size:14.5px;font-weight:700;color:#1F2937;line-height:1.35;letter-spacing:-.01em}
+.cal-rm{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:#7A7165;overflow-wrap:anywhere}
+.cal-rx{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:#A2988A;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-rx .cal-closed{color:#A63A2A;font-weight:700}
+.cal-chev{color:#C6B89E;font-size:16px;line-height:1;justify-self:end}
+.cal-hint{margin:8px 0 0;font-size:12px;line-height:1.5;color:#8C8275}
+.cal-more{appearance:none;display:block;width:100%;font-family:inherit;font-size:13px;font-weight:700;color:#6E4A22;
+  background:#FBF7F0;border:1px solid #DBCFB8;border-radius:8px;padding:10px;margin:9px 0 0;cursor:pointer;min-height:40px}
+.cal-more:hover{border-color:#8B5E34;color:#8B5E34}
+
+/* ── 필터 버튼 · 적용 상태 ── */
+.cal-tools{display:flex;align-items:center;gap:8px;margin:0 0 3px;min-height:28px}
+.cal-active{flex:1 1 auto;min-width:0;font-size:11.8px;line-height:1.3;font-weight:700;color:#8B5E34;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-active.is-off{color:#A2988A;font-weight:600}
+.cal-filter{appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #DBCFB8;
+  background:#fff;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:12.5px;font-weight:700;
+  color:#4A4136;cursor:pointer;min-height:28px;line-height:1.2}
+.cal-filter:hover{border-color:#8B5E34;color:#6B4A2F}
+.cal-filter:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+.cal-filter .cf-n{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+  padding:0 4px;border-radius:999px;background:#6B4A2F;color:#FBF7EE;font-size:10.5px;font-weight:800}
+.cal-filter .cf-n[hidden]{display:none}
+
+/* ── 필터 바텀시트 ── */
+#calFilterModal .modal-panel{max-width:560px}
+#calFilterModal .modal-head{align-items:flex-start}
+#calFilterModal .modal-head .sub{margin-top:4px}
+.cf-reset{appearance:none;margin-left:auto;margin-right:8px;flex:0 0 auto;border:0;background:none;font-family:inherit;
+  font-size:12.5px;font-weight:700;color:#8C8275;cursor:pointer;padding:4px 2px;text-decoration:underline;
+  text-underline-offset:3px;white-space:nowrap}
+.cf-reset:hover{color:#6B4A2F}
+.cf-body{padding-bottom:6px}
+.cf-sec{margin:0 0 16px}
+.cf-sec:last-child{margin-bottom:2px}
+.cf-sec-head{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
+.cf-sec-head .row-label{margin:0}
+.cf-sec-hint{margin-left:auto;font-size:11px;color:#A2988A;white-space:nowrap}
+.cf-hint{margin:0;font-size:12.5px;line-height:1.7;color:#8C8275;background:#F7F3EA;border:1px dashed #DCD2BE;
+  border-radius:10px;padding:11px 13px}
+.cf-search{position:relative;display:flex;align-items:center;margin:0 0 8px}
+.cf-search input{flex:1 1 auto;min-width:0;width:100%;border:1px solid #DBD0BA;background:#fff;border-radius:9px;
+  padding:9px 12px 9px 32px;font-family:inherit;font-size:13.5px;color:#1F2937}
+.cf-search input:focus{outline:2px solid #C9AE86;outline-offset:1px}
+.cf-search .mag{position:absolute;left:11px;font-size:13px;color:#A2988A;pointer-events:none}
+.cf-venues{max-height:34vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px 2px 1px 0}
+.cf-venues .chip{padding:7px 11px;font-size:13px;min-height:36px}
+.cf-venue-count{margin:7px 1px 0;font-size:11px;color:#A2988A;line-height:1.45}
+#calFilterModal .chip[aria-pressed="true"]{background:#F7E8DA;border-color:#D9B98F;color:#6B4A2F}
+#calFilterModal .chip[aria-pressed="true"] .n{color:#8B5E34;opacity:1}
+.cf-foot{gap:8px}
+.cf-btn{flex:1 1 0;min-height:46px;border-radius:10px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.cf-btn.ghost{background:#fff;border:1px solid #DBCFB8;color:#4A4136}
+.cf-btn.ghost:hover{border-color:#8B5E34;color:#6B4A2F}
+.cf-btn.primary{background:#6B4A2F;border:1px solid #6B4A2F;color:#FBF7EE}
+.cf-btn.primary:hover{background:#5A3D26;border-color:#5A3D26}
+@media(max-width:360px){
+  .cal-filter{font-size:11.8px;padding:4px 8px}
+  .cal-active{font-size:11.2px}
+}
+
+/* ── 달력에서 연 일정 상세 ── */
+.cal-dm-card{background:#FBF8F2;border:1px solid #EAE0CC;border-radius:10px;padding:12px 13px;margin:0 0 2px}
+.cal-dm-card .dm-grid{margin:0;grid-template-columns:62px minmax(0,1fr);gap:7px 12px;font-size:14px}
+.cal-dm-card .dm-grid dt{font-size:12.5px;color:#8C8275;font-weight:700;padding-top:2px}
+.cal-dm-card .dm-grid dd{color:#2A3340;line-height:1.5}
+.cal-dm-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:16px 0 2px;
+  background:#6B4A2F;color:#FBF7EE;border-radius:12px;font-size:16.5px;font-weight:800;letter-spacing:-.01em;
+  text-decoration:none;box-shadow:0 2px 6px rgba(107,74,47,.18)}
+.cal-dm-go:hover{background:#5A3D26;color:#FBF7EE}
+.cal-dm-go:focus-visible{outline:3px solid #C9AE86;outline-offset:2px}
+.cal-dm-desc{margin:0;background:#FBF8F2;border:1px solid #EAE0CC;border-radius:10px;padding:11px 12px;
+  font-size:13.5px;line-height:1.65;color:#3D424B;white-space:pre-line;overflow-wrap:anywhere}
+.cal-dm-src{margin:0;font-size:13.5px;color:#4A4136;line-height:1.6}
+.cal-dm-src b{font-weight:800}
+.cal-dm-src a{color:#6E4A22;font-weight:700;text-decoration:none;border-bottom:1px solid #D9C4A2}
+.cal-dm-note{margin:8px 0 0;font-size:11.5px;line-height:1.6;color:#8C8275}
+@media(max-width:360px){
+  .cal-dm-go{min-height:50px;font-size:15.5px}
+  .cal-dm-card{padding:11px 11px}
+}
+
+/* ── 수정·삭제·건의 ── */
+.dm-req-bar{display:flex;justify-content:flex-end;padding:0 18px 10px;background:#FFFDF9}
+.dm-req-btn{appearance:none;display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:12.5px;
+  font-weight:700;color:#5C5348;background:#FBF7F0;border:1px solid #E2D7C2;border-radius:999px;
+  padding:8px 12px;cursor:pointer;min-height:36px;line-height:1.2}
+.dm-req-btn:hover{border-color:#8B5E34;color:#6B4A2F}
+.dm-req-btn:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+#reqModal .modal-panel{max-width:520px}
+@media(min-width:700px){#reqModal .modal-panel{max-height:92vh}}
+.rq-field{margin:0 0 12px}
+.rq-field .row-label{margin:0 0 6px}
+.rq-input,.rq-area{width:100%;border:1px solid #DBD0BA;background:#fff;border-radius:9px;padding:11px 12px;
+  font-family:inherit;font-size:14px;color:#1F2937;line-height:1.5;min-width:0}
+.rq-area{min-height:84px;resize:vertical}
+.rq-input:focus,.rq-area:focus{outline:2px solid #C9AE86;outline-offset:1px}
+.rq-preview{background:#FBF8F2;border:1px solid #EAE0CC;border-radius:10px;padding:10px 12px;margin:0}
+.rq-preview .row-label{margin:0 0 5px}
+.rq-pre{margin:0;font-family:inherit;font-size:12.5px;line-height:1.55;color:#4A4136;white-space:pre-wrap;
+  overflow-wrap:anywhere;max-height:96px;overflow:auto}
+.rq-copy{appearance:none;margin-top:8px;font-family:inherit;font-size:12.5px;font-weight:700;color:#6E4A22;
+  background:#fff;border:1px solid #DBCFB8;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}
+.rq-copy:hover{border-color:#8B5E34;color:#6B4A2F}
+.rq-send{margin:0 0 12px}
+.rq-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;background:#6B4A2F;
+  color:#FBF7EE;border-radius:12px;font-size:15.5px;font-weight:800;text-decoration:none;letter-spacing:-.01em;
+  box-shadow:0 2px 6px rgba(107,74,47,.18)}
+.rq-go:hover{background:#5A3D26;color:#FBF7EE}
+.rq-go:focus-visible{outline:3px solid #C9AE86;outline-offset:2px}
+.rq-note{margin:7px 0 0;font-size:11px;line-height:1.55;color:#8C8275}
+#reqModal .chip{font-size:13.5px;min-height:38px;padding:8px 12px}
+#reqModal .chip[aria-pressed="true"]{background:#F7E8DA;border-color:#D9B98F;color:#6B4A2F}
+.rq-close{flex:1 1 0;min-height:44px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;
+  background:#fff;border:1px solid #DBCFB8;color:#4A4136;cursor:pointer}
+.rq-close:hover{border-color:#8B5E34;color:#6B4A2F}
+</style>
+<style id="v13-common">
+/* ════════════════════════════════════════════════════════════════════
+   v1.3 (2026-12-12) — 공통
+   ① 상단 메뉴 탭 5개를 어떤 폭에서도 한 줄로 (320·360·390·1280px 검증)
+   ② 📍 내 지역 바로 보기 바 · ⭐ 관심 전시 찜 버튼
+   ③ 상세 모달 제목과 닫기(✕) 사이 여백 확보
+   ════════════════════════════════════════════════════════════════════ */
+/* ① 탭 5개 한 줄 — 남는 폭을 5칸이 똑같이 나눠 갖고, 글자는 칸 안에서만 줄어든다 */
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr));flex-wrap:nowrap}
+.tab{min-width:0}
+.tab .tl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){
+  .tabs{gap:4px;padding:4px}
+  .tab{font-size:11.2px;padding:8px 2px}
+  .tab .ti{font-size:12.5px}
+}
+@media(max-width:370px){
+  .tabs{gap:3px;padding:3px}
+  .tab{font-size:10.6px;padding:7px 1px;letter-spacing:-.03em}
+  .tab .ti{font-size:11.5px}
+}
+
+/* ②-1 📍 내 지역 · ⭐ 찜 바로 보기 바 (일정 탭) */
+.ev-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.qk{appearance:none;display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:13px;
+  font-weight:700;color:#4A4136;background:#fff;border:1px solid #DBCFB8;border-radius:999px;
+  padding:8px 13px;cursor:pointer;min-height:38px;line-height:1.2;letter-spacing:-.01em;max-width:100%}
+.qk .qi{font-size:13.5px;line-height:1;flex:0 0 auto}
+.qk .qt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qk:hover{border-color:#8B5E34;color:#6B4A2F}
+.qk:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+.qk[aria-pressed="true"],.qk.on{background:#6B4A2F;border-color:#6B4A2F;color:#FBF7EE}
+.qk .qn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:#F0E6D2;color:#6B4A2F;font-size:11px;font-weight:800;flex:0 0 auto}
+.qk[aria-pressed="true"] .qn{background:#F3E3CB;color:#4A2F19}
+.qk.edit{font-size:12px;font-weight:700;padding:8px 10px;color:#7A7165;background:#FBF7F0}
+@media(max-width:430px){.qk{font-size:12.4px;padding:7px 10px;min-height:36px}}
+
+/* ②-2 ⭐ 찜 버튼 — 일정 카드 · 일정 상세 · 달력 상세 · 시설 카드의 일정 줄 */
+.evfav{appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-family:inherit;
+  font-size:11.5px;font-weight:800;color:#8C8275;background:#FBF7F0;border:1px solid #EADFC8;border-radius:999px;
+  padding:4px 9px;min-height:28px;line-height:1.1;cursor:pointer;letter-spacing:-.01em;white-space:nowrap}
+.evfav .ico{font-size:13px;line-height:1}
+.evfav .tx{font-size:11px}
+.evfav:hover{border-color:#C9A876;color:#6B4A2F}
+.evfav:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+.evfav[aria-pressed="true"]{background:#FBF1DC;border-color:#DCC08A;color:#8A5B12}
+.evfav[aria-pressed="true"] .ico{color:#B8860B}
+.real-list li .evfav{margin-left:2px;align-self:flex-start}
+.ev .evfav{margin-left:auto;min-height:24px;padding:2px 7px}
+.dm-ev .evfav{margin-left:auto;align-self:flex-start}
+.evfav.dm-fav.big{width:100%;justify-content:center;min-height:46px;font-size:14px;border-radius:11px;gap:6px}
+.evfav.dm-fav.big .ico{font-size:17px}
+.evfav.dm-fav.big .tx{font-size:14px}
+.cal-dm-favwrap{margin:0 0 12px}
+
+/* ②-3 달력 도구 줄 — 내 지역 · 찜 버튼 */
+.cal-filter[aria-pressed="true"]{background:#6B4A2F;border-color:#6B4A2F;color:#FBF7EE}
+.cal-filter[aria-pressed="true"]:hover{color:#FBF7EE}
+.cal-filter[aria-pressed="true"] .cf-n{background:#F3E3CB;color:#4A2F19}
+@media(max-width:560px){
+  .cal-tools{flex-wrap:wrap;gap:4px;row-gap:6px}
+  .cal-active{flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip}
+  .cal-filter{font-size:11.5px;padding:4px 8px}
+}
+
+/* ②-4 내 지역 고르기 창 */
+#myRegionModal .modal-panel{max-width:520px}
+#myRegionModal .chips{margin:0}
+#myRegionModal .chip{font-size:13.5px;min-height:40px;padding:8px 12px}
+#myRegionModal .chip[aria-pressed="true"]{background:#6B4A2F;border-color:#6B4A2F;color:#FBF7EE}
+.mr-note{margin:11px 0 0;font-size:11.5px;line-height:1.55;color:#8C8275}
+
+/* ③-0 일정 카드 한 줄이 별(찜) 하나 때문에 넓어지지 않게 — 모바일 1열 트랙을 0 기준으로 */
+@media(max-width:759px){
+  .real-list{grid-template-columns:minmax(0,1fr)}
+  .real-list li{min-width:0}
+}
+
+/* ③ 상세 모달 제목 — 오른쪽 닫기(✕) 버튼과 겹치지 않게 44px 이상 띄운다 */
+.modal-head{padding-right:58px}
+.modal-head > div{min-width:0;flex:1 1 auto}
+.modal-head h2{overflow-wrap:anywhere;word-break:keep-all}
+@media(min-width:700px){.modal-head{padding-right:62px}}
+</style>
+<style id="v13-web">
+/* 공개 웹판 — 수정·삭제·건의는 구글 폼이 주 버튼(.btn-primary) */
+.btn-primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;
+  background:#6B4A2F;color:#FBF7EE;border-radius:12px;font-family:inherit;font-size:15.5px;font-weight:800;
+  text-decoration:none;letter-spacing:-.01em;text-align:center;padding:0 14px;
+  box-shadow:0 2px 6px rgba(107,74,47,.18)}
+.btn-primary:hover{background:#5A3D26;color:#FBF7EE}
+.btn-primary:focus-visible{outline:3px solid #C9AE86;outline-offset:2px}
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -1311,7 +1645,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <div class="hero-main">
         <div class="eyebrow">전국 1,510곳 통합 검색 · v4</div>
         <h1>전국 전시·공연 찾기</h1>
-        <p class="tagline">미술관·박물관·문예회관 1,510곳을 시·군·구로 찾고, 오늘 열린 곳부터</p>
+        <p class="tagline" id="tagline">전국 1,510곳 미술관·박물관·문예회관과 오늘의 전시·공연·달력을 한곳에서</p>
       </div>
     </div>
     <p class="dateline" id="dateline">—</p>
@@ -1322,6 +1656,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     <div class="tabs" role="tablist" aria-label="보기 선택">
       <button class="tab" id="tabAll" role="tab" aria-selected="true" aria-controls="viewAll" data-view="all"><span class="tl"><span class="ti">🏛️</span><span class="tl-long"> 전국 시설 찾기</span><span class="tl-short">시설</span></span><small id="tabAllSub">시·도 → 시·군·구</small></button>
       <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today"><span class="tl"><span class="ti">🎫</span><span class="tl-long"> 전시·공연 일정</span><span class="tl-short">일정</span></span><small id="tabTodaySub">—</small></button>
+      <button class="tab" id="tabCal" role="tab" aria-selected="false" aria-controls="viewCal" data-view="cal"><span class="tl"><span class="ti">📅</span><span class="tl-long"> 달력</span><span class="tl-short">달력</span></span><small id="tabCalSub">월간 · 날짜별</small></button>
       <button class="tab" id="tabHot" role="tab" aria-selected="false" aria-controls="viewHot" data-view="hot"><span class="tl"><span class="ti">🔥</span><span class="tl-long">핫토픽</span><span class="tl-short">핫토픽</span></span><small id="tabHotSub">화제작 10선</small></button>
       <button class="tab" id="tabStats" role="tab" aria-selected="false" aria-controls="viewStats" data-view="stats"><span class="tl"><span class="ti">📊</span><span class="tl-long">현황</span><span class="tl-short">현황</span></span><small id="tabStatsSub">전시·공연 요약</small></button>
     </div>
@@ -1334,7 +1669,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <section class="controls" aria-label="시설 검색">
         <div class="search">
           <span class="mag" aria-hidden="true">⌕</span>
-          <input id="qB" type="search" autocomplete="off" placeholder="기관명 · 동 이름 · 주소 · 무료" aria-label="키워드 검색">
+          <input id="qB" type="search" autocomplete="off" placeholder="기관명 · 동 이름 · 주소 · 무료 · 초성(ㅈㅈ)" aria-label="키워드 검색 — 초성 가능">
           <span class="q-cnt" id="qCntB" aria-live="polite"></span>
           <button class="clear" id="clearQB" type="button" aria-label="검색어 지우기">✕</button>
         </div>
@@ -1378,7 +1713,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <div class="stats" id="stats" aria-live="polite"></div>
       <section class="real-today" id="realTodayBox" hidden>
         <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
-        <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 날짜 · 전체)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요.</span></p>
+        <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>내 지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 날짜 · 전체)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요. 마음에 드는 일정은 <b>☆ 찜</b>으로 모아 둘 수 있어요.</span></p>
+        <div class="ev-quick" role="group" aria-label="내 지역·찜·아이 필터">
+          <button type="button" class="qk" id="myRegionBtn" aria-pressed="false" aria-label="내 지역 정하기"><span class="qi" aria-hidden="true">📍</span><span class="qt" id="myRegionTx">내 지역 바로 보기</span></button>
+          <button type="button" class="qk edit" id="myRegionEdit" hidden><span class="qt">변경</span></button>
+          <button type="button" class="qk" id="evFavChip" aria-pressed="false" aria-label="찜한 일정만 보기"><span class="qi" aria-hidden="true">⭐</span><span class="qt">찜한 일정만</span><b class="qn" id="evFavN">0</b></button>
+          <button type="button" class="qk" id="evKidsChip" aria-pressed="false" aria-label="아이·학생이 볼 만한 전시·공연만"><span class="qi" aria-hidden="true">🎒</span><span class="qt">아이·학생</span><b class="qn" id="evKidsN">0</b></button>
+        </div>
         <div class="ev-filter">
           <div class="row-label">기간 <span>— 날짜를 직접 고를 수도 있어요</span></div>
           <div class="ev-period-row">
@@ -1397,7 +1738,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
           <div class="adv" id="advE" hidden>
           <div class="search ev-search">
             <span class="mag" aria-hidden="true">⌕</span>
-            <input id="evQ" type="search" autocomplete="off" placeholder="작품 · 기관 이름" aria-label="전시·공연 검색">
+            <input id="evQ" type="search" autocomplete="off" placeholder="작품 · 기관 이름 · 초성(ㅈㅈ)" aria-label="전시·공연 검색 — 초성 가능">
           </div>
           <div class="row-label">유형</div>
           <div class="chips" id="evKindChips" role="group" aria-label="전시·공연 구분"></div>
@@ -1422,7 +1763,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         </div>
         <div class="search">
           <span class="mag" aria-hidden="true">⌕</span>
-          <input id="qA" type="search" autocomplete="off" placeholder="기관명 · 지역 · 무료 · 야간" aria-label="키워드 검색">
+          <input id="qA" type="search" autocomplete="off" placeholder="기관명 · 지역 · 무료 · 야간 · 초성(ㅈㅈ)" aria-label="키워드 검색 — 초성 가능">
           <span class="q-cnt" id="qCntA" aria-live="polite"></span>
           <button class="clear" id="clearQA" type="button" aria-label="검색어 지우기">✕</button>
         </div>
@@ -1441,6 +1782,32 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <section class="grid" id="gridA" aria-live="polite"></section>
       </div>
       </div>
+    </section>
+
+    <!-- ══════════ 📅 달력 ══════════ -->
+    <section id="viewCal" role="tabpanel" aria-labelledby="tabCal" hidden>
+      <div class="cal-card">
+        <div class="cal-tools">
+          <span class="cal-active is-off" id="calActiveFilter">전국 · 전체 시설</span>
+          <button class="cal-filter" type="button" id="calMyRegion" aria-pressed="false">📍 내 지역</button>
+          <button class="cal-filter" type="button" id="calFavFilter" aria-pressed="false">⭐ 찜<b class="cf-n" id="calFavN" hidden>0</b></button>
+          <button class="cal-filter" type="button" id="calKidsFilter" aria-pressed="false">🎒 아이·학생<b class="cf-n" id="calKidsN" hidden>0</b></button>
+          <button class="cal-filter" type="button" id="calFilter" aria-haspopup="dialog">필터<b class="cf-n" id="calFilterN" hidden>0</b></button>
+        </div>
+        <div class="cal-bar">
+          <button class="cal-arrow" type="button" id="calPrev" aria-label="이전 달">‹</button>
+          <div class="cal-title" id="calTitle" aria-live="polite">—</div>
+          <div class="cal-right">
+            <button class="cal-today" type="button" id="calToday" aria-label="오늘 날짜로 이동">오늘(<b id="calTodayNum">—</b>)</button>
+            <button class="cal-arrow" type="button" id="calNext" aria-label="다음 달">›</button>
+          </div>
+        </div>
+        <div class="cal-seg" id="calKindChips" role="group" aria-label="전시·공연 구분"></div>
+        <div class="cal-dow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+        <div class="cal-grid" id="calGrid" role="group" aria-label="월간 달력"></div>
+        <p class="cal-legend" id="calLegend">— 표시가 있는 날에 전시·공연이 있습니다.</p>
+      </div>
+      <div class="cal-panel" id="calPanel" aria-live="polite"></div>
     </section>
 
     <!-- ══════════ 전시·공연 현황 ══════════ -->
@@ -1469,8 +1836,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     <div class="admin" id="adminLink"></div>
     <div class="foot-links">
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
+      <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.2 · 2026.12.11 수정</p>
+    <p class="foot-ver">v1.3 · 2026.12.12</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1482,6 +1850,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     <button class="m-close" type="button" data-close="detailModal" aria-label="닫기">✕</button>
     <div class="modal-head"><div><h2 id="dmTitle">—</h2><p class="sub" id="dmSub"></p></div></div>
     <div class="modal-body" id="dmBody"></div>
+    <div class="dm-req-bar"><button class="dm-req-btn" type="button" id="dmReqBtn">⚙️ 수정·삭제·건의</button></div>
     <div class="modal-foot" id="dmFoot"></div>
   </div>
 </div>
@@ -1501,6 +1870,108 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       </div>
       <p class="note">카카오톡·인스타그램·스레드 안에서 열었다면, 오른쪽 위 메뉴의 <span class="em">다른 브라우저로 열기</span>를 먼저 눌러 주세요. 그래야 ‘홈 화면에 추가’가 보입니다.</p>
       <button class="install-go" id="installGo" type="button" hidden>지금 바로 설치</button>
+    </div>
+  </div>
+</div>
+
+<!-- 달력 필터 (바텀시트) -->
+<div class="modal" id="calFilterModal" hidden>
+  <div class="modal-bg" data-close="calFilterModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <button class="m-close" type="button" data-close="calFilterModal" aria-label="닫기">✕</button>
+    <div class="modal-head">
+      <div>
+        <h2 id="cfTitle">필터</h2>
+        <p class="sub">달력과 날짜별 목록에 함께 걸립니다.</p>
+      </div>
+      <button class="cf-reset" type="button" id="cfReset">초기화</button>
+    </div>
+    <div class="modal-body cf-body">
+      <section class="cf-sec">
+        <div class="cf-sec-head"><span class="row-label">지역</span></div>
+        <div class="chips" id="cfSidoChips" role="group" aria-label="지역 선택"></div>
+      </section>
+      <section class="cf-sec">
+        <div class="cf-sec-head">
+          <span class="row-label">시설·공연장</span>
+          <span class="cf-sec-hint" id="cfVenueHintTop">지역을 고르면 나옵니다</span>
+        </div>
+        <p class="cf-hint" id="cfVenueHint">위에서 지역을 먼저 고르세요.<br>고른 지역의 시설·공연장만 여기에 나옵니다.<br>지역을 안 고르면 전국 시설·공연장이 모두 보입니다.</p>
+        <div id="cfVenueTools" hidden>
+          <div class="cf-search">
+            <span class="mag" aria-hidden="true">⌕</span>
+            <input type="search" id="cfVenueQ" autocomplete="off" placeholder="시설·공연장 이름으로 찾기" aria-label="시설·공연장 이름 검색">
+          </div>
+          <div class="chips cf-venues" id="cfVenueChips" role="group" aria-label="시설·공연장 선택"></div>
+          <p class="cf-venue-count" id="cfVenueCount"></p>
+        </div>
+      </section>
+    </div>
+    <div class="modal-foot cf-foot">
+      <button class="cf-btn ghost" type="button" id="cfCancel">취소</button>
+      <button class="cf-btn primary" type="button" id="cfApply">적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 수정·삭제·건의 (전용 창) -->
+<div class="modal" id="reqModal" hidden>
+  <div class="modal-bg" data-close="reqModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="rqTitle">
+    <button class="m-close" type="button" data-close="reqModal" aria-label="닫기">✕</button>
+    <div class="modal-head">
+      <div>
+        <h2 id="rqTitle">수정·삭제·건의</h2>
+        <p class="sub">잘못된 정보·지난 일정·빠진 일정을 아래 ‘구글 폼으로 접수하기’로 보내 주세요. 다음 갱신에 반영합니다.</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="rq-field">
+        <label class="row-label" for="rqTarget">대상 전시·공연·기관</label>
+        <input class="rq-input" id="rqTarget" type="text" autocomplete="off" placeholder="예: 국립중앙박물관《보존과학…》">
+      </div>
+      <div class="rq-field">
+        <div class="row-label">구분</div>
+        <div class="chips" id="rqKinds" role="group" aria-label="건의 구분"></div>
+      </div>
+      <div class="rq-field">
+        <label class="row-label" for="rqBody">내용</label>
+        <textarea class="rq-area" id="rqBody" rows="3" placeholder="고칠 점, 삭제할 이유, 새로 넣을 전시·공연을 적어 주세요"></textarea>
+      </div>
+      <div class="rq-send">
+        <a class="btn-primary" id="rqFormBtn" href="https://docs.google.com/forms/d/e/1FAIpQLScE_fGyori6OK6umIijUKokft48gZkirtZShvLEMlJuf08yHw/viewform" target="_blank" rel="noopener">📋 구글 폼으로 접수하기</a>
+      </div>
+      <div class="rq-preview">
+        <div class="row-label">보낼 내용</div>
+        <pre class="rq-pre" id="rqPreview">—</pre>
+        <button class="rq-copy" type="button" id="rqCopy">내용 복사</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="rq-close" type="button" id="rqClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📍 내 지역 정하기 (v1.3) -->
+<div class="modal" id="myRegionModal" hidden>
+  <div class="modal-bg" data-close="myRegionModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mrTitle">
+    <button class="m-close" type="button" data-close="myRegionModal" aria-label="닫기">✕</button>
+    <div class="modal-head">
+      <div>
+        <h2 id="mrTitle">📍 내 지역 정하기</h2>
+        <p class="sub">자주 보는 시·도를 한 번 정해 두면 일정·달력에서 버튼 하나로 켜고 끌 수 있어요.</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="row-label">시·도 <span>— 직제 순서</span></div>
+      <div class="chips" id="mrChips" role="group" aria-label="내 지역 선택"></div>
+      <p class="mr-note">고른 지역은 이 기기 브라우저에만 저장됩니다. 언제든 ‘변경’이나 ‘저장 지우기’로 바꿀 수 있어요.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="rq-close" type="button" data-close="myRegionModal">닫기</button>
+      <button class="rq-close" type="button" id="mrClear" hidden>저장 지우기</button>
     </div>
   </div>
 </div>
@@ -1747,7 +2218,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   function indexEvents(){
     EV_BY_KEY = {};
     EVENTS.forEach(function(e){ if(e.key){ (EV_BY_KEY[e.key] = EV_BY_KEY[e.key] || []).push(e); } });
-    ALL.forEach(function(r){ r._h = null; });          // 검색어 색인 무효화
+    ALL.forEach(function(r){ r._h = null; r._hc = null; });          // 검색어 색인 무효화(완성형·초성)
   }
   EVENTS = normalizeEvents(EVENTS_EMB);
   indexEvents();
@@ -1956,7 +2427,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
   /* ── 상태 ─────────────────────────────────────────────── */
   var S = { view:"all", q:"", type:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
-            evPeriod:"all", evKind:"전체", evSido:"전국", evQ:"", evPage:1, evDate:"" };   // 전시·공연 일정: 기간(날짜 지정 포함)·유형·지역·검색·쪽수
+            evPeriod:"all", evKind:"전체", evSido:"전국", evQ:"", evPage:1, evDate:"", evFavOnly:false, evKids:false };   // 전시·공연 일정: 기간(날짜 지정 포함)·유형·지역·검색·쪽수
 
   /* ── DOM helpers ──────────────────────────────────────── */
   function el(tag, cls, text){
@@ -2119,6 +2590,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     var bs = $("basis"); bs.textContent = ""; bs.appendChild(b1); bs.appendChild(b2);
     renderEventSub();
     $("tabAllSub").textContent = "시·도 → 시·군·구 · " + ALL.length.toLocaleString() + "곳";
+    var tg = $("tagline");                                  // v1.3 첫줄 문구 — 시설 수는 자료에서 센다
+    if(tg) tg.textContent = "전국 " + ALL.length.toLocaleString() + "곳 미술관·박물관·문예회관과 오늘의 전시·공연·달력을 한곳에서";
     var hotSub = $("tabHotSub");
     if(hotSub){
       var n = (HOT_DATA && HOT_DATA.items) ? HOT_DATA.items.length : 0;
@@ -2127,8 +2600,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   }
 
   /* ── 탭 ───────────────────────────────────────────────── */
-  var TABLES = {all:"tabAll", today:"tabToday", hot:"tabHot", stats:"tabStats"},
-      VIEWS = {all:"viewAll", today:"viewToday", hot:"viewHot", stats:"viewStats"};
+  var TABLES = {all:"tabAll", today:"tabToday", cal:"tabCal", hot:"tabHot", stats:"tabStats"},
+      VIEWS = {all:"viewAll", today:"viewToday", cal:"viewCal", hot:"viewHot", stats:"viewStats"};
   function setView(v){
     if(!VIEWS[v]) v = "all";
     S.view = v;
@@ -2137,6 +2610,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       $(TABLES[k]).setAttribute("aria-selected", k === v ? "true" : "false");
     });
     if(v === "today") renderToday();
+    else if(v === "cal") renderCalendar();
     else if(v === "hot") renderHotTopics();
     else if(v === "stats") renderStatsView();
     else renderAll();
@@ -2240,6 +2714,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         row.appendChild(el("span", "d" + (evUrgent(e) ? " urgent" : ""), fmtPeriod(e)));
         var feeT = evFeeText(e.fee);
         if(feeT) row.appendChild(el("span", "fee", feeT));
+        row.appendChild(evFavBtn(e, "evfav"));
         evsR.appendChild(row);
       });
       if(real.length > 3){
@@ -2504,7 +2979,10 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   var SIDO_ALIAS = {"전남광주":1,"전남광주통합특별시":1,"광주특별시":1};   // 통합 시·도 이름·약칭
   function matchText(rec, q){
     if(SIDO_ALIAS[q]) return sidoGroupOf(rec) === "전남광주";
-    return foldQ(haystack(rec)).indexOf(foldQ(q)) !== -1;
+    var fq = foldQ(q);
+    if(foldQ(haystack(rec)).indexOf(fq) !== -1) return true;          // 완성형·영문은 지금 그대로
+    if(!hasChosung(fq)) return false;
+    return chosungOf(chosungHay(rec)).indexOf(chosungOf(fq)) !== -1;  // v1.3 초성 검색
   }
   function matchQuery(rec, q){
     if(q === "무료") return rec.free === 1;
@@ -2542,6 +3020,10 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     });
     var home = isHomeState(q);
     list.sort(function(a,b){
+      if(hasChosung(q)){                              // v1.3 보완 — 초성 적합도 순위가 먼저
+        var ca = facChosungCmp(a, b, q);
+        if(ca) return ca;
+      }
       if(home){
         var pa = popRank(a), pb = popRank(b);
         if(pa !== pb) return pa - pb;                 // 기본 화면: 인기 5곳을 1~5번에
@@ -2650,6 +3132,10 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       (isRevealed(c) ? revealed : locked).push(rec);
     });
     revealed.sort(function(a,b){
+      if(hasChosung(q)){                              // v1.3 보완 — 초성 적합도 순위가 먼저
+        var ca = facChosungCmp(a, b, q);
+        if(ca) return ca;
+      }
       var na = eveningOpen(a.cur) ? 0 : 1, nb = eveningOpen(b.cur) ? 0 : 1;
       if(na !== nb) return na - nb;
       var ia = REGION_ORDER.indexOf(regionOf(a)), ib = REGION_ORDER.indexOf(regionOf(b));
@@ -2696,7 +3182,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     }
   }
   function showToast(msg){ toast(msg); }
-  function render(){ if(S.view === "today") renderToday(); else if(S.view === "hot") renderHotTopics(); else if(S.view === "stats") renderStatsView(); else renderAll(); }
+  function render(){ if(S.view === "today") renderToday(); else if(S.view === "cal") renderCalendar(); else if(S.view === "hot") renderHotTopics(); else if(S.view === "stats") renderStatsView(); else renderAll(); }
   function renderCurrent(){ render(); }
 
   function renderPreviewBar(){
@@ -2739,8 +3225,14 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   function hideModal(id){
     var m = $(id); if(!m) return;
     m.hidden = true;
-    if(modalOpen === id) modalOpen = null;
-    document.body.style.overflow = "";
+    if(modalOpen === id){
+      modalOpen = null;
+      /* 위에 겹쳐 열었던 창(예: 상세 → 수정·삭제·건의)을 닫으면 아래 창이 남는다.
+         그 창을 계속 Esc로 닫을 수 있게 가장 위에 남은 모달을 다시 기억한다. */
+      var left = document.querySelector(".modal:not([hidden])");
+      if(left && left.id) modalOpen = left.id;
+    }
+    document.body.style.overflow = modalOpen ? "hidden" : "";
     if(lastFocus && lastFocus.focus) try{ lastFocus.focus({preventScroll:true}); }catch(e){}
   }
   function actLinks(rec, extra){
@@ -2918,6 +3410,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         }
         dbody.appendChild(srcLine);
         row.appendChild(dbody);
+        row.appendChild(evFavBtn(e, "dm-fav"));
         sec.appendChild(row);
       });
     }
@@ -3069,11 +3562,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     if(sido === undefined) sido = S.evSido || "전국";
     var dayStr = evDayKey(p), keepClosed = !!(opts && opts.keepClosed);   // keepClosed: 몇 건을 뺐는지 세는 용도
     return EVENTS.filter(function(e){
+      if(S.evFavOnly && !evFavHas(e)) return false;          // v1.3 ⭐ 찜한 일정만
+      if(S.evKids && !evKidsMatch(e)) return false;          // v1.3 🎒 아이·학생
       if(kind !== "전체" && e.kind !== kind) return false;
       if(!evInPeriod(e, p)) return false;
       if(dayStr && evClosedOnDay(e, dayStr) && !keepClosed) return false;   // 그날 휴관인 시설의 전시는 뺀다
       if(sido !== "전국" && evSidoShort(e) !== sido) return false;
-      if(q && foldQ(e.title + "|" + e.venue_name + "|" + (e.place || "")).indexOf(foldQ(q)) === -1) return false;
+      if(q && !foldMatch(foldQ(e.title + "|" + e.venue_name + "|" + (e.place || "")), foldQ(q))) return false;   // v1.3 초성
       return true;
     });
   }
@@ -3120,7 +3615,11 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   function evCurrent(){
     var p = S.evPeriod || "all", kind = S.evKind || "전체", sido = S.evSido || "전국";
     var list = evFiltered(kind, p, S.evQ || "", sido);
-    list.sort(evSortFn(evSortBase(p)));
+    var f = evSortFn(evSortBase(p)), cq = hasChosung(S.evQ);
+    list.sort(function(a, b){
+      if(cq){ var c = evChosungCmp(a, b, S.evQ); if(c) return c; }   // v1.3 보완 — 초성 적합도 먼저
+      return f(a, b);
+    });
     return {p: p, kind: kind, sido: sido, list: list};
   }
   function evChip(box, label, count, on, pressed, fname, fval){
@@ -3193,7 +3692,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     var closedOut = 0;
     if(p === "today" || p === "date")
       closedOut = evFiltered(kind, p, q, sd, {keepClosed:true}).length - list.length;   // 그날 휴관이라 뺀 건수
-    var sub = basis + " · " + list.length.toLocaleString() + "건";
+    var sub = (S.evFavOnly ? "⭐ 찜한 일정만 · " : "") + (S.evKids ? "🎒 아이·학생 · " : "")
+      + basis + " · " + list.length.toLocaleString() + "건";
     if(closedOut > 0) sub += " · 휴관일이라 뺀 전시 " + closedOut.toLocaleString() + "건";
     if(p === "all"){ var ended = evEndedCount(kind, sd); if(ended) sub += " (지난 일정 " + ended.toLocaleString() + "건 제외)"; }
     $("evTitle").textContent = "📅 전시·공연 일정";
@@ -3210,6 +3710,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       var none = closedOut > 0
         ? ("이 날은 연결된 기관이 휴관이라 전시 " + closedOut.toLocaleString() + "건을 뺐어요. 다른 날짜를 골라 보세요.")
         : "다른 기간·유형·지역을 눌러 보세요.";
+      if(S.evKids) none = "🎒 아이·학생이 볼 만한 일정이 없어요. 다른 기간·지역을 눌러 보세요.";
+      if(S.evFavOnly) none = "찜한 일정이 아직 없어요. 일정 카드의 ☆ 찜을 누르면 이곳에 모입니다.";
       ul.appendChild(el("li", "empty", (q ? "‘" + q + "’에 맞는 일정이 없어요. " : "") + none));
     }
     shown.forEach(function(e){
@@ -3231,6 +3733,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       var nt = cleanNote(e.note);
       if(nt) body.appendChild(el("span", "sub evnote", nt));
       li.appendChild(body);
+      li.appendChild(evFavBtn(e, "ev-fav"));
       li.addEventListener("click", function(){
         trackEvent("item_click", {title: e.title, venue: e.venue_name || "", region: evSidoShort(e), kind: e.kind, period: fmtPeriod(e), tab: "today"});
         openEventList(e.venue_name + " · " + e.kind + " 일정", [e]);
@@ -3244,6 +3747,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     allBtn.hidden = !list.length;
     allBtn.textContent = "목록 전체 보기 (" + list.length.toLocaleString() + "건)";
     $("evCount").textContent = list.length ? ("표시 " + shown.length.toLocaleString() + " / " + list.length.toLocaleString() + "건") : "";
+    syncV13Today();
   }
 
   /* ── 실데이터 안내 줄 ────────────────────────────────── */
@@ -3803,6 +4307,587 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     });
   }
 
+  /* ══ 📅 월간 달력 탭 ═════════════════════════════════════════════════
+     EVENTS(EVENTS_EMB를 normalizeEvents로 정리한 배열)만 읽어 그린다. 고정 숫자는 없다.
+     내일 새벽 embed.py가 EVENTS_EMB를 갈아끼우고, http(s)로 열었을 때 events_cache.json을
+     읽어 오면(loadExternalEvents → renderCurrent → render) 이 달력도 함께 다시 그려진다.
+     · 칸에는 날짜 숫자와, 그날 일정이 있으면 작은 가로 막대(—)만 둔다.
+       건수는 목록 머리말과 aria-label(화면 읽기)에 담는다.
+     · 일정이 있는 날 = start ≤ 날짜 ≤ end (지금 고른 유형·지역·시설 기준)
+     · 필터는 새 데이터를 만들지 않는다. 앞쪽 시설·일정 탭이 쓰는 SIDO_ORDER(전남광주 통합),
+       EVENTS_EMB의 sido·시설 매핑(evSidoShort·evFacilityKey·KEY2REC)을 그대로 쓴다.
+     · 날짜를 누르면 아래 패널에 그날 목록이 펼쳐지고, 항목을 누르면 기존 상세 모달이 열린다.
+     · 목록은 일정 탭처럼 마감이 가까운 것 → 새로 개막한 것 순. 하루치가 1,000건을 넘을 수
+       있어 20건씩 이어 보여 준다. */
+  var CAL = {y: T.getFullYear(), m: T.getMonth(), sel: dstr(T), kind: "전체", page: 1,
+             sido: "", venue: "", venueName: "", favOnly: false, kids: false};
+  var CAL_PAGE = 20, CAL_VEN_CACHE = {};
+  var CAL_KINDS = [{k:"전체", l:"전체"}, {k:"전시", l:"🎨 전시"}, {k:"공연", l:"🎭 공연"}];
+  /* 필터 시트의 임시 선택 — ‘적용’을 눌러야 달력에 걸린다. */
+  var CF = {sido: "", venue: "", venueName: "", q: ""};
+
+  function calPad2(n){ return (n < 10 ? "0" : "") + n; }
+  function calDayStr(y, m, d){ return y + "-" + calPad2(m+1) + "-" + calPad2(d); }
+  function calKindOK(e){ return CAL.kind === "전체" || e.kind === CAL.kind; }
+  function calSidoOK(e){ return !CAL.sido || evSidoShort(e) === CAL.sido; }
+  /* 시설은 두 갈래: 기관 DB와 이어진 일정은 시설 키(K|), 이름만 있는 공연장은 이름(V|). */
+  function calVenueOK(e){
+    if(!CAL.venue) return true;
+    if(CAL.venue.slice(0, 2) === "K|") return e.key === CAL.venue.slice(2);
+    return normName(e.venue_name) === CAL.venue.slice(2);
+  }
+  function calMatch(e){ return calKindOK(e) && calSidoOK(e) && calVenueOK(e) && (!CAL.favOnly || evFavHas(e)) && (!CAL.kids || evKidsMatch(e)); }
+  function calKindWord(){ return CAL.kind === "전체" ? "전시·공연" : CAL.kind; }
+  function calScopeText(){
+    var base = (!CAL.sido && !CAL.venue) ? "전국 · 전체 시설"
+      : ((CAL.sido || "전국") + " · " + (CAL.venueName || "전체 시설"));
+    if(CAL.favOnly) base += " · ⭐ 찜";
+    if(CAL.kids) base += " · 🎒 아이·학생";
+    return base;
+  }
+  function calFilterCount(){ return (CAL.sido ? 1 : 0) + (CAL.venue ? 1 : 0); }
+  function calTodayCount(){
+    var t = dstr(T), n = 0;
+    EVENTS.forEach(function(e){ if(calMatch(e) && e.start <= t && e.end >= t) n++; });
+    return n;
+  }
+  /* 그 달 날짜칸마다의 (기준 조건) 진행 일정 수 — 일정마다 하루씩 도는 대신
+     시작·종료를 그 달 안으로 잘라 한 번만 훑는다. */
+  function calMonthCounts(y, m){
+    var days = new Date(y, m+1, 0).getDate();
+    var first = calDayStr(y, m, 1), last = calDayStr(y, m, days);
+    var cnt = [], d;
+    for(d = 1; d <= days; d++) cnt[d] = 0;
+    EVENTS.forEach(function(e){
+      if(!calMatch(e)) return;
+      if(e.end < first || e.start > last) return;
+      var s = (e.start < first) ? 1 : (+e.start.slice(8));
+      var t = (e.end > last) ? days : (+e.end.slice(8));
+      for(var i = s; i <= t; i++) cnt[i]++;
+    });
+    return cnt;
+  }
+  function calEventsOn(day){
+    if(!day) return [];
+    return EVENTS.filter(function(e){ return calMatch(e) && e.start <= day && e.end >= day; });
+  }
+  function calFeeShort(e){
+    var t = evFeeText(e.fee);
+    if(!t) return "";
+    if(/무료/.test(t)) return "무료";
+    if(/상이|별도|개별|변동/.test(t)) return "요금 상이";
+    return t;
+  }
+  function calGoToday(){
+    var t = dstr(T), d = parseDayParam(t);
+    if(!d) return;
+    CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = t; CAL.page = 1;
+    trackEvent("cal_today", {date: t});
+    renderCalendar();
+  }
+  function calMoveMonth(step){
+    var m = CAL.m + step, y = CAL.y;
+    while(m < 0){ m += 12; y--; }
+    while(m > 11){ m -= 12; y++; }
+    CAL.y = y; CAL.m = m;
+    var todayStr = dstr(T);
+    /* 새 달에 오늘이 있으면 오늘을 골라 두고, 아니면 선택을 비운다. */
+    CAL.sel = (todayStr.slice(0, 7) === calDayStr(y, m, 1).slice(0, 7)) ? todayStr : "";
+    CAL.page = 1;
+    trackEvent("cal_month_move", {ym: calDayStr(y, m, 1).slice(0, 7), step: step});
+    renderCalendar();
+  }
+  function renderCalKinds(){
+    var box = $("calKindChips");
+    if(!box) return;
+    box.textContent = "";
+    CAL_KINDS.forEach(function(o){
+      var b = el("button", null, o.l);
+      b.type = "button";
+      b.setAttribute("aria-pressed", CAL.kind === o.k ? "true" : "false");
+      b.addEventListener("click", function(){
+        CAL.kind = o.k; CAL.page = 1;
+        trackEvent("filter_click", {filter: "cal_kind", value: o.k, tab: "cal"});
+        renderCalendar();
+      });
+      box.appendChild(b);
+    });
+  }
+  function renderCalendar(){
+    var grid = $("calGrid");
+    if(!grid) return;
+    CAL.y = +CAL.y; CAL.m = +CAL.m;
+    var title = $("calTitle");
+    if(title) title.textContent = CAL.y + "년 " + (CAL.m+1) + "월";
+    var tn = $("calTodayNum");
+    if(tn) tn.textContent = String(T.getDate());
+    renderCalKinds();
+
+    var days = new Date(CAL.y, CAL.m+1, 0).getDate();
+    var lead = new Date(CAL.y, CAL.m, 1).getDay();
+    var cnt = calMonthCounts(CAL.y, CAL.m);
+    var todayStr = dstr(T);
+    grid.textContent = "";
+    var i;
+    for(i = 0; i < lead; i++){
+      var blank = el("div", "cal-cell out");
+      blank.setAttribute("aria-hidden", "true");
+      grid.appendChild(blank);
+    }
+    for(i = 1; i <= days; i++){
+      (function(d){
+        var ds = calDayStr(CAL.y, CAL.m, d);
+        var dow = new Date(CAL.y, CAL.m, d).getDay();
+        var n = cnt[d] || 0;
+        var cls = "cal-cell";
+        if(dow === 0) cls += " sun";
+        if(dow === 6) cls += " sat";
+        if(ds === todayStr) cls += " today";
+        if(ds === CAL.sel) cls += " sel";
+        var cell = el("button", cls);
+        cell.type = "button";
+        cell.dataset.date = ds;
+        cell.appendChild(el("span", "dn", String(d)));
+        cell.appendChild(el("span", "ddash" + (n ? "" : " off")));
+        cell.setAttribute("aria-pressed", ds === CAL.sel ? "true" : "false");
+        cell.setAttribute("aria-label", (CAL.m+1) + "월 " + d + "일 " + DOW[dow] + "요일 · " +
+          (n ? calKindWord() + " " + n.toLocaleString() + "건" : "일정 없음"));
+        if(n) cell.title = calKindWord() + " " + n.toLocaleString() + "건";
+        cell.addEventListener("click", function(){
+          CAL.sel = ds; CAL.page = 1;
+          trackEvent("cal_day_click", {date: ds, count: n, kind: CAL.kind});
+          renderCalendar();
+        });
+        grid.appendChild(cell);
+      })(i);
+    }
+    var tail = (lead + days) % 7;
+    if(tail){
+      for(i = 0; i < 7 - tail; i++){
+        var blank2 = el("div", "cal-cell out");
+        blank2.setAttribute("aria-hidden", "true");
+        grid.appendChild(blank2);
+      }
+    }
+    var legend = $("calLegend");
+    if(legend) legend.textContent = calScopeText() + " · — 표시가 있는 날에 " + calKindWord() + "이 있어요";
+    var todayBtn = $("calToday");
+    if(todayBtn) todayBtn.setAttribute("aria-pressed", CAL.sel === todayStr ? "true" : "false");
+
+    var act = $("calActiveFilter");
+    if(act){
+      act.textContent = calScopeText();
+      act.className = "cal-active" + ((CAL.sido || CAL.venue) ? "" : " is-off");
+    }
+    var fn = $("calFilterN");
+    if(fn){
+      var nf = calFilterCount();
+      fn.hidden = !nf;
+      fn.textContent = nf ? String(nf) : "0";
+    }
+    var sub = $("tabCalSub");
+    if(sub) sub.textContent = "오늘 " + calTodayCount().toLocaleString() + "건";
+
+    syncV13Cal();
+    renderCalPanel();
+  }
+  function renderCalPanel(){
+    var box = $("calPanel");
+    if(!box) return;
+    box.textContent = "";
+    if(!CAL.sel){
+      box.appendChild(el("p", "cal-hint", "날짜를 누르면 그날의 전시·공연 목록이 여기에 펼쳐집니다."));
+      return;
+    }
+    var day = CAL.sel, dd = parseDayParam(day);
+    var list = calEventsOn(day).sort(evSortFn(dd || T));
+    var ex = 0, pf = 0;
+    list.forEach(function(e){ if(e.kind === "공연") pf++; else ex++; });
+
+    var head = el("div", "cal-panel-head");
+    head.appendChild(el("h2", null, dd
+      ? (dd.getMonth()+1) + "월 " + dd.getDate() + "일 " + DOW[dd.getDay()] + "요일"
+      : day));
+    var cntEl = el("span", "cal-panel-count");
+    cntEl.appendChild(el("b", null, list.length.toLocaleString() + "건"));
+    if(list.length) cntEl.appendChild(document.createTextNode(" · 전시 " + ex.toLocaleString() + " · 공연 " + pf.toLocaleString()));
+    head.appendChild(cntEl);
+    head.appendChild(el("span", "cal-sort", "마감 임박순 ⇅"));
+    box.appendChild(head);
+
+    if(!list.length){
+      var msg = (CAL.sido || CAL.venue)
+        ? "‘" + calScopeText() + "’ 기준으로 이 날 열려 있는 " + calKindWord() + "이 없습니다. 다른 날짜를 고르거나 필터를 풀어 보세요."
+        : "이 날은 열려 있는 " + calKindWord() + "이 없습니다. 다른 날짜나 유형을 눌러 보세요.";
+      if(CAL.favOnly) msg = "이 날은 찜한 " + calKindWord() + "이 없습니다. 목록의 ☆ 찜으로 모아 두거나 다른 날짜를 골라 보세요.";
+      else if(CAL.kids) msg = "이 날은 🎒 아이·학생이 볼 만한 " + calKindWord() + "이 없습니다. 다른 날짜를 고르거나 필터를 풀어 보세요.";
+      box.appendChild(el("p", "cal-hint", msg));
+      return;
+    }
+
+    var wrap = el("div", "cal-list");
+    var page = Math.max(1, CAL.page || 1);
+    var shown = list.slice(0, page * CAL_PAGE);
+    shown.forEach(function(e){
+      var closed = evClosedOnDay(e, day);                       // 그날 기관이 쉬는 전시는 알려만 준다
+      var row = el("button", "cal-row");
+      row.type = "button";
+      row.appendChild(el("span", "cb " + e.kind));
+      var rb = el("span", "cal-rb");
+      rb.appendChild(el("b", "cal-rt", e.title));
+      var meta = [];
+      if(e.venue_name) meta.push(e.venue_name);
+      var sd = evSidoShort(e);
+      if(sd) meta.push(sd);
+      rb.appendChild(el("span", "cal-rm", meta.join(" · ") || "기관 미표기"));
+      var xline = el("span", "cal-rx");
+      var fee = calFeeShort(e);
+      xline.appendChild(document.createTextNode(fmtPeriod(e) + (fee ? " · " + fee : "")));
+      if(closed) xline.appendChild(el("span", "cal-closed", " · 기관 휴관일"));
+      rb.appendChild(xline);
+      row.appendChild(rb);
+      row.appendChild(el("span", "cal-chev", "›"));
+      row.setAttribute("aria-label", e.title + " · " + (meta.join(" · ") || "") + " · " + e.kind + " 상세 보기");
+      row.addEventListener("click", function(){
+        trackEvent("cal_item_click", {title: e.title, venue: e.venue_name || "", region: evSidoShort(e),
+          kind: e.kind, period: fmtPeriod(e), date: day, tab: "cal"});
+        openCalEvent(e);
+      });
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+
+    if(list.length > shown.length){
+      var more = el("button", "cal-more", "더 보기 · 남은 " + (list.length - shown.length).toLocaleString() + "건");
+      more.type = "button";
+      more.addEventListener("click", function(){ CAL.page = page + 1; renderCalPanel(); });
+      box.appendChild(more);
+    }
+    box.appendChild(el("p", "cal-hint", "그날 열려 있는 일정입니다 · 제목을 누르면 기간·요금·공식 안내가 담긴 상세가 열립니다."));
+  }
+
+  /* 달력에서 연 일정 상세 — 일시·장소·가격(있을 때)·프로그램·정보 출처를 한 카드에 담고,
+     맨 아래에 눈에 띄는 풀폭 ‘공식 페이지’ 버튼을 둔다(포스터·외부 이미지는 쓰지 않는다). */
+  function calEventWhen(e){
+    var t = fmtPeriod(e);
+    if(e.time_text) t += " " + e.time_text;
+    return t;
+  }
+  function calEventPlace(e){
+    var bits = [];
+    if(e.venue_name) bits.push(e.venue_name);
+    if(e.place && normName(e.place) !== normName(e.venue_name)) bits.push(e.place);
+    return bits.join(" · ");
+  }
+  /* note는 출처마다 뜻이 다르다 — 장르 한 단어(연극·뮤지컬…)이거나 전시 설명문이다. */
+  function calEventGenre(e){
+    var nt = cleanNote(e.note);
+    if(!nt || nt.length > 14) return "";
+    if(/[.。!?]/.test(nt)) return "";
+    return nt;
+  }
+  function openCalEvent(e){
+    $("dmTitle").textContent = e.title;
+    var sd = evSidoShort(e);
+    $("dmSub").textContent = [e.venue_name, sd, e.kind].filter(Boolean).join(" · ");
+    var body = $("dmBody"); body.textContent = "";
+
+    var bg = el("div", "dm-badges");
+    bg.appendChild(el("span", "badge type", e.kind));
+    if(sd) bg.appendChild(el("span", "badge sub", sd));
+    if(evUrgent(e)) bg.appendChild(el("span", "badge paid", "마감 임박"));
+    body.appendChild(bg);
+    var favWrap = el("div", "cal-dm-favwrap");
+    favWrap.appendChild(evFavBtn(e, "dm-fav big"));
+    body.appendChild(favWrap);
+
+    var genre = calEventGenre(e);
+    var card = el("div", "cal-dm-card");
+    var dl = el("dl", "dm-grid");
+    function row(term, value){
+      if(!value) return;
+      dl.appendChild(el("dt", null, term));
+      dl.appendChild(el("dd", null, value));
+    }
+    row("일시", calEventWhen(e));
+    row("장소", calEventPlace(e));
+    row("가격", evFeeText(e.fee));
+    var kindVal = e.kind;
+    if(genre) kindVal = (genre.indexOf(e.kind) === 0) ? genre : e.kind + " · " + genre;
+    row("구분", kindVal);
+    card.appendChild(dl);
+    body.appendChild(card);
+
+    var nt = cleanNote(e.note);
+    if(nt && nt !== genre){
+      var sec = el("div", "dm-sec");
+      sec.appendChild(el("h3", null, "프로그램"));
+      sec.appendChild(el("p", "cal-dm-desc", nt));
+      body.appendChild(sec);
+    }
+
+    /* 일정 자체의 공식 주소가 없으면(문화공공데이터 일부) 기관 공식 홈페이지로 대신 연결한다. */
+    var rec = evFacilityOf(e);
+    var u = safeUrl(e.url), homeOnly = false;
+    if(!u && rec){
+      u = safeUrl(rec.home);
+      homeOnly = !!u;
+    }
+    if(u){
+      var go = el("a", "cal-dm-go", "공식 페이지");
+      go.href = u; go.target = "_blank"; go.rel = "noopener noreferrer";
+      go.addEventListener("click", function(){
+        trackEvent("cal_official_click", {title: e.title, source: e.source || ""});
+      });
+      body.appendChild(go);
+    }
+
+    var srcSec = el("div", "dm-sec");
+    srcSec.appendChild(el("h3", null, "정보 출처"));
+    var srcLine = el("p", "cal-dm-src");
+    srcLine.appendChild(el("b", null, homeOnly ? ((rec && rec.name) || "기관") + " 공식 홈페이지" : (e.source_label || "공식 안내")));
+    if(u){
+      var a = el("a", null, "공식 안내 ↗");
+      a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
+      srcLine.appendChild(document.createTextNode(" "));
+      srcLine.appendChild(a);
+    }
+    srcSec.appendChild(srcLine);
+    srcSec.appendChild(el("p", "cal-dm-note",
+      (u ? (homeOnly ? "이 일정의 상세 페이지가 없어 기관 홈페이지로 연결합니다. " : "일정·가격은 주최 측 사정으로 바뀔 수 있습니다. ")
+         : "공식 페이지 주소가 확인되지 않았습니다. 기관 홈페이지나 전화로 확인해 주시고, ") +
+      "잘못된 정보나 삭제 요청은 수정·삭제·건의 메뉴에서 보내 주세요."));
+    body.appendChild(srcSec);
+
+    $("dmFoot").textContent = "";
+    showModal("detailModal");
+  }
+
+  /* ── 달력 필터 시트 ───────────────────────────────────────────
+     지역은 앞쪽 탭과 같은 SIDO_ORDER(전남광주 통합), 시설은 EVENTS_EMB의 시설 매핑
+     (e.key → KEY2REC)으로 묶는다. 값을 새로 적어 두지 않고 일정 배열에서 그때그때 만든다. */
+  function calVenueList(sido){
+    if(!sido) return [];
+    if(CAL_VEN_CACHE[sido]) return CAL_VEN_CACHE[sido];
+    var map = {}, list = [];
+    EVENTS.forEach(function(e){
+      if(evSidoShort(e) !== sido) return;
+      var id, label;
+      if(e.key){
+        id = "K|" + e.key;
+        var rec = KEY2REC[e.key];
+        label = (rec && rec.name) || e.venue_name;
+      } else {
+        var nm = normName(e.venue_name);
+        if(!nm) return;
+        id = "V|" + nm; label = e.venue_name;
+      }
+      var o = map[id];
+      if(!o){ o = map[id] = {id: id, label: label, n: 0}; list.push(o); }
+      o.n++;
+    });
+    list.sort(function(a, b){ return b.n - a.n || a.label.localeCompare(b.label, "ko"); });
+    CAL_VEN_CACHE[sido] = list;
+    return list;
+  }
+  function cfChip(box, label, pressed, n, fn){
+    var b = el("button", "chip", label);
+    b.type = "button";
+    if(n !== null && n !== undefined) b.appendChild(el("span", "n", Number(n).toLocaleString()));
+    b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.addEventListener("click", fn);
+    box.appendChild(b);
+    return b;
+  }
+  function renderCfSido(){
+    var box = $("cfSidoChips");
+    if(!box) return;
+    box.textContent = "";
+    cfChip(box, "전체", !CF.sido, null, function(){
+      CF.sido = ""; CF.venue = ""; CF.venueName = ""; CF.q = "";
+      renderCalFilterSheet();
+    });
+    SIDO_ORDER.forEach(function(s){
+      cfChip(box, s, CF.sido === s, null, function(){
+        CF.sido = (CF.sido === s) ? "" : s;
+        CF.venue = ""; CF.venueName = ""; CF.q = "";
+        renderCalFilterSheet();
+      });
+    });
+  }
+  function renderCfVenues(){
+    var hint = $("cfVenueHint"), tools = $("cfVenueTools"), list = $("cfVenueChips"), topHint = $("cfVenueHintTop");
+    if(!hint || !list) return;
+    if(!CF.sido){
+      hint.hidden = false;
+      if(tools) tools.hidden = true;
+      list.hidden = true;
+      list.textContent = "";
+      if(topHint) topHint.hidden = false;
+      var cnt0 = $("cfVenueCount"); if(cnt0) cnt0.textContent = "";
+      return;
+    }
+    hint.hidden = true;
+    if(topHint) topHint.hidden = true;
+    if(tools) tools.hidden = false;
+    list.hidden = false;
+
+    var all = calVenueList(CF.sido);
+    var q = foldQ(CF.q || "");
+    var items = q ? all.filter(function(o){ return foldMatch(foldQ(o.label), q); }) : all;
+    var LIMIT = q ? 60 : 24;
+    var shown = items.slice(0, LIMIT);
+    if(CF.venue){
+      var sel = null;
+      for(var i = 0; i < all.length; i++){ if(all[i].id === CF.venue){ sel = all[i]; break; } }
+      if(sel && shown.indexOf(sel) === -1) shown = [sel].concat(shown);
+    }
+    list.textContent = "";
+    cfChip(list, "전체 시설·공연장", !CF.venue, null, function(){
+      CF.venue = ""; CF.venueName = ""; renderCfVenues();
+    });
+    shown.forEach(function(o){
+      cfChip(list, o.label, CF.venue === o.id, o.n, function(){
+        var on = (CF.venue === o.id);
+        CF.venue = on ? "" : o.id;
+        CF.venueName = on ? "" : o.label;
+        renderCfVenues();
+      });
+    });
+    var cnt = $("cfVenueCount");
+    if(cnt){
+      cnt.textContent = q
+        ? items.length.toLocaleString() + "곳 중 " + shown.length.toLocaleString() + "곳 표시"
+        : (items.length > LIMIT
+            ? "일정이 많은 " + LIMIT + "곳 먼저 보여 드려요 · 이름으로 찾으면 전체 " + items.length.toLocaleString() + "곳이 나옵니다"
+            : items.length.toLocaleString() + "곳");
+    }
+  }
+  function renderCalFilterSheet(){
+    var q = $("cfVenueQ");
+    if(q && q.value !== CF.q) q.value = CF.q;
+    renderCfSido();
+    renderCfVenues();
+  }
+  function openCalFilter(){
+    CF.sido = CAL.sido; CF.venue = CAL.venue; CF.venueName = CAL.venueName; CF.q = "";
+    CAL_VEN_CACHE = {};                                  // 자료가 갱신됐으면 목록도 새로
+    var q = $("cfVenueQ"); if(q) q.value = "";
+    renderCalFilterSheet();
+    trackEvent("cal_filter_open", {sido: CAL.sido || "전국"});
+    showModal("calFilterModal");
+  }
+  function applyCalFilter(){
+    CAL.sido = CF.sido; CAL.venue = CF.venue; CAL.venueName = CF.venueName;
+    CAL.page = 1;
+    hideModal("calFilterModal");
+    trackEvent("filter_click", {filter: "cal_sheet",
+      value: (CAL.sido || "전국") + "|" + (CAL.venueName || "전체"), tab: "cal"});
+    renderCalendar();
+  }
+  function resetCalFilterDraft(){
+    CF.sido = ""; CF.venue = ""; CF.venueName = ""; CF.q = "";
+    var q = $("cfVenueQ"); if(q) q.value = "";
+    renderCalFilterSheet();
+  }
+  /* ── 수정·삭제·건의 (전용 창) ────────────────────────────────
+     상세 화면·바닥글의 ⚙️ 버튼으로 연다. 적은 내용은 localStorage(req_last)에 두고,
+     공개 웹판에서는 ‘📋 구글 폼으로 접수하기’로 보내며, ‘보낼 내용’을 평문으로 보여 주고 복사도 된다.
+     네트워크를 쓰지 않는다(폼은 새 창에서 열린다). */
+  var REQ_KEY = "req_last";
+  var REQ_KINDS = ["정보 수정", "삭제 요청", "신규 제보", "기타 건의"];
+  var REQ = {kind: "정보 수정", target: "", body: ""};
+
+  function reqText(){
+    return "전국 전시·공연 찾기 · " + REQ.kind +
+      "\n대상: " + (REQ.target.trim() || "(대상 없음)") +
+      "\n내용: " + (REQ.body.trim() || "(내용 없음)");
+  }
+  function reqSave(){
+    try{
+      localStorage.setItem(REQ_KEY, JSON.stringify({
+        kind: REQ.kind, target: REQ.target, body: REQ.body, at: new Date().toISOString()
+      }));
+    }catch(e){ /* 저장이 막혀도 화면은 그대로 */ }
+  }
+  function reqPaint(){
+    var pv = $("rqPreview");
+    if(pv) pv.textContent = reqText();
+  }
+  function renderReqKinds(){
+    var box = $("rqKinds");
+    if(!box) return;
+    box.textContent = "";
+    REQ_KINDS.forEach(function(k){
+      var b = el("button", "chip", k);
+      b.type = "button";
+      b.dataset.kind = k;
+      b.setAttribute("aria-pressed", k === REQ.kind ? "true" : "false");
+      b.addEventListener("click", function(){
+        REQ.kind = k;
+        Array.prototype.forEach.call(box.children, function(x){
+          x.setAttribute("aria-pressed", x.dataset.kind === k ? "true" : "false");
+        });
+        reqPaint(); reqSave();
+      });
+      box.appendChild(b);
+    });
+  }
+  window.openReq = openReq;
+  function openReq(target){
+    REQ.target = target || "";
+    REQ.body = "";
+    REQ.kind = "정보 수정";
+    var t = $("rqTarget"), b = $("rqBody");
+    if(t) t.value = REQ.target;
+    if(b) b.value = "";
+    renderReqKinds();
+    reqPaint();
+    showModal("reqModal");
+    trackEvent("req_open", {target: REQ.target ? 1 : 0});
+  }
+  (function bindReq(){
+    var t = $("rqTarget"), b = $("rqBody");
+    if(t) t.addEventListener("input", function(){ REQ.target = this.value; reqPaint(); reqSave(); });
+    if(b) b.addEventListener("input", function(){ REQ.body = this.value; reqPaint(); reqSave(); });
+    var cp = $("rqCopy");
+    if(cp) cp.addEventListener("click", function(){
+      copyText(reqText());
+      trackEvent("req_copy", {kind: REQ.kind});
+    });
+    var go = $("rqPrompt");
+    if(go) go.addEventListener("click", function(){
+      reqSave();
+      trackEvent("req_prompt", {kind: REQ.kind});
+    });
+    var btn = $("dmReqBtn");
+    if(btn) btn.addEventListener("click", function(){
+      var ttl = $("dmTitle");
+      openReq(ttl ? ttl.textContent.trim() : "");
+    });
+    var foot = $("footReqBtn");
+    if(foot) foot.addEventListener("click", function(){ openReq(""); });
+    var close = $("rqClose");
+    if(close) close.addEventListener("click", function(){ hideModal("reqModal"); });
+  })();
+
+  (function bindCalNav(){
+    var prev = $("calPrev"), next = $("calNext"), today = $("calToday");
+    if(prev) prev.addEventListener("click", function(){ calMoveMonth(-1); });
+    if(next) next.addEventListener("click", function(){ calMoveMonth(1); });
+    if(today) today.addEventListener("click", function(){ calGoToday(); });
+    var fb = $("calFilter");
+    if(fb) fb.addEventListener("click", openCalFilter);
+    var ap = $("cfApply");
+    if(ap) ap.addEventListener("click", applyCalFilter);
+    var ca = $("cfCancel");
+    if(ca) ca.addEventListener("click", function(){ hideModal("calFilterModal"); });
+    var rs = $("cfReset");
+    if(rs) rs.addEventListener("click", resetCalFilterDraft);
+    var vq = $("cfVenueQ");
+    if(vq) vq.addEventListener("input", function(){ CF.q = this.value; renderCfVenues(); });
+  })();
+
   /* ── 시작 ────────────────────────────────────────────── */
   renderHeader();
   buildTypeChips($("typeChipsB"), renderAll);
@@ -3842,6 +4927,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     });
   });
   renderAdmin();
+  renderCalendar();                       // 달력 탭을 열기 전에 오늘 날짜로 그려 둔다(첫 탭 전환에서 바로 목록이 펼쳐짐)
 
   // 모달 닫기: 배경·닫기 버튼
   Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(x){
@@ -4187,7 +5273,371 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
     paintB(); paintE();
   })();
+
+  /* ════════════════════════════════════════════════════════════════════
+     v1.3 (2026-12-12) — ① 📍 내 지역 바로 보기 ② ⭐ 관심 전시 찜하기
+     · 고른 지역과 찜한 일정은 이 브라우저(localStorage)에만 저장한다.
+     · 지역 목록은 앞 탭과 같은 SIDO_ORDER(특별시 → 통합특별시 → 광역시 → … → 제주)를 그대로 쓴다.
+     · 일정 찜은 기관 즐겨찾기(cgf2_fav)와 따로 둔다. EVENTS의 id로 센다.
+     ════════════════════════════════════════════════════════════════════ */
+  var MYREG_KEY = "cgf3_myregion";
+  var EVFAV_KEY = "cgf3_ev_fav";
+  function v13Read(k, dflt){
+    try{ var v = localStorage.getItem(k); return (v === null || v === "") ? dflt : v; }catch(e){ return dflt; }
+  }
+  function v13Write(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+
+  var myRegion = (function(){
+    var v = String(v13Read(MYREG_KEY, ""));
+    return SIDO_ORDER.indexOf(v) !== -1 ? v : "";
+  })();
+  var evFavs = (function(){
+    try{ var v = JSON.parse(v13Read(EVFAV_KEY, "[]")); return Array.isArray(v) ? v : []; }catch(e){ return []; }
+  })();
+
+  function evFavKey(e){
+    if(!e) return "";
+    if(e.id) return "ev:" + e.id;
+    return "ev:" + e.kind + "|" + e.title + "|" + (e.venue_name || "") + "|" + e.start + "|" + e.end;
+  }
+  /* 첫 렌더가 이 블록보다 먼저 돌 수 있어(달력 초기화) 빈 값에도 안전하게 쓴다 */
+  function evFavHas(e){ return !!(evFavs && evFavs.indexOf(evFavKey(e)) !== -1); }
+  function evFavCount(){
+    var n = 0;
+    if(!evFavs) return 0;
+    (EVENTS || []).forEach(function(e){ if(evFavHas(e)) n++; });
+    return n;
+  }
+  function evFavToggle(e){
+    if(!evFavs) evFavs = [];
+    var k = evFavKey(e), i = evFavs.indexOf(k);
+    if(i >= 0) evFavs.splice(i, 1); else evFavs.push(k);
+    v13Write(EVFAV_KEY, JSON.stringify(evFavs));
+    return i < 0;
+  }
+  function evFavFace(b, on){
+    b.innerHTML = '<span class="ico" aria-hidden="true">' + (on ? "★" : "☆") + '</span><span class="tx">찜</span>';
+  }
+  /* 화면에 이미 그려진 모든 찜 버튼의 모양을 한 번에 맞춘다 */
+  function paintEvFavs(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-evfav]"), function(b){
+      var k = b.getAttribute("data-evfav");
+      var on = !!(evFavs && evFavs.indexOf(k) !== -1);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var t = b.getAttribute("data-evtitle") || "";
+      b.setAttribute("aria-label", t + (on ? " 찜 해제" : " 찜하기"));
+      evFavFace(b, on);
+    });
+    var n = evFavCount();
+    var a = $("evFavN"); if(a) a.textContent = n.toLocaleString();
+    var c = $("calFavN");
+    if(c){ c.textContent = n.toLocaleString(); c.hidden = (n === 0); }
+  }
+  /* ⭐ 찜 토글 버튼 하나 — 카드·상세 어디에나 같은 모양으로 붙인다 */
+  function evFavBtn(e, cls){
+    var on = evFavHas(e);
+    var b = el("button", "evfav" + (cls ? " " + cls : ""));
+    b.type = "button";
+    b.setAttribute("data-evfav", evFavKey(e));
+    b.setAttribute("data-evtitle", e.title || "");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", (e.title || "") + (on ? " 찜 해제" : " 찜하기"));
+    evFavFace(b, on);
+    b.addEventListener("click", function(ev){
+      if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+      var nowOn = evFavToggle(e);
+      trackEvent("ev_fav", {title: e.title || "", on: nowOn ? 1 : 0, tab: S.view});
+      toast(nowOn ? "⭐ 찜했어요 · 📅 달력의 ‘⭐ 찜’에서 모아 볼 수 있어요" : "찜을 해제했어요");
+      paintEvFavs();
+      if(S.evFavOnly || S.view === "today") renderRealToday();
+      if(CAL.favOnly || S.view === "cal") renderCalendar();
+    });
+    return b;
+  }
+
+  /* ── 한글 초성 검색 (v1.3 추가 요청) ─────────────────────────────
+     검색어에 자음(ㄱ~ㅎ)이 들어 있으면 시설명·작품명·지역·장소의 음절에서
+     초성을 뽑아((코드-0xAC00)/588) 부분 문자열로 맞춘다.
+       ㅈㅈ → 진주·제주 · ㅎㅇㅂㅁㄱ → (국립)해양박물관 · ㅇㅅㅇㅈㄷ → 예술의전당
+     완성형·영문은 지금처럼 먼저 그대로 맞춰 보고, 안 될 때만 초성으로 한 번 더 본다. */
+  var CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  function hasChosung(v){ return /[\u3131-\u314E]/.test(String(v || "")); }
+  function chosungOf(v){
+    var s = String(v || ""), out = "";
+    for(var i = 0; i < s.length; i++){
+      var c = s.charCodeAt(i);
+      out += (c >= 0xAC00 && c <= 0xD7A3) ? CHOSUNG[Math.floor((c - 0xAC00) / 588)] : s.charAt(i);
+    }
+    return out;
+  }
+  /* 초성 검색은 이름·지역·주소·전시명만 본다(전화·운영시간·휴관 문구는 빼서 ‘지정공휴일’ 같은
+     잡음이 걸리지 않게). 완성형·영문 검색은 기존 haystack 그대로다. */
+  function chosungHay(rec){
+    if(rec._hc) return rec._hc;
+    var parts = [rec.name, rec.dbName || "", rec.sido, rec.sigungu, rec.addr, TYPE_LABEL[rec.type]];
+    if(rec.cur){
+      parts.push(rec.cur.district);
+      (rec.cur.ev || []).forEach(function(e){ parts.push(e[0], e[2]); });
+    }
+    /* v1.3 보완(2026-12-12) — 전시 ‘장소(place)’는 초성 대상에서 뺀다.
+       장소 문구까지 보면 “중국 상하이 박물관 동관”이 ㅎㅇㅂㅁㄱ에 걸려 국립경주박물관이
+       국립해양박물관보다 위에 뜨는 잡음이 생긴다. 완성형·영문 검색(haystack)은 그대로다. */
+    (EV_BY_KEY[rec.key] || []).forEach(function(e){ parts.push(e.title); });
+    rec._hc = foldQ(parts.join(" "));
+    return rec._hc;
+  }
+  function foldMatch(hay, q){                  // 둘 다 foldQ를 거친 문자열
+    if(!q) return true;
+    if(hay.indexOf(q) !== -1) return true;      // 완성형·영문은 그대로
+    if(!hasChosung(q)) return false;
+    return chosungOf(hay).indexOf(chosungOf(q)) !== -1;
+  }
+
+  /* ══ 초성 적합도 순위 (v1.3 보완 요청, 2026-12-12) ══════════════════
+     초성 결과가 여러 개일 때 ‘더 잘 맞는 곳’을 위로 올린다. 기존 정렬(직제 순서·마감 임박 등)은
+     같은 순위 안에서 그대로 둔다(정렬 함수 맨 앞에서 이 비교를 먼저 본다).
+       시설   0 이름에서 공백을 지킨 채 연속으로 맞음   (예: 국립해양박물관 ← ㅎㅇㅂㅁㄱ)
+              1 이름에서 공백을 건너뛰어 맞음(foldQ)   (예: …문화원 박물관 ← ㅎㅇㅂㅁㄱ)
+              2 지역·주소·동 이름에서 맞음
+              3 전시명에서만 맞음
+              4 그 밖(시설 유형 이름 등)
+       일정   0 제목에서 공백을 지킨 채 연속으로 맞음
+              1 제목에서 공백을 건너뛰어 맞음(foldQ)
+              2 기관 이름(venue_name)에서 맞음
+              3 장소(place) 등 나머지
+     같은 순위 안에서는 ① 단어 첫머리(이름 맨 앞·공백/괄호/가운뎃점 바로 뒤)에서 시작한 쪽
+     ② 더 앞에서 시작한 쪽 ③ 이름이 짧은 쪽을 먼저 둔다. */
+  var CHO_HEAD = /[\s()\[\]{}〈〉《》「」『』·,.;:\/–—'"“”‘’-]/;
+  function choWordHead(s, i){ return i <= 0 || CHO_HEAD.test(s.charAt(i - 1)); }
+  function choKeyCmp(a, b){
+    for(var i = 0; i < a.length; i++){ if(a[i] !== b[i]) return a[i] - b[i]; }
+    return 0;
+  }
+  /* 시설 — 이름 → (공백 무시) 이름·DB이름 → 지역·주소 → 전시명 → 그 밖 */
+  function facChoKeyCalc(rec, cq){
+    var nm = String(rec.name || ""), i;
+    i = chosungOf(nm).indexOf(cq);
+    if(i !== -1) return [0, choWordHead(nm, i) ? 0 : 1, i, nm.length];
+    i = chosungOf(foldQ(nm + " " + (rec.dbName || ""))).indexOf(cq);
+    if(i !== -1) return [1, 0, i, nm.length];
+    var reg = chosungOf(foldQ([rec.sido, rec.sigungu, rec.addr, (rec.cur && rec.cur.district) || ""].join(" ")));
+    i = reg.indexOf(cq);
+    if(i !== -1) return [2, 0, i, nm.length];
+    var evs = EV_BY_KEY[rec.key] || [];
+    for(var j = 0; j < evs.length; j++){
+      i = chosungOf(foldQ(evs[j].title || "")).indexOf(cq);
+      if(i !== -1) return [3, 0, i, nm.length];
+    }
+    return [4, 0, 0, nm.length];
+  }
+  function facChoKey(rec, cq){
+    var c = rec._chok;
+    if(c && c.q === cq) return c.k;
+    var k = facChoKeyCalc(rec, cq);
+    rec._chok = {q: cq, k: k};
+    return k;
+  }
+  function facChosungCmp(a, b, q){
+    var cq = chosungOf(foldQ(q));
+    return choKeyCmp(facChoKey(a, cq), facChoKey(b, cq));
+  }
+  /* 일정 — 제목(공백 유지) → 제목(공백 무시) → 기관 이름 → 장소 → 그 밖 */
+  function evChoKeyCalc(e, cq){
+    var t = String(e.title || ""), v = String(e.venue_name || ""), p = String(e.place || ""), i;
+    i = chosungOf(t).indexOf(cq);
+    if(i !== -1) return [0, choWordHead(t, i) ? 0 : 1, i, t.length];
+    i = chosungOf(foldQ(t)).indexOf(cq);
+    if(i !== -1) return [1, 0, i, t.length];
+    i = chosungOf(foldQ(v)).indexOf(cq);
+    if(i !== -1) return [2, 0, i, t.length];
+    i = chosungOf(foldQ(p)).indexOf(cq);
+    if(i !== -1) return [3, 0, i, t.length];
+    return [4, 0, 0, t.length];
+  }
+  function evChoKey(e, cq){
+    var c = e._chok;
+    if(c && c.q === cq) return c.k;
+    var k = evChoKeyCalc(e, cq);
+    e._chok = {q: cq, k: k};
+    return k;
+  }
+  function evChosungCmp(a, b, q){
+    var cq = chosungOf(foldQ(q));
+    return choKeyCmp(evChoKey(a, cq), evChoKey(b, cq));
+  }
+
+  /* ── 🎒 아이·학생 볼 만한 일정 ────────────────────────────────
+     연령 필드가 따로 없어 제목·요금·비고·장르(짧은 비고) 문자열에서 고른다.
+     ‘학생’은 초·중·고·대학생을 모두 포함하고, ‘체험·가족·동화’는 가족 관람 신호로 본다. */
+  var KIDS_WORDS = ["어린이", "아동", "유아", "초등", "중학생", "고등학생", "청소년", "학생",
+                    "가족", "키즈", "인형극", "동화", "체험"];
+  function evKidsMatch(e){
+    if(!e || !KIDS_WORDS) return false;          // 첫 렌더가 이 블록보다 먼저 돌 수 있다
+    var hay = [e.title || "", e.fee || "", e.note || "", e.kind || ""].join(" ").toLowerCase();
+    for(var i = 0; i < KIDS_WORDS.length; i++){
+      if(hay.indexOf(KIDS_WORDS[i]) !== -1) return true;
+    }
+    return false;
+  }
+  /* 지금 고른 기간·유형·지역(찜 포함) 안에서 아이·학생 조건에 맞는 건수 */
+  function evKidsCount(){
+    var p = S.evPeriod || "all", kind = S.evKind || "전체", sido = S.evSido || "전국";
+    var save = S.evKids; S.evKids = false;
+    var n = 0;
+    evFiltered(kind, p, S.evQ || "", sido).forEach(function(e){ if(evKidsMatch(e)) n++; });
+    S.evKids = save;
+    return n;
+  }
+  /* 달력: 지금 보는 달·지역·시설·유형 안에서 아이·학생 조건에 맞는 건수 */
+  function calKidsCount(){
+    var days = new Date(CAL.y, CAL.m + 1, 0).getDate();
+    var first = calDayStr(CAL.y, CAL.m, 1), last = calDayStr(CAL.y, CAL.m, days);
+    var save = CAL.kids; CAL.kids = false;
+    var n = 0;
+    EVENTS.forEach(function(e){
+      if(e.end < first || e.start > last) return;
+      if(!calMatch(e)) return;
+      if(evKidsMatch(e)) n++;
+    });
+    CAL.kids = save;
+    return n;
+  }
+
+  /* ── 📍 내 지역 ─────────────────────────────────────────── */
+  function myRegionSave(s){
+    myRegion = (SIDO_ORDER.indexOf(s) !== -1) ? s : "";
+    v13Write(MYREG_KEY, myRegion);
+  }
+  function myRegionOn(){
+    return !!myRegion && (S.view === "cal" ? CAL.sido === myRegion : (S.evSido || "전국") === myRegion);
+  }
+  function myRegionToggle(){
+    if(!myRegion){ openMyRegion(); return; }
+    if(S.view === "cal"){
+      CAL.sido = (CAL.sido === myRegion) ? "" : myRegion;
+      CAL.venue = ""; CAL.venueName = ""; CAL.page = 1;
+      renderCalendar();
+    } else {
+      S.evSido = ((S.evSido || "전국") === myRegion) ? "전국" : myRegion;
+      S.evPage = 1;
+      renderRealToday();
+    }
+    trackEvent("myregion_toggle", {sido: myRegion, tab: S.view, on: myRegionOn() ? 1 : 0});
+  }
+  function myRegionClear(){
+    myRegionSave("");
+    S.evSido = "전국"; S.evPage = 1;
+    CAL.sido = ""; CAL.venue = ""; CAL.venueName = ""; CAL.page = 1;
+    renderRealToday(); renderCalendar();
+    hideModal("myRegionModal");
+    toast("내 지역 저장을 지웠어요");
+  }
+  function renderMrChips(){
+    var box = $("mrChips"); if(!box) return;
+    box.textContent = "";
+    SIDO_ORDER.forEach(function(s){
+      var b = el("button", "chip", s);
+      b.type = "button";
+      b.setAttribute("aria-pressed", myRegion === s ? "true" : "false");
+      b.addEventListener("click", function(){
+        myRegionSave(s);
+        S.evSido = s; S.evPage = 1;                      // 두 탭 모두 같은 지역으로 맞춰 둔다
+        CAL.sido = s; CAL.venue = ""; CAL.venueName = ""; CAL.page = 1;
+        renderMrChips();
+        hideModal("myRegionModal");
+        if(S.view === "cal") renderCalendar(); else renderRealToday();
+        trackEvent("myregion_set", {sido: s});
+        toast("📍 ‘" + s + "’을 내 지역으로 저장했어요 · 버튼 하나로 켜고 끌 수 있어요");
+      });
+      box.appendChild(b);
+    });
+    var cl = $("mrClear"); if(cl) cl.hidden = !myRegion;
+  }
+  function openMyRegion(){ renderMrChips(); showModal("myRegionModal"); trackEvent("myregion_open", {}); }
+
+  function syncV13Today(){
+    var on = myRegionOn();
+    var b = $("myRegionBtn");
+    if(b){
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-label", myRegion
+        ? ("내 지역 " + myRegion + (on ? " 필터 끄기" : " 필터 켜기"))
+        : "내 지역 정하기");
+    }
+    var tx = $("myRegionTx");
+    if(tx) tx.textContent = myRegion ? ("내 지역 · " + myRegion) : "내 지역 바로 보기";
+    var ed = $("myRegionEdit"); if(ed) ed.hidden = !myRegion;
+    var f = $("evFavChip"); if(f) f.setAttribute("aria-pressed", S.evFavOnly ? "true" : "false");
+    var n = $("evFavN"); if(n) n.textContent = evFavCount().toLocaleString();
+    var kc = $("evKidsChip"); if(kc) kc.setAttribute("aria-pressed", S.evKids ? "true" : "false");
+    var kn = $("evKidsN"); if(kn) kn.textContent = evKidsCount().toLocaleString();
+  }
+  function syncV13Cal(){
+    var b = $("calMyRegion");
+    if(b){
+      var on = myRegionOn();
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-label", myRegion
+        ? ("내 지역 " + myRegion + (on ? " 필터 끄기" : " 필터 켜기"))
+        : "내 지역 정하기");
+    }
+    var f = $("calFavFilter"); if(f) f.setAttribute("aria-pressed", CAL.favOnly ? "true" : "false");
+    var n = $("calFavN");
+    if(n){ var c = evFavCount(); n.textContent = c.toLocaleString(); n.hidden = (c === 0); }
+    var kb = $("calKidsFilter"); if(kb) kb.setAttribute("aria-pressed", CAL.kids ? "true" : "false");
+    var kn = $("calKidsN");
+    if(kn){ var kc = calKidsCount(); kn.textContent = kc.toLocaleString(); kn.hidden = (kc === 0); }
+  }
+
+  (function bindV13(){
+    var b = $("myRegionBtn");
+    if(b) b.addEventListener("click", function(){ if(!myRegion){ openMyRegion(); return; } myRegionToggle(); });
+    var e = $("myRegionEdit");
+    if(e) e.addEventListener("click", function(){ openMyRegion(); });
+    var f = $("evFavChip");
+    if(f) f.addEventListener("click", function(){
+      S.evFavOnly = !S.evFavOnly; S.evPage = 1;
+      trackEvent("filter_click", {filter: "ev_fav", value: S.evFavOnly ? "찜" : "전체", tab: "today"});
+      renderRealToday();
+      if(S.evFavOnly) toast("⭐ 찜한 일정만 보여 드려요");
+    });
+    var cm = $("calMyRegion");
+    if(cm) cm.addEventListener("click", function(){ if(!myRegion){ openMyRegion(); return; } myRegionToggle(); });
+    var cf = $("calFavFilter");
+    if(cf) cf.addEventListener("click", function(){
+      CAL.favOnly = !CAL.favOnly; CAL.page = 1;
+      trackEvent("filter_click", {filter: "cal_fav", value: CAL.favOnly ? "찜" : "전체", tab: "cal"});
+      renderCalendar();
+      if(CAL.favOnly) toast("⭐ 찜한 일정만 보여 드려요");
+    });
+    var kf = $("evKidsChip");
+    if(kf) kf.addEventListener("click", function(){
+      S.evKids = !S.evKids; S.evPage = 1;
+      trackEvent("filter_click", {filter: "ev_kids", value: S.evKids ? "아이·학생" : "전체", tab: "today"});
+      renderRealToday();
+      if(S.evKids) toast("🎒 아이·학생이 볼 만한 전시·공연만 보여 드려요");
+    });
+    var ck = $("calKidsFilter");
+    if(ck) ck.addEventListener("click", function(){
+      CAL.kids = !CAL.kids; CAL.page = 1;
+      trackEvent("filter_click", {filter: "cal_kids", value: CAL.kids ? "아이·학생" : "전체", tab: "cal"});
+      renderCalendar();
+      if(CAL.kids) toast("🎒 아이·학생이 볼 만한 전시·공연만 보여 드려요");
+    });
+    var cl = $("mrClear");
+    if(cl) cl.addEventListener("click", myRegionClear);
+  })();
+
+  syncV13Today();
+  syncV13Cal();
+
 })();
+</script>
+<script>
+/* 공개 웹판(v1.3) — 운영자 모드·5회 탭 기어 버튼 없이 일반 이용자 화면만 둔다.
+   수정·삭제·건의는 ‘수정·삭제·건의’ 창의 구글 폼으로 접수한다. */
 </script>
 </body>
 </html>
