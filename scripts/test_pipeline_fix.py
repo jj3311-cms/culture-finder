@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""파이프라인 보완 모듈 검증 — fetch_extra_musuems·dedup_national_museums 통합 확인.
+"""파이프라인 보완 모듈 검증 — fetch_extra_museums·dedup_national_museums 통합 확인.
 
 표준 라이브러리(unittest)만 쓴다. 실제 API를 부르지 않는 오프라인 시험이 기본이고,
 `--live`를 주면 호암·대림/디뮤지엄·뮤지엄산을 실제로 한 번 불러 본다.
@@ -212,6 +212,23 @@ class NationalMuseumFixTest(unittest.TestCase):
         self.assertEqual(out[0]["sido"], "전남광주통합특별시")
         self.assertEqual(out[0]["facility_id"], "MB-0645")
         self.assertEqual(report["counts"]["venue_fixed"], 1)
+
+    def test_fresh_api_pair_merges_with_correct_region(self):
+        """새로 수집한 상태 그대로(주최 기관 사본은 '국립중앙박물관 + 서울특별시') 와도 합쳐지는지."""
+        host_copy = ev(id="culture:국립중앙박물관:3548268", title="가야의 무역항, 창원 현동(가제)",
+                      venue_name="국립중앙박물관", sido="서울특별시", facility_id="MB-0001",
+                      url="https://gimhae.museum.go.kr/kr/html/sub02/020201.html?mode=V",
+                      start_date="2026-09-19", end_date="2027-02-14")
+        site_copy = ev(id="culture:국립김해박물관:183", title="창원 현동 사람들 이야기 : 가야, 바다, 무덤",
+                       venue_name="국립김해박물관", sido="경상남도",
+                       url="https://gimhae.museum.go.kr/kr/html/sub02/020201.html?mode=V",
+                       start_date="2026-09-18", end_date="2027-02-14")
+        out, report = DN.fix_national_museum_events([host_copy, site_copy])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["venue_name"], "국립김해박물관")
+        self.assertEqual(out[0]["sido"], "경상남도")
+        self.assertEqual(out[0]["facility_id"], "MB-0786")
+        self.assertEqual(report["counts"]["merged_pairs"], 1)
 
     def test_other_venues_untouched(self):
         events = [
