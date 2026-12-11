@@ -1264,6 +1264,44 @@ footer{margin-top:18px;padding-top:12px}
 footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color:#A2988A;letter-spacing:.02em}
 
 </style>
+<style id="home-pop">
+/* ══ 첫 화면 인기 TOP 5 · 핫토픽 10줄 (2026-12-11) ═════════════════ */
+.badge.pop{background:#f8e7dc;color:#9a4522;border:1px solid #ebc8b4}
+.hot-prev{grid-column:1/-1;display:block;min-width:0;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 15px 11px}
+.hot-prev-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 4px}
+.hot-prev-head h3{font-family:"Nanum Myeongjo","AppleMyeongjo","Batang",Georgia,serif;
+  font-size:16.5px;line-height:1.3;margin:0;color:var(--ink)}
+.hot-prev-sub{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px}
+.hot-prev-list{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid #ece4d2}
+.hot-prev-list li{margin:0;padding:0}
+.hot-row{display:grid;grid-template-columns:17px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;
+  width:100%;margin:0;background:none;border:0;border-bottom:1px solid #f1ebdf;border-radius:0;
+  padding:8px 2px;text-align:left;font-family:inherit;font-size:13.6px;line-height:1.45;
+  color:#2b3140;cursor:pointer;min-height:38px}
+.hot-row:hover{background:#faf6ec}
+.hot-row:focus-visible{outline:2px solid #c9b48c;outline-offset:-2px}
+.hot-num{font-size:11px;font-weight:800;color:#b08a4a;text-align:right}
+.hot-b{min-width:0;overflow-wrap:anywhere}
+.hot-t{font-weight:700}
+.hot-v{color:#8a8577;font-size:12px}
+.hot-d{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:#a63a2a;
+  background:#fbeae6;border:1px solid #e9c3bb;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.hot-go{font-size:10.5px;font-weight:700;color:#a09684;white-space:nowrap}
+.hot-prev-foot{margin-top:9px;text-align:right}
+.hot-prev-all{appearance:none;font-family:inherit;font-size:12.5px;font-weight:700;color:#2f4a6e;
+  background:#fff;border:1px solid #cfdbe9;border-radius:9px;padding:8px 12px;cursor:pointer;min-height:38px}
+.hot-prev-all:hover{border-color:#b9cbe0}
+.hot-dm-sub{color:#8a8577;font-size:12.5px;margin:0 0 8px}
+.hot-dm-point{font-size:13.5px;line-height:1.6;color:#3d424b;margin:8px 0 10px}
+@media(max-width:719px){
+  .hot-prev{padding:12px 12px 10px}
+  .hot-row{font-size:13.2px;gap:0 7px;padding:8px 1px}
+  .hot-go{font-size:10px}
+  .hot-prev-foot{text-align:center}
+  .hot-prev-all{width:100%}
+}
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -2175,6 +2213,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     else if(rec.free === 4) bg.appendChild(badge("unknown", "요금 공연별"));
     if(rec.parent) bg.appendChild(badge("sub", "분관"));
     if(rec.cur) bg.appendChild(badge("cur", "큐레이션"));
+    if(opts.pop && POP_INDEX && POP_INDEX[rec.key] !== undefined) bg.appendChild(badge("pop", "🔥 인기"));
     card.appendChild(bg);
 
     card.appendChild(el("h2", null, rec.name));
@@ -2501,7 +2540,12 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       if(!matchCondB(rec, q)) return false;
       return true;
     });
+    var home = isHomeState(q);
     list.sort(function(a,b){
+      if(home){
+        var pa = popRank(a), pb = popRank(b);
+        if(pa !== pb) return pa - pb;                 // 기본 화면: 인기 5곳을 1~5번에
+      }
       var ia = SIDO_ORDER.indexOf(sidoGroupOf(a)), ib = SIDO_ORDER.indexOf(sidoGroupOf(b));
       if(ia !== ib) return ia - ib;
       var ra = districtRank(a), rb = districtRank(b);   // 전남광주: 시·구·군 공식 순서
@@ -2512,6 +2556,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     });
 
     var shown = list.slice(0, S.page * PAGE);
+    var hotSec = home ? hotPreviewSection() : null;   // 기본 화면에서만 5번째 카드 뒤에 끼운다
     if(!list.length){
       var em = el("div", "empty");
       em.appendChild(el("strong", null, "조건에 맞는 시설이 없어요"));
@@ -2519,7 +2564,11 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         : "지역을 바꾸거나 조건을 풀어 보세요."));
       grid.appendChild(em);
     } else {
-      shown.forEach(function(rec){ grid.appendChild(makeCard(rec, {all:true, noLock:true})); });
+      shown.forEach(function(rec, i){
+        if(hotSec && i === POP_N) grid.appendChild(hotSec);
+        grid.appendChild(makeCard(rec, {all:true, noLock:true, pop: home}));
+      });
+      if(hotSec && shown.length <= POP_N) grid.appendChild(hotSec);
     }
     $("moreWrap").hidden = shown.length >= list.length;
     $("moreBtn").firstChild.nodeValue = "더 보기 · 남은 " + (list.length - shown.length).toLocaleString() + "곳 ";
@@ -3814,6 +3863,222 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   renderDataLine();
   renderPreviewBar();
   loadExternalEvents();
+
+  /* ═════════ 첫 화면 인기 TOP 5 · 핫토픽 10줄 (2026-12-11) ═════════
+     시설 탭이 기본 상태(전국 · 전체 · 검색어 없음 · 기본 조건 · 휴관 제외)일 때만
+     ① 인기 5곳을 1~5번에 세우고 ② 5번째 카드 뒤에 핫토픽 10줄을 끼운다.
+     점수는 페이지에 심긴 자료(EVENTS_EMB·HOT_TOPICS_EMB)로 그때그때 계산하므로
+     매일 05:00 자료가 갱신돼도 이 화면이 함께 따라간다.
+     · 화제작 30점 · 오늘 진행 중 일정 5점(여덟 건까지) · 대표 기관 4점 · 마감 21일 안 화제작 6점 */
+  var POP_N = 5, POP_SIDO_CAP = 3, POP_INDEX = null, POP_HOT = null;
+  var POP_MAJOR = {"예술의전당":1, "세종문화회관":1, "블루스퀘어":1, "LG아트센터":1,
+    "샤롯데씨어터":1, "리움미술관":1, "호암미술관":1, "그라운드서울":1};
+  function popHotItems(){
+    if(POP_HOT) return POP_HOT;
+    POP_HOT = [];
+    if(HOT_DATA && HOT_DATA.items){
+      HOT_DATA.items.forEach(function(it, i){
+        var left = hotLeftDays(it);
+        if(left !== null && left < 0) return;        // 막을 내린 화제작은 세지 않는다
+        POP_HOT.push({it: it, idx: i, left: left});
+      });
+    }
+    return POP_HOT;
+  }
+  function popHotHits(rec){
+    var nm = normName(rec.name), hits = [];
+    if(!nm) return hits;
+    popHotItems().forEach(function(o){
+      var it = o.it;
+      /* 핫토픽은 화면에 보이는 기관명(it.venue)과 일정 매칭용 짧은 이름(it.match.venue)을
+         둘 다 쓴다. 예) ‘예술의전당 서울서예박물관’ ↔ match.venue ‘서울서예박물관’ */
+      var names = [it.venue, it.match && it.match.venue].filter(Boolean).map(normName);
+      var ok = names.some(function(mv){
+        return mv && (nm === mv || nm.indexOf(mv) !== -1 || mv.indexOf(nm) !== -1);
+      });
+      if(!ok) return;
+      var rs = sidoShort(rec.sido || ""), hs = shortSidoOf((it.match && it.match.region) || it.region || "");
+      if(rs && hs && rs !== hs) return;              // 다른 지역의 같은 이름 시설은 건너뛴다
+      hits.push(o);
+    });
+    return hits;
+  }
+  function popRep(rec){
+    if(rec.founder === "국립" || /^국립/.test(rec.name || "")) return 3;
+    if(POP_MAJOR[rec.name]) return 3;
+    if(rec.founder === "공립") return 2;
+    return 1;
+  }
+  function popCompute(){
+    var cands = [];
+    ALL.forEach(function(rec){
+      if(rec.status === 1) return;                   // 기본 화면과 같은 조건(휴관 제외)
+      var live = eventsLive(rec).length;
+      var hits = popHotHits(rec), soon = false;
+      hits.forEach(function(o){ if(o.left !== null && o.left <= 21) soon = true; });
+      var score = hits.length * 30 + Math.min(live, 8) * 5 + popRep(rec) * 4 + (soon ? 6 : 0);
+      if(score >= 30 || live >= 3) cands.push({rec: rec, score: score, live: live});
+    });
+    cands.sort(function(a, b){
+      return b.score - a.score || b.live - a.live || a.rec.name.localeCompare(b.rec.name, "ko");
+    });
+    var picks = [], bySido = {};
+    cands.forEach(function(c){
+      if(picks.length >= POP_N) return;
+      var sd = sidoGroupOf(c.rec) || "기타";
+      if((bySido[sd] || 0) >= POP_SIDO_CAP) return;  // 한 시·도가 5곳을 다 차지하지 않게
+      bySido[sd] = (bySido[sd] || 0) + 1;
+      picks.push(c);
+    });
+    if(picks.length < POP_N){                        // 상한 때문에 비면 남은 후보로 채운다
+      cands.forEach(function(c){ if(picks.length < POP_N && picks.indexOf(c) === -1) picks.push(c); });
+    }
+    POP_INDEX = {};
+    picks.forEach(function(c, i){ POP_INDEX[c.rec.key] = i; });
+    return picks;
+  }
+  function popRank(rec){
+    if(!POP_INDEX) popCompute();
+    var r = POP_INDEX[rec.key];
+    return (r === undefined) ? POP_N + 1 : r;
+  }
+  function isHomeState(q){
+    var ct = $("closedToggle");
+    return !S.sido && !S.sigungu && S.type === "전체" && !q &&
+      (S.cond || "all") === "all" && !S.favOnly && !(ct && ct.checked);
+  }
+  function hotPreviewSection(){
+    var items = popHotItems();
+    var sec = el("section", "hot-prev");
+    sec.setAttribute("aria-label", "핫토픽");
+    var head = el("div", "hot-prev-head");
+    var h = el("h3", null, "🔥 핫토픽");
+    h.appendChild(el("span", "hot-prev-sub", "지금 주목받는 전시·공연 " + items.length + "선"));
+    head.appendChild(h);
+    sec.appendChild(head);
+
+    var ol = el("ol", "hot-prev-list");
+    items.forEach(function(o, i){
+      var it = o.it;
+      var li = el("li");
+      var btn = el("button", "hot-row");
+      btn.type = "button";
+      btn.setAttribute("aria-label", (it.title || "") + " " + (it.venue || "") + " 상세 보기");
+      btn.appendChild(el("span", "hot-num", String(i + 1)));
+      var b = el("span", "hot-b");
+      b.appendChild(el("span", "hot-t", "《" + (it.title || "") + "》"));
+      if(it.venue) b.appendChild(el("span", "hot-v", " · " + it.venue));
+      if(o.left !== null && o.left <= 21) b.appendChild(el("span", "hot-d", o.left === 0 ? "오늘 마감" : "D-" + o.left));
+      btn.appendChild(b);
+      btn.appendChild(el("span", "hot-go", "기사·상세 ›"));
+      btn.addEventListener("click", function(){ openHotItem(it, o.idx); });
+      li.appendChild(btn);
+      ol.appendChild(li);
+    });
+    sec.appendChild(ol);
+
+    var foot = el("div", "hot-prev-foot");
+    var all = el("button", "hot-prev-all", "핫토픽 탭에서 크게 보기 →");
+    all.type = "button";
+    all.addEventListener("click", function(){
+      trackEvent("hot_preview_all", {count: items.length});
+      setView("hot");
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+    foot.appendChild(all);
+    sec.appendChild(foot);
+    return sec;
+  }
+  /* 핫토픽 한 줄 → 상세 모달(공식 안내·기사·네이버 뉴스 검색으로 이어진다) */
+  function openHotItem(it, idx){
+    hotTrack(it, idx, "preview_detail");
+    $("dmTitle").textContent = it.title || "핫토픽";
+    $("dmSub").textContent = [it.venue, it.region, it.kind, it.period].filter(Boolean).join(" · ");
+    var body = $("dmBody"); body.textContent = "";
+    var sec = el("div", "dm-sec");
+    var bg = el("div", "hot-badges");
+    (it.badges || []).forEach(function(n){ bg.appendChild(el("span", HOT_BADGE_CLASS[n] || "b-hit", n)); });
+    if(it.kind) bg.appendChild(el("span", "b-region", it.kind));
+    if(bg.children.length) sec.appendChild(bg);
+    if(it.subtitle) sec.appendChild(el("p", "hot-dm-sub", it.subtitle));
+    if(it.point) sec.appendChild(el("p", "hot-dm-point", it.point));
+
+    var dl = el("dl", "dm-grid");
+    function drow(term, value){
+      if(!value) return;
+      dl.appendChild(el("dt", null, term));
+      dl.appendChild(el("dd", null, value));
+    }
+    var left = hotLeftDays(it), now = dstr(T), stat = "";
+    if(left !== null){
+      if(left === 0) stat = "오늘 마감";
+      else if(left > 0 && left <= 21) stat = "마감 D-" + left;
+      else if(left > 21) stat = (it.start && it.start > now) ? "개막 예정" : "진행 중";
+    }
+    drow("기간", it.period ? it.period + (stat ? " · " + stat : "") : "");
+    drow("기관", (it.venue || "") + (it.region ? " (" + it.region + ")" : ""));
+    drow("구분", it.kind);
+    if(dl.children.length) sec.appendChild(dl);
+
+    var ev = hotFindEvent(it);
+    if(ev){
+      var row = el("div", "dm-ev");
+      var th = evThumb(ev); if(th) row.appendChild(th);
+      var db = el("div", "dbody");
+      var dh = el("div", "dhead");
+      dh.appendChild(el("span", "k " + ev.kind, ev.kind));
+      dh.appendChild(el("b", null, ev.title));
+      db.appendChild(dh);
+      metaLine(db, [[ev.venue_name, false], [fmtPeriod(ev), evUrgent(ev)], [evStatus(ev).text, evUrgent(ev)]]);
+      var src = el("span", "src", (ev.source_label || "공식 안내") + " ");
+      var u = safeUrl(ev.url);
+      if(u){
+        var al = el("a", null, "공식 안내 ↗");
+        al.href = u; al.target = "_blank"; al.rel = "noopener noreferrer";
+        src.appendChild(al);
+      }
+      db.appendChild(src);
+      row.appendChild(db);
+      sec.appendChild(row);
+    }
+    body.appendChild(sec);
+
+    var foot = $("dmFoot"); foot.textContent = "";
+    var link = safeUrl(it.link);
+    if(link){
+      var a1 = el("a", "act home", "↗ " + (it.link_label || "공식 안내"));
+      a1.href = link; a1.target = "_blank"; a1.rel = "noopener noreferrer";
+      foot.appendChild(a1);
+    }
+    var nw = safeUrl(it.news);
+    if(nw){
+      var a2 = el("a", "act tel", "📰 " + (it.news_label || "관련 기사"));
+      a2.href = nw; a2.target = "_blank"; a2.rel = "noopener noreferrer";
+      foot.appendChild(a2);
+    }
+    var naver = el("a", "act naver", "🔎 네이버 뉴스 검색");
+    naver.href = "https://search.naver.com/search.naver?where=news&query=" +
+      encodeURIComponent(((it.title || "") + " " + (it.venue || "")).trim());
+    naver.target = "_blank"; naver.rel = "noopener noreferrer";
+    foot.appendChild(naver);
+    var rec = hotFindVenue(it.venue, it.region);
+    if(rec){
+      var b1 = el("button", "act detail", "🏛 기관 상세");
+      b1.type = "button";
+      b1.addEventListener("click", function(){ hideModal("detailModal"); openDetail(rec); });
+      foot.appendChild(b1);
+    }
+    var b2 = el("button", "act copy", "📅 일정으로 보기");
+    b2.type = "button";
+    b2.addEventListener("click", function(){
+      hideModal("detailModal");
+      S.evQ = it.title || ""; S.evKind = "전체"; S.evPeriod = "all"; S.evSido = "전국"; S.evPage = 1;
+      setView("today");
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+    foot.appendChild(b2);
+    showModal("detailModal");
+  }
 
   var startView = params.get("view");
   setView(VIEWS[startView] ? startView : "all");
