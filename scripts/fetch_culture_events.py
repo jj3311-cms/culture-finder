@@ -2256,13 +2256,20 @@ def main():
                   % (nc["input"], nc["output"], nc["national_museum_rows_in"],
                      nc["national_museum_rows_out"], nc["merged_pairs"], nc["venue_fixed"],
                      nc["title_fixed"], nc["date_fixed"]))
+            # 건별 내역은 20줄까지만 찍는다 — 새로 수집하면 API 이력 전체가 들어와 병합이 수백 쌍이 된다.
+            shown = 0
             for a in nreport["actions"]:
                 if a["type"] == "merge":
+                    if shown >= 20:
+                        continue
+                    shown += 1
                     print("  · 병합 %s: %s ← %s" % (a["venue"], a["kept"].get("title"),
                                                   a["dropped"].get("title")))
                 elif a["type"] in ("title_fixed", "date_fixed"):
                     print("  · %s %s: %s → %s" % ("제목" if a["type"] == "title_fixed" else "날짜",
                                                 a.get("venue"), a.get("before"), a.get("after")))
+            if nc["merged_pairs"] > 20:
+                print("  · 병합 내역은 20쌍까지만 표시(%d쌍 중)" % nc["merged_pairs"])
         except Exception as e:                 # noqa: BLE001 — 보정 실패로 수집 전체를 멈추지 않는다
             print("::warning::국립박물관 보정을 건너뜁니다: %s" % e)
 
