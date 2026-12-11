@@ -13,7 +13,8 @@ https://jj3311-cms.github.io/culture-finder/
 
 `.github/workflows/update-culture.yml`(= `ci/update-culture.yml`) 이 매일 한국시간 05:00 에 아래를 실행한다.
 
-1. `scripts/fetch_culture_events.py` — 21개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관)를 새로 수집해 `events_cache.json` 생성
+1. `scripts/fetch_culture_events.py` — 24개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관 · **호암미술관 · 대림미술관/디뮤지엄/D PUBLIC PROJECT · 뮤지엄산**)를 새로 수집해 `events_cache.json` 생성
+   수집 직후 `scripts/dedup_national_museums.py`로 지방 국립박물관 13곳의 `(가제)` 사본·날짜를 보정한다(아래 항목).
 2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음
 3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 교체(화면·스크립트·스타일은 그대로)
 4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영)
@@ -119,9 +120,35 @@ KOPIS·문화공공데이터광장·공공데이터포털·서울 열린데이�
 
 키가 없으면 그 출처는 “skipped”로 기록되고, 나머지 출처와 직전 수집분으로 페이지를 유지한다.
 
+### 인증키 불필요 JSON 3곳 + 지방 국립박물관 보정 (`fetch_extra_museums.py` · `dedup_national_museums.py`)
+
+2026-12-12 통합. 둘 다 표준 라이브러리만 쓰고, 캐시 스키마(`events_cache.json`·`EVENTS_EMB`)를
+바꾸지 않는다. 자세한 근거·API 실측은 `scripts/README_파이프라인_보완.md`에 있다.
+
+- **`scripts/fetch_extra_museums.py`** — 호암미술관(`leeumhoam.org` found=HA) · 대림미술관/디뮤지엄/
+  D PUBLIC PROJECT(`api.daelimmuseum.org`) · 뮤지엄산(`museumsan.org`) 공개 JSON을 읽어 전시 레코드를
+  만든다. 상설전(1753~9999 센티널)은 건너뛰고, `(가제)`는 떼어 `note`에 남기며, 예정 전시는 `note:"예정"`.  
+  `SOURCES`에서 **정부 공공 API보다 앞**에 두었다 — 같은 전시가 API에도 있으면 기관 공식 기록이 남는다.
+- **`scripts/dedup_national_museums.py`** — 지방 국립박물관 13곳 레코드를 `dedupe()` **앞에서** 보정한다.
+  ① `(가제)` 제목과 정식 제목이 두 사본으로 들어온 10쌍 병합(`merged_from`·`note`에 흔적)
+  ② 공식 홈페이지로 확인한 날짜 보정(부여 「상설전시실 재개관」 2027-01-26~, 익산 「제석사…」 2027-02-09까지),
+  `start_date > end_date` 교환 ③ 관 이름을 바로잡을 때 시·도·시설ID도 함께 맞춤
+  ④ 대구 「달구벌(達句伐): 이어진 터전, 펼쳐진 세계」 표기로 통일.  
+  돌린 결과는 캐시 `national_fix`에 건수로 남고(화면에는 쓰지 않음), 워크플로 로그에 병합 건별 내역이 찍힌다.
+  실패해도 수집은 멈추지 않는다(그때는 `dedupe()`·`culture_normalize`만 적용).
+- 보정 모듈은 멱등이다(같은 캐시를 두 번 돌려도 내용·순서가 같다) — 테스트 `scripts/test_pipeline_fix.py`가 확인한다.
+
+```bash
+python3 scripts/test_pipeline_fix.py            # 오프라인 21건(모듈·통합·실제 캐시 사본)
+python3 scripts/test_pipeline_fix.py --live     # 실제 API 3곳도 함께 확인
+python3 scripts/fetch_extra_museums.py --dry-run            # 3곳만 따로 수집해 보기
+python3 scripts/dedup_national_museums.py --events events_cache.json   # 보정 내역만 보기(dry-run)
+```
+
 ### 손으로 돌려 보기
 
 ```bash
 python3 scripts/update_events.py --days 120      # 수집 + 임베드
 python3 scripts/fetch_culture_events.py --only mmca,nmk --dry-run   # 일부 출처만 확인
+python3 scripts/fetch_culture_events.py --only hoam,daelim,museumsan --dry-run   # 새 JSON 3곳만 확인
 ```

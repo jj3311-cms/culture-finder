@@ -72,6 +72,22 @@ except ImportError:                              # 스크립트 폴더가 sys.pa
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from culture_normalize import normalize as normalize_events, adjustments_of
 
+# 2026-12-12 추가 — 같은 폴더의 두 모듈
+#   fetch_extra_museums : 인증키 불필요 공개 JSON 3곳(호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산)
+#   dedup_national_museums : 지방 국립박물관 13곳의 (가제) 사본 병합·공식 날짜 보정
+#   두 모듈 모두 파이썬 표준 라이브러리만 쓰고, 캐시 스키마(필드 이름·형식)를 바꾸지 않는다.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+try:
+    from fetch_extra_museums import EXTRA_SOURCES as _EXTRA_SOURCES    # noqa: E402
+except ImportError:                              # 새 모듈이 없어도 기존 수집은 계속된다
+    _EXTRA_SOURCES = []
+try:
+    from dedup_national_museums import fix_national_museum_events     # noqa: E402
+except ImportError:                              # 보정 모듈을 빼고 돌려도 수집은 계속되게
+    fix_national_museum_events = None
+
 SCHEMA_VERSION = "1.0"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
@@ -1916,6 +1932,11 @@ SOURCES = [
     ("jeonbuk", "전북도립미술관", "https://www.jma.go.kr/web/page.php?pcode=AA02", collect_jeonbuk),
     ("kansong", "대구간송미술관", "https://www.kansong.org/daegu/index.do", collect_kansong),
     ("kansong-seoul", "간송미술관(서울)", "https://www.kansong.org/seoul/index.do", collect_kansong_seoul),
+    # ── 인증키 불필요 공개 JSON (2026-12-12 추가, scripts/fetch_extra_museums.py) ──
+    #   호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산.
+    #   아래 정부 공공 API보다 **먼저** 둔다 — 같은 전시가 API에도 있을 때 기관 공식 기록이
+    #   남고 API 쪽 빈 칸만 채워지게 하기 위해서다(위 공식 홈페이지 출처와 같은 이유).
+] + _EXTRA_SOURCES + [
     # ── 정부 공공 API ────────────────────────────
     ("kopis", "KOPIS 공연예술통합전산망", "http://www.kopis.or.kr/", collect_kopis),
     ("culture", "문화공공데이터광장 전시정보", "https://www.culture.go.kr/data/", collect_culture),
@@ -2159,7 +2180,7 @@ def main():
     ap.add_argument("--only", default="",
                     help="쉼표로 출처 지정 (mmca,nmk,acc,sejong,kopis,culture,"
                          "sema,sac,leeum,apma,daegu,busanart,bmoca,jeju,daejeon,gwangju,jeonbuk,"
-                         "kansong,kansong-seoul)")
+                         "kansong,kansong-seoul,hoam,daelim,museumsan)")
     ap.add_argument("--days", type=int, default=120, help="오늘부터 며칠 뒤까지 수집할지 (기본 120)")
     ap.add_argument("--keep-old-days", type=int, default=14, help="끝난 지 며칠 지난 항목까지 남길지 (기본 14)")
     ap.add_argument("--dry-run", action="store_true", help="파일을 쓰지 않고 결과만 요약")
@@ -2217,6 +2238,34 @@ def main():
                            "count": len(prev_by_source.get(sid, [])), "message": str(e)[:300],
                            "fetched_at": None, "elapsed_s": round(time.time() - t0, 1)})
 
+    # ── 지방 국립박물관 13곳 보정 — dedupe() **앞**에 둔다 (2026-12-12 추가) ────────
+    #  ① `(가제)` 제목과 정식 제목이 따로 들어온 사본 8~10쌍 병합
+    #  ② 공식 홈페이지로 확인한 날짜 보정(부여 「상설전시실 재개관」, 익산 「제석사…」) · start>end 정규화
+    #  원본 중복을 먼저 정리하면 dedupe()는 출처 간(kopis ↔ cultureinfo 등) 병합에 집중할 수 있고,
+    #  dedupe()가 (가제) 사본을 다른 출처 중복으로 오인해 먼저 지우는 일도 막는다.
+    #  실패해도 수집은 계속된다(그때는 dedupe()·culture_normalize만 적용).
+    national_fix = None
+    if fix_national_museum_events is None:
+        print("::warning::dedup_national_museums.py가 없어 국립박물관 보정을 건너뜁니다")
+    else:
+        try:
+            all_events, nreport = fix_national_museum_events(all_events, apply_supplements=False)
+            nc = nreport["counts"]
+            national_fix = nc
+            print("국립박물관 보정: %d건 → %d건 (국립박물관 %d → %d건 · 병합 %d쌍 · 장소 %d · 제목 %d · 날짜 %d)"
+                  % (nc["input"], nc["output"], nc["national_museum_rows_in"],
+                     nc["national_museum_rows_out"], nc["merged_pairs"], nc["venue_fixed"],
+                     nc["title_fixed"], nc["date_fixed"]))
+            for a in nreport["actions"]:
+                if a["type"] == "merge":
+                    print("  · 병합 %s: %s ← %s" % (a["venue"], a["kept"].get("title"),
+                                                  a["dropped"].get("title")))
+                elif a["type"] in ("title_fixed", "date_fixed"):
+                    print("  · %s %s: %s → %s" % ("제목" if a["type"] == "title_fixed" else "날짜",
+                                                a.get("venue"), a.get("before"), a.get("after")))
+        except Exception as e:                 # noqa: BLE001 — 보정 실패로 수집 전체를 멈추지 않는다
+            print("::warning::국립박물관 보정을 건너뜁니다: %s" % e)
+
     # 정리: 기간 없는 항목 제외, 오래 끝난 항목 제거, 중복 병합
     cutoff = (dt.date.today() - dt.timedelta(days=args.keep_old_days)).isoformat()
     cleaned = [e for e in dedupe(all_events)
@@ -2258,6 +2307,7 @@ def main():
                    "venues": len(venues), "sido_missing": missing_sido},
         "sources": status,
         "adjustments": cleanup,
+        "national_fix": national_fix,       # 국립박물관 13곳 보정 건수(화면에는 쓰지 않는 기록)
         "events": cleaned,
     }
 

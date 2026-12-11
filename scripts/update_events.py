@@ -3,8 +3,10 @@
 """전시·공연 데이터를 새로 모아 index.html을 갱신한다 — GitHub Actions용 한 번 실행 스크립트.
 
 하는 일
-  1) scripts/fetch_culture_events.py 로 6개 출처(KOPIS·문화공공데이터광장·MMCA·ACC·국립중앙박물관·세종문화회관)를
-     새로 수집해 events_cache.json 을 만든다.
+  1) scripts/fetch_culture_events.py 로 공식 출처 24곳(KOPIS·문화공공데이터광장·MMCA·ACC·국립중앙박물관·세종문화회관 …
+     2026-12-12 추가: 호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산)를
+     새로 수집해 events_cache.json 을 만든다. 수집기가 수집 직후 지방 국립박물관 13곳
+     (`(가제)` 사본 병합·공식 날짜 보정, scripts/dedup_national_museums.py)을 처리한다.
   2) 포스터가 비어 있는 전시 중 공식 페이지에서 확인해 둔 대체 이미지(scripts/poster_fallback.json)를 채운다.
   3) scripts/embed.py 로 index.html 의 EVENTS_EMB·EVENTS_META 두 줄만 바꿔 심는다.
      화면(기간 `오늘/이번 주말/전체`·유형 `전체/전시/공연` 버튼, 포스터, 설명, 마감 D-n, 전남광주 통합,
@@ -79,7 +81,7 @@ def main():
     ap = argparse.ArgumentParser(description="문화 일정 수집 + index.html 갱신")
     ap.add_argument("--days", type=int, default=120, help="오늘부터 며칠 뒤까지 모을지 (기본 120)")
     ap.add_argument("--only", default="",
-                    help="일부 출처만 수집(mmca,nmk,acc,sejong,kopis,culture) — 손으로 확인할 때")
+                    help="일부 출처만 수집(mmca,nmk,acc,sejong,kopis,culture,hoam,daelim,museumsan…) — 손으로 확인할 때")
     ap.add_argument("--cache", default=os.path.join(ROOT, "events_cache.json"))
     ap.add_argument("--html", default=os.path.join(ROOT, "index.html"))
     args = ap.parse_args()
