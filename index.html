@@ -1018,6 +1018,252 @@ var GA4_MEASUREMENT_ID = "";
   window.gtag("config", GA4_MEASUREMENT_ID, {anonymize_ip: true, send_page_view: true});
 })();
 </script>
+<style id="compact-preview">
+/* ════════════════════════════════════════════════════════════════
+   시안 · 여백 정리 (compact) — 2026-12-11
+   원칙: 기능·데이터·색·서체·**글자 크기는 원본 그대로**.
+         손대는 것은 오직 '빈 공간' — 좌우 여백, 위아래 margin/padding, 버튼 높이.
+         ① 모바일 좌우 바깥 여백 18px → 10px
+         ② 섹션·카드 위아래 여백 압축(첫 화면에 더 많은 정보)
+         ③ 가로 스크롤 0 · 기간 버튼 줄 끝선 유지
+   ════════════════════════════════════════════════════════════════ */
+
+/* ───────── 공통: 세로 리듬 압축 ───────── */
+.wrap{padding:0 10px 26px}
+header.hero{padding:12px 0 0}
+.eyebrow{letter-spacing:.12em}
+h1{margin:6px 0 4px}
+.tagline{margin:0 0 8px}
+.basis{line-height:1.45;margin-top:3px}
+.basis span{line-height:1.45}
+.data-line{line-height:1.45;margin-top:4px;gap:3px 7px}
+
+/* 탭 */
+.tabs{margin:9px 0 4px;padding:4px;gap:4px;border-radius:10px}
+.tab{padding:9px 3px;border-radius:8px;line-height:1.25}
+.tab small{margin-top:1px}
+@media(max-width:640px){
+  .tabs{gap:3px;padding:3px}
+  .tab{padding:8px 2px;letter-spacing:-.02em}
+}
+
+/* 지표 카드 */
+.stats{gap:6px;margin:9px 0 8px}
+.stat{padding:9px 7px;border-radius:8px}
+.stat span{margin-top:2px}
+
+/* ───────── 검색·필터 카드 ───────── */
+.controls{padding:10px 10px 9px;border-radius:10px;margin:10px 0 9px}
+.controls.cur{padding-top:10px}
+.cur-head{margin:0 0 9px;padding-bottom:8px}
+.cur-head small{line-height:1.35}
+.search input{height:44px}
+.search.has-q input{padding-right:120px}
+.search .mag{left:13px}
+.search .q-cnt{right:46px}
+.search .clear{width:30px;height:30px;right:6px}
+.controls.cur .row-label{margin:9px 0 5px}
+.row-label{margin:9px 0 5px}
+.chips{gap:6px}
+.chip{min-height:38px;padding:8px 11px}
+.sido-grid{gap:6px}
+.sido{min-height:52px;padding:7px 3px;border-radius:8px}
+.sido span{margin-top:1px}
+.layout>.controls .sido{padding:7px 3px;min-height:52px}
+.switch{min-height:38px;padding:7px 12px;margin-top:7px;gap:7px}
+.switch input{width:34px;height:19px}
+.switch input::after{width:15px;height:15px}
+.switch input:checked::after{left:17px}
+.cond-note{margin:4px 0 0;line-height:1.4}
+.resultline{line-height:1.45;margin:9px 0 0;padding-top:8px;gap:5px 9px}
+
+/* ───────── 목록·카드 ───────── */
+.grid{gap:10px;margin-top:8px}
+.card{padding:14px 13px 12px}
+.badges{margin-bottom:8px;gap:5px;padding-right:30px}
+.badge{padding:3px 8px}
+.card h2{margin:0 0 4px}
+.card h2::before{margin:1px 0 7px}
+.loc{line-height:1.4}
+.addr{line-height:1.45;margin-top:2px}
+.status{line-height:1.45;margin:9px 0 8px;padding:8px 10px}
+.events{gap:5px;margin-bottom:8px}
+.ev{line-height:1.45;padding:6px 9px;gap:6px}
+.ev-more{padding:6px 10px;min-height:34px}
+.card-foot{padding-top:9px}
+.acts{gap:6px}
+.act{padding:7px 10px;min-height:34px}
+.more-wrap{margin:10px 0 0}
+.more{padding:11px 26px;min-height:44px}
+.more small{margin-top:1px}
+
+/* ───────── 일정 탭 ───────── */
+.real-today{padding:11px;border-radius:10px;margin-bottom:10px}
+.real-today h2{margin:0 0 8px;gap:6px}
+.first-guide{margin:2px 0 8px;padding:8px 10px;gap:7px;line-height:1.45}
+.ev-filter{padding-top:8px;margin-bottom:6px}
+.ev-filter .row-label{margin:0 0 5px}
+.ev-filter .ev-period-row{margin-bottom:6px}
+.ev-search{margin:0 0 7px}
+.ev-search input{height:42px;padding:0 36px 0 32px}
+.ev-search .mag{left:10px}
+.ev-filter .chip{min-height:38px;padding:7px 10px}
+.real-list{gap:6px}
+.real-list li{padding:8px 9px;gap:9px;border-radius:8px}
+.real-list .th{width:56px;height:76px;border-radius:6px}
+.real-list b{line-height:1.35}
+.real-list .sub{line-height:1.45;margin-top:2px}
+.real-list .k{padding:2px 0}
+.ev-note{line-height:1.45;margin-top:8px}
+.real-today .ev-foot{margin-top:8px;gap:6px}
+.real-today .all{padding:9px 14px;min-height:38px}
+
+/* 기간 버튼 4칸: 간격·높이만 줄이고 위아래 줄과 오른쪽 끝선은 그대로 맞춘다 */
+.ev-filter .ev-period-row{gap:6px}
+.ev-filter .ev-period-row .chip{padding:7px 3px}
+@media(max-width:430px){
+  .ev-filter .ev-period-row{gap:4px}
+  .ev-filter .ev-period-row .chips{gap:4px}
+  .ev-filter .ev-period-row .ev-date{min-height:38px}
+}
+
+/* ───────── 핫토픽 ───────── */
+.hot-hero{padding:11px 12px 10px;margin:9px 0 9px;border-radius:10px}
+.hot-hero h2{margin:0 0 5px}
+.hot-hero h2 small{margin-top:3px}
+.hot-hero .lead{line-height:1.5}
+.hot-crit{gap:5px;margin:8px 0 0}
+.hot-crit li{padding:3px 8px}
+.hot-count{margin:0 1px 8px;line-height:1.4}
+.hot-grid{gap:9px}
+.hot-card{border-radius:8px}
+.hot-card .line{line-height:1.4}
+.hot-card .point{line-height:1.45}
+.hot-card .body{gap:5px;padding:11px 12px 12px}
+.hot-card .foot{padding-top:2px;gap:5px}
+.hot-note{line-height:1.5;margin:10px 1px 0}
+@media(max-width:619px){
+  .hot-card .hp{flex:0 0 88px;height:112px;margin:8px 0 8px 8px;border-radius:6px}
+  .hot-card .body{padding:9px 10px 10px;gap:4px}
+  .hot-card .point{line-height:1.42}
+  .hot-card .foot .hm{padding:6px 9px}
+  .hot-card .foot .lk{padding:5px 8px}
+  .hot-badges span{padding:2px 7px}
+}
+
+/* ───────── 현황 탭 ───────── */
+.st-top{padding:12px 13px;border-radius:10px;margin-bottom:10px}
+.st-top .meta{line-height:1.5;margin-top:5px}
+.st-go{min-height:38px;padding:9px 14px}
+.st-kind{padding:11px 11px 10px;border-radius:10px;margin-bottom:10px}
+.st-cap{line-height:1.5;margin-top:4px}
+.st-kpis{gap:6px;margin-top:9px}
+.st-kpi{padding:9px 10px;min-height:0;border-radius:8px}
+.st-kpi span{margin-top:2px}
+.st-grid{gap:7px;margin-top:7px}
+.st-card{padding:10px 11px 11px;border-radius:8px}
+.st-card h3{margin-bottom:6px}
+.st-bar{padding:3px 2px;grid-template-columns:96px minmax(0,1fr) 54px;gap:7px}
+.st-bar .track{height:9px}
+.st-src{padding:3px 2px}
+.st-src .track{height:6px;margin-top:4px}
+.st-mini{gap:6px;margin-bottom:7px}
+.st-mini-cell{padding:6px 8px}
+.st-note,.st-foot{line-height:1.45}
+
+/* ───────── 바닥글 ───────── */
+footer{margin-top:18px;padding-top:12px}
+.foot-links{margin-top:8px;gap:10px}
+
+/* ═════════ 데스크톱: 화면 폭을 더 쓰고 머리말을 낮춘다 ═════════ */
+@media(min-width:760px){
+  .wrap{max-width:1340px;padding:0 20px 40px}
+  header.hero{padding:16px 0 0}
+  h1{margin:6px 0 4px}
+  .tagline{margin:0 0 8px}
+  .tabs{margin:12px 0 4px;padding:5px;gap:5px}
+  .tab{padding:10px 6px}
+  .tab small{margin-top:2px}
+  .stats{max-width:900px;gap:8px;margin:12px 0 10px}
+  .stat{padding:10px}
+  .controls{padding:12px 12px 11px;margin:12px 0 10px}
+  .layout{gap:20px}
+  .grid{gap:12px;margin-top:10px}
+  .card{padding:15px 15px 13px}
+  .row-label{margin:10px 2px 6px}
+  .real-today{padding:14px;margin-bottom:12px}
+  .hot-hero{padding:13px 15px 12px;margin:12px 0 11px}
+  .st-top{padding:14px 16px;margin-bottom:12px}
+  .st-kind{padding:14px 14px 12px;margin-bottom:12px}
+}
+@media(min-width:1000px){
+  .layout{grid-template-columns:322px minmax(0,1fr);gap:22px}
+  .layout>.controls{top:10px;max-height:calc(100vh - 20px)}
+  .layout>.results{margin-top:14px}
+}
+@media(min-width:1280px){
+  .layout{grid-template-columns:330px minmax(0,1fr)}
+}
+
+</style>
+<style id="v2-preview">
+/* ════════════════════════════════════════════════════════════════
+   2차 시안 · 상세 조건 접기 (2026-12-11)
+   compact.css(여백 정리) 위에 덧붙는 블록. 글자 크기·색·서체는 그대로.
+   ① 시설 탭: 검색창 아래에 ‘고른 조건’ 요약 + `상세 조건 열기 ▼` 버튼
+      → 시·도 17개 그리드·시·군·구·유형·조건 칩·휴관 토글을 그 안에 접어 둔다.
+   ② 일정 탭: 기간 4칸 아래에 같은 요약·버튼
+      → 작품 검색·유형·지역 칩을 그 안에 접어 둔다.
+   ③ 누르면 max-height 를 재어 부드럽게 펼치고, 다시 누르면 접는다.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── 요약 + 열기 버튼 한 줄 ── */
+.adv-bar{display:flex;align-items:center;gap:8px;margin:9px 0 0;min-height:38px}
+.adv-sum{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;
+  font-size:13px;line-height:1.3;color:#8C8275;overflow:hidden}
+.adv-sum .k{flex:0 0 auto;font-size:10.5px;letter-spacing:.04em;color:#8C8275;
+  background:#F5F0E6;border:1px solid #E7DCC7;border-radius:999px;padding:2px 7px;line-height:1.4}
+.adv-sum b{min-width:0;font-weight:700;font-size:13.5px;color:#4A4136;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv-sum.on .k{background:#FBF1DC;border-color:#E7D3A6;color:#8A5B12}
+.adv-sum.on b{color:#8B5E34}
+
+.adv-toggle{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  appearance:none;font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.15;
+  min-height:38px;padding:8px 13px;border-radius:999px;cursor:pointer;
+  color:#6E4A22;background:#FBF7F0;border:1px solid #DBCFB8;
+  transition:background .2s ease,border-color .2s ease,color .2s ease}
+.adv-toggle:hover{border-color:#8B5E34;color:#8B5E34}
+.adv-toggle:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+.adv-toggle .chev{font-size:9px;line-height:1;transition:transform .25s ease}
+.adv-toggle[aria-expanded="true"]{background:#1F2937;border-color:#1F2937;color:#FAF7F2}
+.adv-toggle[aria-expanded="true"]:hover{background:#2B3748;border-color:#2B3748;color:#FAF7F2}
+.adv-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+
+/* ── 접히는 영역 ── */
+.adv{overflow:hidden;transition:max-height .28s cubic-bezier(.4,0,.2,1)}
+.adv[hidden]{display:none !important}
+.adv>.row-label:first-child{margin-top:10px}
+@media(prefers-reduced-motion:reduce){
+  .adv{transition:none}
+  .adv-toggle .chev{transition:none}
+}
+
+/* 일정 탭: 기간 줄과 요약 줄 사이를 살짝 띄운다 */
+.ev-filter .adv-bar{margin-top:8px}
+.ev-filter .adv .ev-search{margin:8px 0 7px}
+.ev-filter .adv>.row-label:first-child{margin-top:8px}
+
+@media(max-width:370px){
+  .adv-sum{font-size:12.5px;gap:5px}
+  .adv-sum b{font-size:13px}
+  .adv-toggle{font-size:12.8px;padding:8px 11px;gap:5px}
+}
+
+/* 바닥글 버전 표기 (디자인_통일_지침 5번) */
+footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color:#A2988A;letter-spacing:.02em}
+
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -1055,6 +1301,12 @@ var GA4_MEASUREMENT_ID = "";
           <button class="clear" id="clearQB" type="button" aria-label="검색어 지우기">✕</button>
         </div>
 
+        <div class="adv-bar">
+          <div class="adv-sum" id="sumB"><span class="k">고른 조건</span><b>전국 · 전체</b></div>
+          <button class="adv-toggle" id="advToggleB" type="button" data-tab="all" aria-expanded="false" aria-controls="advB"><span class="tx">상세 조건 열기</span><span class="chev" aria-hidden="true">▼</span></button>
+        </div>
+
+        <div class="adv" id="advB" hidden>
         <div class="row-label">시·도 <span>— 큰 지역부터 고르세요</span></div>
         <div class="sido-grid" id="sidoGrid" role="group" aria-label="시·도 선택"></div>
 
@@ -1071,6 +1323,7 @@ var GA4_MEASUREMENT_ID = "";
         <p class="cond-note" id="condNoteB">🌙 ‘오늘 밤까지 여는 곳’ = 오늘 폐관이 <b>19시 이후</b>인 시설(야간 개관)</p>
 
         <label class="switch"><input type="checkbox" id="closedToggle"> 휴관 중인 곳도 보기 <b id="closedCount"></b></label>
+        </div><!-- /#advB -->
 
         <div class="resultline" id="resultlineB"></div>
       </section>
@@ -1089,10 +1342,6 @@ var GA4_MEASUREMENT_ID = "";
         <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
         <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 날짜 · 전체)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요.</span></p>
         <div class="ev-filter">
-          <div class="search ev-search">
-            <span class="mag" aria-hidden="true">⌕</span>
-            <input id="evQ" type="search" autocomplete="off" placeholder="작품 · 기관 이름" aria-label="전시·공연 검색">
-          </div>
           <div class="row-label">기간 <span>— 날짜를 직접 고를 수도 있어요</span></div>
           <div class="ev-period-row">
             <div class="chips" id="evPeriodChips" role="group" aria-label="기간 선택"></div>
@@ -1103,10 +1352,20 @@ var GA4_MEASUREMENT_ID = "";
             </label>
             <div class="chips" id="evPeriodChipsAll" role="group" aria-label="기간 선택 — 전체"></div>
           </div>
+          <div class="adv-bar adv-bar-ev">
+            <div class="adv-sum" id="sumE"><span class="k">고른 조건</span><b>전국 · 전체</b></div>
+            <button class="adv-toggle" id="advToggleE" type="button" data-tab="today" aria-expanded="false" aria-controls="advE"><span class="tx">상세 조건 열기</span><span class="chev" aria-hidden="true">▼</span></button>
+          </div>
+          <div class="adv" id="advE" hidden>
+          <div class="search ev-search">
+            <span class="mag" aria-hidden="true">⌕</span>
+            <input id="evQ" type="search" autocomplete="off" placeholder="작품 · 기관 이름" aria-label="전시·공연 검색">
+          </div>
           <div class="row-label">유형</div>
           <div class="chips" id="evKindChips" role="group" aria-label="전시·공연 구분"></div>
           <div class="row-label">지역 <span>— 전남광주는 통합 표기</span></div>
           <div class="chips" id="evSidoChips" role="group" aria-label="시·도 선택"></div>
+          </div><!-- /#advE -->
         </div>
         <ul class="real-list" id="evList" aria-live="polite"></ul>
         <p class="ev-note" id="evNote"></p>
@@ -1173,6 +1432,7 @@ var GA4_MEASUREMENT_ID = "";
     <div class="foot-links">
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
     </div>
+    <p class="foot-ver">v1.1 · 2026.12.11 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3558,6 +3818,110 @@ var GA4_MEASUREMENT_ID = "";
   var startView = params.get("view");
   setView(VIEWS[startView] ? startView : "all");
   document.body.classList.remove("booting");      // 첫 화면 준비 완료 — ‘—’ 자리표시를 보인다
+  /* ═════════ v2 시안 · 상세 조건 접기 (2026-12-11) ═════════════════
+     원본 검색 로직은 건드리지 않는다. 칩 줄을 접었다 펴는 껍데기와
+     ‘지금 고른 조건’ 요약 줄만 덧붙인다.
+     · 시설 탭: #advB (시·도 그리드 · 시·군·구 · 유형 · 조건 · 휴관 토글)
+     · 일정 탭: #advE (작품 검색 · 유형 · 지역)
+     · 요약은 화면의 aria-pressed 상태를 그대로 읽어 만든다(원본 상태 변수와 어긋나지 않게). */
+  (function(){
+    var tB = $("advToggleB"), pB = $("advB"), sB = $("sumB");
+    var tE = $("advToggleE"), pE = $("advE"), sE = $("sumE");
+    if(!tB || !pB) return;
+
+    function labelOf(node){
+      if(!node) return "";
+      var c = node.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll(".n"), function(n){
+        if(n.parentNode) n.parentNode.removeChild(n);
+      });
+      return String(c.textContent || "").replace(/\s+/g, " ").trim();
+    }
+    function pressed(sel){ return document.querySelector(sel + ' [aria-pressed="true"]'); }
+    function shortLabel(t){ return String(t || "").replace(/\(.*?\)\s*$/, "").trim(); }
+    function setSum(el, txt, on){
+      if(!el) return;
+      var b = el.querySelector("b");
+      if(b) b.textContent = txt;
+      el.classList.toggle("on", !!on);
+    }
+
+    /* 시설 탭 요약: ‘경남 진주시 · 미술관 · 무료’ / 기본 ‘전국 · 전체’ */
+    function paintB(){
+      var sdEl = document.querySelector('#sidoGrid .sido[aria-pressed="true"]');
+      var sd = sdEl ? labelOf(sdEl.querySelector("b")) || "전국" : "전국";
+      var sgNode = pressed("#sigunguChips");
+      var sg = sgNode ? labelOf(sgNode) : "";
+      var tyNode = pressed("#typeChipsB");
+      var ty = tyNode ? labelOf(tyNode) : "전체";
+      var condNode = document.querySelector('#condChipsB .chip[aria-pressed="true"]');
+      var cond = condNode ? (condNode.getAttribute("data-cond") || "all") : "all";
+      var favNode = document.querySelector('#condChipsB .chip[data-cond="fav"][aria-pressed="true"]');
+      var parts = [sd + (sg && sg !== "전체" && sd !== "전국" ? " " + sg : ""), ty || "전체"];
+      if(favNode) parts.push(labelOf(favNode));
+      else if(cond !== "all" && condNode) parts.push(shortLabel(labelOf(condNode)));
+      setSum(sB, parts.join(" · "), parts.length > 2 || sd !== "전국" || (ty && ty !== "전체"));
+    }
+
+    /* 일정 탭 요약: ‘서울 · 전시 · 오늘’ / 기본 ‘전국 · 전체’ */
+    function paintE(){
+      var sd = labelOf(pressed("#evSidoChips")) || "전국";
+      var kd = labelOf(pressed("#evKindChips")) || "전체";
+      var perNode = document.querySelector('#evPeriodChips [aria-pressed="true"]') ||
+                    document.querySelector('#evPeriodChipsAll [aria-pressed="true"]');
+      var per = perNode ? labelOf(perNode) : "전체";
+      if(per === "전체" && S.evPeriod === "date" && S.evDate){
+        per = labelOf($("evDateLabel")) || "날짜";
+      }
+      var parts = [sd, kd];
+      if(per && per !== "전체") parts.push(per);
+      setSum(sE, parts.join(" · "), sd !== "전국" || (kd && kd !== "전체") || (per && per !== "전체"));
+    }
+
+    function openPanel(btn, open){
+      var p = $(btn.getAttribute("aria-controls"));
+      if(!p) return;
+      var tx = btn.querySelector(".tx");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "상세 조건 접기" : "상세 조건 열기");
+      if(tx) tx.textContent = open ? "상세 조건 닫기" : "상세 조건 열기";
+      if(open){
+        p.hidden = false;
+        p.style.maxHeight = "0px";
+        var h = p.scrollHeight;
+        requestAnimationFrame(function(){ p.style.maxHeight = h + "px"; });
+        setTimeout(function(){
+          if(btn.getAttribute("aria-expanded") === "true") p.style.maxHeight = "none";
+        }, 320);
+      }else{
+        p.style.maxHeight = p.scrollHeight + "px";
+        requestAnimationFrame(function(){ p.style.maxHeight = "0px"; });
+        setTimeout(function(){
+          if(btn.getAttribute("aria-expanded") === "false"){ p.hidden = true; p.style.maxHeight = ""; }
+        }, 320);
+      }
+    }
+
+    [tB, tE].forEach(function(btn){
+      if(!btn) return;
+      btn.addEventListener("click", function(){
+        var open = btn.getAttribute("aria-expanded") !== "true";
+        trackEvent("adv_toggle", {tab: btn.getAttribute("data-tab") || "", open: open});
+        openPanel(btn, open);
+      });
+    });
+
+    /* 원본이 다시 그릴 때마다(결과줄·일정 머리말 글자가 바뀔 때) 요약도 따라 갱신 */
+    try{
+      var mo = new MutationObserver(function(){ paintB(); paintE(); });
+      ["resultlineB", "evSub"].forEach(function(id){
+        var n = $(id);
+        if(n) mo.observe(n, {childList: true, characterData: true, subtree: true});
+      });
+    }catch(e){ /* 구형 브라우저: 아래 첫 그림만 */ }
+
+    paintB(); paintE();
+  })();
 })();
 </script>
 </body>
