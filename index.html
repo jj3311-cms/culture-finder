@@ -1739,7 +1739,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <section class="controls" aria-label="시설 검색">
         <div class="search">
           <span class="mag" aria-hidden="true">⌕</span>
-          <input id="qB" type="search" autocomplete="off" placeholder="기관명 · 동 이름 · 주소 · 무료 · 초성(ㅈㅈ)" aria-label="키워드 검색 — 초성 가능">
+          <input id="qB" type="search" autocomplete="off" placeholder="시설명 · 초성(ㅈㅈ)" aria-label="시설명 검색 — 초성 가능">
           <span class="q-cnt" id="qCntB" aria-live="polite"></span>
           <button class="clear" id="clearQB" type="button" aria-label="검색어 지우기">✕</button>
         </div>
@@ -1822,7 +1822,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
           <div class="adv" id="advE" hidden>
           <div class="search ev-search">
             <span class="mag" aria-hidden="true">⌕</span>
-            <input id="evQ" type="search" autocomplete="off" placeholder="작품 · 기관 이름 · 초성(ㅈㅈ)" aria-label="전시·공연 검색 — 초성 가능">
+            <input id="evQ" type="search" autocomplete="off" placeholder="행사명 · 시설명 · 초성(ㅈㅈ)" aria-label="전시·공연명·시설명 검색 — 초성 가능">
           </div>
           <div class="row-label">유형</div>
           <button type="button" class="all-btn all-filter" id="evKindAll" aria-pressed="true" aria-label="전시·공연을 가리지 않고 전체 보기">
@@ -1854,7 +1854,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         </div>
         <div class="search">
           <span class="mag" aria-hidden="true">⌕</span>
-          <input id="qA" type="search" autocomplete="off" placeholder="기관명 · 지역 · 무료 · 야간 · 초성(ㅈㅈ)" aria-label="키워드 검색 — 초성 가능">
+          <input id="qA" type="search" autocomplete="off" placeholder="시설명 · 초성(ㅈㅈ)" aria-label="시설명 검색 — 초성 가능">
           <span class="q-cnt" id="qCntA" aria-live="polite"></span>
           <button class="clear" id="clearQA" type="button" aria-label="검색어 지우기">✕</button>
         </div>
@@ -1935,7 +1935,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.4 · 2026.12.12</p>
+    <p class="foot-ver">v1.5 · 2026.12.12</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2000,7 +2000,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         <div id="cfVenueTools" hidden>
           <div class="cf-search">
             <span class="mag" aria-hidden="true">⌕</span>
-            <input type="search" id="cfVenueQ" autocomplete="off" placeholder="시설·공연장 이름으로 찾기" aria-label="시설·공연장 이름 검색">
+            <input type="search" id="cfVenueQ" autocomplete="off" placeholder="시설·공연장 이름 · 초성(ㅈㅈ)" aria-label="시설·공연장 이름 검색">
           </div>
           <div class="chips cf-venues" id="cfVenueChips" role="group" aria-label="시설·공연장 선택"></div>
           <p class="cf-venue-count" id="cfVenueCount"></p>
@@ -3076,18 +3076,12 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   }
 
   /* ── 전국 시설: 필터·렌더 ─────────────────────────────── */
+  /* v1.5 (2026-12-12) — 검색어는 **시설명만** 본다(모석 님 지시: “시설명만 일치하고 주소 등은 제외”).
+     예전에는 주소·전화·운영시간·설명·메모·전시명까지 색인에 넣어서, ‘지수’를 찾으면
+     주소 ‘삼지수변공원’이 걸려 엉뚱한 시설이 함께 나왔다. 지역은 위 시·도·시·군·구 버튼으로 고른다. */
   function haystack(rec){
     if(rec._h) return rec._h;
-    var parts = [rec.name, rec.dbName || "", rec.sido, rec.sigungu, rec.addr, rec.tel, rec.hoursText, rec.nightText,
-      rec.closedText, rec.fee, rec.founder, rec.parent, TYPE_LABEL[rec.type]];
-    if(rec.cur){
-      parts.push(rec.cur.district, rec.cur.note);
-      (rec.cur.ev||[]).forEach(function(e){ parts.push(e[0], e[1], e[2]); });
-    }
-    (EV_BY_KEY[rec.key] || []).forEach(function(e){ parts.push(e.title, e.kind, e.place); });
-    if(rec.free === 1) parts.push("무료");
-    if(rec.free === 0) parts.push("무료미상");
-    if(rec.ncode === 1) parts.push("야간 야간개관");
+    var parts = [rec.name, rec.dbName || ""];          // 이름과 DB 표기 이름(같은 시설의 다른 표기)만
     rec._h = parts.join(" ").toLowerCase();
     return rec._h;
   }
@@ -3097,14 +3091,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       .replace(/(전라북도|전북특별자치도)/g,"전북").replace(/전라남도/g,"전남")
       .replace(/\s+/g,"");
   }
-  var SIDO_ALIAS = {"전남광주":1,"전남광주통합특별시":1,"광주특별시":1};   // 통합 시·도 이름·약칭
   function matchText(rec, q){
-    if(SIDO_ALIAS[q]) return sidoGroupOf(rec) === "전남광주";
     var fq = foldQ(q);
-    if(foldQ(haystack(rec)).indexOf(fq) !== -1) return true;          // 완성형·영문은 지금 그대로
+    if(foldQ(haystack(rec)).indexOf(fq) !== -1) return true;          // 완성형·영문
     if(!hasChosung(fq)) return false;
     return chosungOf(chosungHay(rec)).indexOf(chosungOf(fq)) !== -1;  // v1.3 초성 검색
   }
+  /* ‘무료’·‘야간’은 이름이 아니라 조건 낱말이라 그대로 살려 둔다(주소·설명과 무관한 지름길) */
   function matchQuery(rec, q){
     if(q === "무료") return rec.free === 1;
     if(q === "야간" || q === "야간개관") return rec.ncode === 1;
@@ -3163,7 +3156,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     if(!list.length){
       var em = el("div", "empty");
       em.appendChild(el("strong", null, "조건에 맞는 시설이 없어요"));
-      em.appendChild(document.createTextNode(q ? "‘" + S.q.trim() + "’ 검색 결과가 없습니다. 동 이름이나 기관명 일부로 다시 찾아보세요."
+      em.appendChild(document.createTextNode(q ? "‘" + S.q.trim() + "’ 검색 결과가 없습니다. 시설명 일부(나 초성)로 다시 찾아보세요."
         : "지역을 바꾸거나 조건을 풀어 보세요."));
       grid.appendChild(em);
     } else {
@@ -3689,7 +3682,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       if(!evInPeriod(e, p)) return false;
       if(dayStr && evClosedOnDay(e, dayStr) && !keepClosed) return false;   // 그날 휴관인 시설의 전시는 뺀다
       if(sido !== "전국" && evSidoShort(e) !== sido) return false;
-      if(q && !foldMatch(foldQ(e.title + "|" + e.venue_name + "|" + (e.place || "")), foldQ(q))) return false;   // v1.3 초성
+      if(q && !foldMatch(foldQ(e.title + "|" + e.venue_name), foldQ(q))) return false;   // v1.5 — 행사명·시설명만(장소·주소 제외)
       return true;
     });
   }
@@ -5579,8 +5572,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   }
 
   /* ── 한글 초성 검색 (v1.3 추가 요청) ─────────────────────────────
-     검색어에 자음(ㄱ~ㅎ)이 들어 있으면 시설명·작품명·지역·장소의 음절에서
-     초성을 뽑아((코드-0xAC00)/588) 부분 문자열로 맞춘다.
+     검색어에 자음(ㄱ~ㅎ)이 들어 있으면 시설명(일정 탭은 행사명·시설명)의 음절에서
+     초성을 뽑아((코드-0xAC00)/588) 부분 문자열로 맞춘다. v1.5(2026-12-12)부터 주소·설명은 대상이 아니다.
        ㅈㅈ → 진주·제주 · ㅎㅇㅂㅁㄱ → (국립)해양박물관 · ㅇㅅㅇㅈㄷ → 예술의전당
      완성형·영문은 지금처럼 먼저 그대로 맞춰 보고, 안 될 때만 초성으로 한 번 더 본다. */
   var CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
@@ -5593,19 +5586,11 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     }
     return out;
   }
-  /* 초성 검색은 이름·지역·주소·전시명만 본다(전화·운영시간·휴관 문구는 빼서 ‘지정공휴일’ 같은
-     잡음이 걸리지 않게). 완성형·영문 검색은 기존 haystack 그대로다. */
+  /* 초성도 **시설명만** 본다(v1.5, 2026-12-12) — 완성형·영문 검색(haystack)과 같은 대상이다.
+     예전에는 지역·주소·전시명까지 넣어서 주소 글자의 초성이 엉뚱한 시설을 끌어왔다. */
   function chosungHay(rec){
     if(rec._hc) return rec._hc;
-    var parts = [rec.name, rec.dbName || "", rec.sido, rec.sigungu, rec.addr, TYPE_LABEL[rec.type]];
-    if(rec.cur){
-      parts.push(rec.cur.district);
-      (rec.cur.ev || []).forEach(function(e){ parts.push(e[0], e[2]); });
-    }
-    /* v1.3 보완(2026-12-12) — 전시 ‘장소(place)’는 초성 대상에서 뺀다.
-       장소 문구까지 보면 “중국 상하이 박물관 동관”이 ㅎㅇㅂㅁㄱ에 걸려 국립경주박물관이
-       국립해양박물관보다 위에 뜨는 잡음이 생긴다. 완성형·영문 검색(haystack)은 그대로다. */
-    (EV_BY_KEY[rec.key] || []).forEach(function(e){ parts.push(e.title); });
+    var parts = [rec.name, rec.dbName || ""];
     rec._hc = foldQ(parts.join(" "));
     return rec._hc;
   }
