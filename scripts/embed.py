@@ -177,18 +177,38 @@ def verify(src, out, events, hot, expected_meta):
             fail("핫토픽 탭 틀(%s)이 바뀌었습니다(중단)" % mk)
 
 
+def in_comment(src, idx):
+    """idx가 주석(<!-- … -->) 안인지."""
+    start = src.rfind("<!--", 0, idx)
+    return start != -1 and start > src.rfind("-->", 0, idx)
+
+
 def set_element_text(src, element_id, value):
-    """id가 붙은 요소의 안쪽 글자만 바꾼다(태그 밖 글자는 그대로). 요소가 없으면 KeyError."""
+    """id가 붙은 요소의 안쪽 글자만 바꾼다(태그 밖 글자는 그대로). 요소가 없으면 KeyError.
+
+    같은 글자가 주석이나 본문 글자 속에 먼저 나와도 그리로 쓰지 않는다 —
+    id가 여는 태그(<…>) 안에 있을 때만 그 요소로 인정한다.
+    """
     marker = 'id="%s"' % element_id
-    i = src.find(marker)
-    if i < 0:
-        raise KeyError(element_id)
-    gt = src.index(">", i)
-    lt = src.index("<", gt)
-    inner = src[gt + 1:lt]
-    if "<" in inner:
-        raise ValueError("%s 안에 다른 태그가 있습니다" % element_id)
-    return src[:gt + 1] + value + src[lt:]
+    pos = 0
+    while True:
+        i = src.find(marker, pos)
+        if i < 0:
+            raise KeyError(element_id)
+        pos = i + 1
+        if in_comment(src, i):
+            continue
+        lt = src.rfind("<", 0, i)                    # 여는 태그의 시작
+        if lt < 0 or src.find(">", lt, i) != -1:      # 태그 밖 글자 속의 같은 글자
+            continue
+        gt = src.find(">", i)                        # 여는 태그의 끝
+        lt2 = src.find("<", gt)
+        if gt < 0 or lt2 < 0:
+            raise ValueError("%s 요소의 끝을 찾지 못했습니다" % element_id)
+        inner = src[gt + 1:lt2]
+        if "<" in inner:
+            raise ValueError("%s 안에 다른 태그가 있습니다" % element_id)
+        return src[:gt + 1] + value + src[lt2:]
 
 
 def facilities_of(html):
