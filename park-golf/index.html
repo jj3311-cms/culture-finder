@@ -99,7 +99,16 @@ h1 em{font-style:normal;color:var(--green)}
 }
 .row-label{font-size:11px;font-weight:800;color:#8A8D92;letter-spacing:.04em;margin:11px 2px 5px}
 .row-label span{font-weight:400;color:#A9A49A;letter-spacing:0}
-.row-label .mini{float:right;font-weight:700;color:var(--green);cursor:pointer;background:none;border:0;font-size:11px;font-family:inherit;padding:0}
+.all-btn{appearance:none;width:100%;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;min-height:42px;margin:0 0 6px;
+  color:#3D424B;text-align:left}
+.all-btn .ab-t{font-weight:800;font-size:13.2px}
+.all-btn .ab-n{font-weight:700;font-size:11.6px;color:#8C8275}
+.all-btn .ab-ck{margin-left:auto;font-weight:800;font-size:11px;color:var(--green);visibility:hidden}
+.all-btn:hover{border-color:var(--green)}
+.all-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#F2F7F3}
+.all-btn[aria-pressed="true"] .ab-n{color:#CBE0D3}
+.all-btn[aria-pressed="true"] .ab-ck{color:#EAF4EE;visibility:visible}
 
 .sido-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 @media(min-width:560px){.sido-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -274,7 +283,10 @@ footer .foot-ver{margin:9px 0 0;font-size:11px;line-height:1.5;color:#A2988A;let
       <span aria-hidden="true">🗺️</span><span class="rt-tx" id="regionTx">지역으로 찾기</span><span class="rt-chev" aria-hidden="true">▼</span>
     </button>
     <div class="region-box" id="regionBox" data-open="1">
-      <div class="row-label">시·도 <span>— 큰 지역부터 고르세요</span><button type="button" class="mini" id="sidoAllBtn" hidden>전체</button></div>
+      <div class="row-label">시·도 <span>— 큰 지역부터 고르세요</span></div>
+      <button type="button" class="all-btn" id="sidoAllBtn" aria-pressed="true" aria-label="지역 조건 없이 전국 전체 구장 보기">
+        <span aria-hidden="true">🗺️</span><b class="ab-t">전체</b><span class="ab-n" id="sidoAllN">703곳</span><span class="ab-ck" aria-hidden="true">✓ 전체 보는 중</span>
+      </button>
       <div class="sido-grid" id="sidoGrid" role="group" aria-label="시·도 선택"></div>
 
       <div id="sigunguWrap" hidden>
@@ -537,7 +549,8 @@ function renderSido(){
     return '<button type="button" class="sido" data-sido="'+s+'" aria-pressed="'+(S.sido===s)+'">'+
       '<b>'+SIDO_SHORT[s]+'</b><span>'+(n ? n+"곳" : "—")+'</span></button>';
   }).join("");
-  $("sidoAllBtn").hidden = !S.sido;
+  $("sidoAllBtn").setAttribute("aria-pressed", String(!S.sido));
+  $("sidoAllN").textContent = DATA.length.toLocaleString("ko-KR") + "곳";
 }
 
 function renderSigungu(){
