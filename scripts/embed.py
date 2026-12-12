@@ -14,12 +14,22 @@
   하나라도 어긋나면 파일을 쓰지 않고 실패한다(깨진 페이지를 올리지 않기 위해서).
 - hot_topics.json 이 없으면 HOT_TOPICS_EMB 는 손대지 않는다(화면에 있던 목록 유지).
 
-사용: python3 scripts/embed.py [index.html] [events_cache.json]
+대문 페이지(hub/index.html)의 1호(전시·공연 찾기) 숫자도 같이 맞춘다.
+  시설 수는 index.html의 시설 DB(전국 시설 + DB에 없는 큐레이션 분관)를 화면과 같은
+  방식으로 세고, 전시·공연 건수는 이번에 심은 일정 수를 쓴다. 자리(id)를 못 찾으면
+  대문은 건드리지 않고 경고만 남긴다 — 대문 모양이 바뀌었다고 매일 갱신을 막지 않는다.
+  GitHub Actions에서는 바뀐 대문 파일을 git add해, 워크플로가 index.html·events_cache.json을
+  커밋할 때 대문도 같은 커밋에 실리게 한다(워크플로 파일은 App 권한상 건드리지 않는다).
+
+사용: python3 scripts/embed.py [index.html] [events_cache.json] [hub/index.html]
 """
 import datetime
 import json
 import os
+import subprocess
 import sys
+
+HUB_IDS = ("hubFacilities", "hubEvents", "hubTagFacilities", "hubTagEvents", "hubBasis")   # 대문 1호 카드의 숫자 자리
 
 try:
     from culture_normalize import normalize as normalize_events, adjustments_of
@@ -167,11 +177,114 @@ def verify(src, out, events, hot, expected_meta):
             fail("핫토픽 탭 틀(%s)이 바뀌었습니다(중단)" % mk)
 
 
+def set_element_text(src, element_id, value):
+    """id가 붙은 요소의 안쪽 글자만 바꾼다(태그 밖 글자는 그대로). 요소가 없으면 KeyError."""
+    marker = 'id="%s"' % element_id
+    i = src.find(marker)
+    if i < 0:
+        raise KeyError(element_id)
+    gt = src.index(">", i)
+    lt = src.index("<", gt)
+    inner = src[gt + 1:lt]
+    if "<" in inner:
+        raise ValueError("%s 안에 다른 태그가 있습니다" % element_id)
+    return src[:gt + 1] + value + src[lt:]
+
+
+def facilities_of(html):
+    """index.html의 시설 수 — 화면이 세는 방식과 같다: 전국 시설 DB + DB에 없는 큐레이션 분관."""
+    try:
+        i = html.index("var DB = ")
+        j = html.index("var CUR = ", i)
+        db = json.loads(html[i + len("var DB = "):j].strip().rstrip(";").strip())
+        k = j + len("var CUR = ")
+        cur = json.loads(html[k:html.index("];", k) + 1])
+    except (ValueError, json.JSONDecodeError) as e:
+        raise ValueError("시설 DB를 읽지 못했습니다: %s" % e)
+    if not isinstance(db, list) or not isinstance(cur, list):
+        raise ValueError("시설 DB 형식이 아닙니다")
+    return len(db) + sum(1 for c in cur if isinstance(c, dict) and not c.get("db"))
+
+
+def hub_values(index_html, events, meta):
+    """대문 1호 카드에 넣을 숫자 글자들."""
+    facilities = facilities_of(index_html)
+    n = len(events)
+    day = str(meta.get("generated_at") or "")[:10]
+    basis = "매일 새벽 자동 갱신 — 오늘·이번 주·지역·유형별로"
+    if len(day) == 10:
+        basis = "매일 새벽 자동 갱신(자료 기준 %s) — 오늘·이번 주·지역·유형별로" % day.replace("-", ".")
+    return {"hubFacilities": "{:,}곳".format(facilities),
+            "hubEvents": "{:,}건".format(n),
+            "hubTagFacilities": "시설 {:,}곳".format(facilities),
+            "hubTagEvents": "전시·공연 {:,}건".format(n),
+            "hubBasis": basis}, facilities, n, day if len(day) == 10 else "?"
+
+
+def stage_for_actions(hub_path, root):
+    """GitHub Actions에서는 대문 파일도 같은 커밋에 실리게 미리 stage한다.
+
+    워크플로의 커밋 단계는 index.html·events_cache.json만 add하므로(워크플로 파일은
+    GitHub App 권한상 손대지 않는다), 대문은 여기서 stage해 두면 그 커밋에 같이 올라간다.
+    로컬 실행에서는 아무것도 하지 않는다.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    rel = os.path.relpath(hub_path, root)
+    rc = subprocess.call(["git", "add", "--", rel], cwd=root)
+    if rc == 0:
+        print("· 대문 파일 stage함(Actions 커밋에 같이 올라감): %s" % rel)
+    else:
+        print("::warning::대문 파일을 stage하지 못했습니다(git add %s) — 다음 실행 때 다시 시도합니다" % rel)
+
+
+def sync_hub(hub_path, index_html, events, meta, root=None):
+    """대문 1호 카드 숫자를 이번 수집분에 맞춘다. 실패는 경고만 — index.html 갱신을 막지 않는다."""
+    if not os.path.exists(hub_path):
+        print("· 대문 없음 → 건너뜀: %s" % hub_path)
+        return False
+    values, facilities, n, day = hub_values(index_html, events, meta)
+    src = open(hub_path, encoding="utf-8").read()
+    try:
+        out = src
+        for key in HUB_IDS:
+            out = set_element_text(out, key, values[key])
+        same = set_element_text(src, HUB_IDS[0], "\x00")
+        for key in HUB_IDS[1:]:
+            same = set_element_text(same, key, "\x00")
+        got = set_element_text(out, HUB_IDS[0], "\x00")
+        for key in HUB_IDS[1:]:
+            got = set_element_text(got, key, "\x00")
+    except (KeyError, ValueError) as e:
+        print("::warning::대문 1호 숫자 자리(%s)를 찾지 못해 대문은 그대로 둡니다" % e)
+        return False
+    if same != got:
+        print("::warning::대문에서 숫자 자리 밖의 글자가 달라져 대문은 그대로 둡니다")
+        return False
+    summary = "시설 {:,}곳 · 전시·공연 {:,}건 · 자료 기준 {}".format(facilities, n, day)
+    if out == src:
+        print("· 대문 1호 숫자 그대로: %s" % summary)
+        return False
+    tmp = hub_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(out)
+    if open(tmp, encoding="utf-8").read() != out:
+        os.remove(tmp)
+        print("::warning::대문 사본을 다시 읽었더니 내용이 달라졌습니다(중단)")
+        return False
+    os.replace(tmp, hub_path)
+    print("· 대문 1호 숫자 갱신: %s" % summary)
+    if root:
+        stage_for_actions(hub_path, root)
+    return True
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
     html_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "index.html")
     data_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "events_cache.json")
+    hub_path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(root, "hub", "index.html")
     hot_path = os.path.join(here, "hot_topics.json")
 
     cache = load_cache(data_path)
@@ -219,6 +332,8 @@ def main():
             pass
         raise
     os.replace(tmp, html_path)
+
+    sync_hub(hub_path, out, events, meta, root=root)
 
     print("임베드 완료 · %s · %d건 · %.1f KB"
           % (html_path, len(events), os.path.getsize(html_path) / 1024))
