@@ -3,10 +3,12 @@
 """전시·공연 데이터를 새로 모아 index.html을 갱신한다 — GitHub Actions용 한 번 실행 스크립트.
 
 하는 일
-  1) scripts/fetch_culture_events.py 로 공식 출처 24곳(KOPIS·문화공공데이터광장·MMCA·ACC·국립중앙박물관·세종문화회관 …
-     2026-12-12 추가: 호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산)를
+  1) scripts/fetch_culture_events.py 로 공식 출처 34곳(KOPIS·문화공공데이터광장·MMCA·ACC·국립중앙박물관·세종문화회관 …
+     2026-12-12 추가: 호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산,
+     그리고 일민·아트선재·아르코·세계문자·항공·민속(본관+파주)·소마·백남준·경기도·환기 10곳)를
      새로 수집해 events_cache.json 을 만든다. 수집기가 수집 직후 지방 국립박물관 13곳
-     (`(가제)` 사본 병합·공식 날짜 보정, scripts/dedup_national_museums.py)을 처리한다.
+     (`(가제)` 사본 병합·공식 날짜 보정, scripts/dedup_national_museums.py)과 2순위 전시관 10곳의
+     API 사본 중복(scripts/fetch_extra_museums_tier2.py `merge_tier2_duplicates()`)을 처리한다.
   2) 포스터가 비어 있는 전시 중 공식 페이지에서 확인해 둔 대체 이미지(scripts/poster_fallback.json)를 채운다.
   3) scripts/embed.py 로 index.html 의 EVENTS_EMB·EVENTS_META 두 줄만 바꿔 심는다.
      화면(기간 `오늘/이번 주말/전체`·유형 `전체/전시/공연` 버튼, 포스터, 설명, 마감 D-n, 전남광주 통합,

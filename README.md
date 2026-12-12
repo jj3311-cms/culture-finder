@@ -13,8 +13,8 @@ https://jj3311-cms.github.io/culture-finder/
 
 `.github/workflows/update-culture.yml`(= `ci/update-culture.yml`) 이 매일 한국시간 05:00 에 아래를 실행한다.
 
-1. `scripts/fetch_culture_events.py` — 24개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관 · **호암미술관 · 대림미술관/디뮤지엄/D PUBLIC PROJECT · 뮤지엄산**)를 새로 수집해 `events_cache.json` 생성
-   수집 직후 `scripts/dedup_national_museums.py`로 지방 국립박물관 13곳의 `(가제)` 사본·날짜를 보정한다(아래 항목).
+1. `scripts/fetch_culture_events.py` — 34개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관 · **호암미술관 · 대림미술관/디뮤지엄/D PUBLIC PROJECT · 뮤지엄산** · **일민·아트선재·아르코·국립세계문자·국립항공·국립민속(본관+파주)·소마·백남준·경기도·환기**)를 새로 수집해 `events_cache.json` 생성
+   수집 직후 `scripts/dedup_national_museums.py`로 지방 국립박물관 13곳의 `(가제)` 사본·날짜를 보정하고, `scripts/fetch_extra_museums_tier2.py`의 `merge_tier2_duplicates()`로 2순위 전시관의 API 사본 중복을 정리한다(아래 항목).
 2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음
 3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 교체(화면·스크립트·스타일은 그대로)
 4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영)
@@ -146,6 +146,27 @@ python3 scripts/test_pipeline_fix.py            # 오프라인 21건(모듈·통
 python3 scripts/test_pipeline_fix.py --live     # 실제 API 3곳도 함께 확인
 python3 scripts/fetch_extra_museums.py --dry-run            # 3곳만 따로 수집해 보기
 python3 scripts/dedup_national_museums.py --events events_cache.json   # 보정 내역만 보기(dry-run)
+```
+
+### 2순위 정적 HTML 전시관 10곳 (`fetch_extra_museums_tier2.py`)
+
+2026-12-12 통합. 일민미술관 · 아트선재센터 · 아르코미술관 · 국립세계문자박물관 · 국립항공박물관 ·
+국립민속박물관(본관+파주관) · 소마미술관 · 백남준아트센터 · 경기도미술관 · 환기미술관의 공식 홈페이지
+목록을 읽어 전시 레코드를 만든다(`requests` 없이 `urllib`만 · 사이트당 1~2회 · 상세는 진행 전시 수만큼).
+
+- `SOURCES`에서 **정부 공공 API보다 앞**에 둔다(공식 기록이 남게).
+- `merge_tier2_duplicates()`를 `dedupe()` **앞**에서 돌려, 같은 전시가 API에도 있으면 공식 기록을 남기고
+  API 사본의 빈 칸(`fee`·`place`·`gps` 등)만 옮긴 뒤 사본을 지운다. 회차만 다른 전시(하이라이트 I/II)를
+  합치지 않도록 숫자·로마숫자 가드를 두고, `VENUE_ALIAS`(세계문자박물관 ← 한글박물관)는 공식 확인한 짝만 적는다.
+- 수집 22건 · 상세·포스터 URL 44건 전부 HTTP 200(2026-12-12 실측). 중복 9쌍 병합 — 내역은 캐시 `tier2_fix`.
+- 상설 《멈춰서서》(경기도미술관)는 기본 제외(`--keep-permanent`로 포함). 민속 파주관은 총람에 자체 ID가 없어
+  `facility_id=null` + 파주 주소로 둔다.
+
+```bash
+python3 scripts/test_tier2_museums.py           # 오프라인 30건 (fixtures/ · 네트워크 불필요)
+python3 scripts/test_tier2_museums.py --live    # 실제 10곳 + URL 200까지 31건(약 70초)
+python3 scripts/fetch_extra_museums_tier2.py --dry-run            # 10곳만 따로 수집해 보기
+python3 scripts/fetch_extra_museums_tier2.py --compare events_cache.json   # 기존과 겹치는 전시 보고
 ```
 
 ### 손으로 돌려 보기

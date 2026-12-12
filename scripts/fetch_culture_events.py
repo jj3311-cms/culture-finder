@@ -84,6 +84,11 @@ try:
 except ImportError:                              # 새 모듈이 없어도 기존 수집은 계속된다
     _EXTRA_SOURCES = []
 try:
+    from fetch_extra_museums_tier2 import (                        # noqa: E402
+        TIER2_SOURCES as _TIER2_SOURCES, merge_tier2_duplicates as _merge_tier2_duplicates)
+except ImportError:                              # 2순위 모듈이 없어도 기존 수집은 계속된다
+    _TIER2_SOURCES, _merge_tier2_duplicates = [], None
+try:
     from dedup_national_museums import fix_national_museum_events     # noqa: E402
 except ImportError:                              # 보정 모듈을 빼고 돌려도 수집은 계속되게
     fix_national_museum_events = None
@@ -1936,7 +1941,7 @@ SOURCES = [
     #   호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산.
     #   아래 정부 공공 API보다 **먼저** 둔다 — 같은 전시가 API에도 있을 때 기관 공식 기록이
     #   남고 API 쪽 빈 칸만 채워지게 하기 위해서다(위 공식 홈페이지 출처와 같은 이유).
-] + _EXTRA_SOURCES + [
+] + _EXTRA_SOURCES + _TIER2_SOURCES + [
     # ── 정부 공공 API ────────────────────────────
     ("kopis", "KOPIS 공연예술통합전산망", "http://www.kopis.or.kr/", collect_kopis),
     ("culture", "문화공공데이터광장 전시정보", "https://www.culture.go.kr/data/", collect_culture),
@@ -2180,7 +2185,8 @@ def main():
     ap.add_argument("--only", default="",
                     help="쉼표로 출처 지정 (mmca,nmk,acc,sejong,kopis,culture,"
                          "sema,sac,leeum,apma,daegu,busanart,bmoca,jeju,daejeon,gwangju,jeonbuk,"
-                         "kansong,kansong-seoul,hoam,daelim,museumsan)")
+                         "kansong,kansong-seoul,hoam,daelim,museumsan,"
+                         "ilmin,artsonje,arko,mow,aviation,nfm,soma,njp,gmoma,whanki)")
     ap.add_argument("--days", type=int, default=120, help="오늘부터 며칠 뒤까지 수집할지 (기본 120)")
     ap.add_argument("--keep-old-days", type=int, default=14, help="끝난 지 며칠 지난 항목까지 남길지 (기본 14)")
     ap.add_argument("--dry-run", action="store_true", help="파일을 쓰지 않고 결과만 요약")
@@ -2273,6 +2279,24 @@ def main():
         except Exception as e:                 # noqa: BLE001 — 보정 실패로 수집 전체를 멈추지 않는다
             print("::warning::국립박물관 보정을 건너뜁니다: %s" % e)
 
+    # ── 2순위 전시관 중복 정리 — dedupe() **앞**에 둔다 (2026-12-12 추가) ────────────
+    #  일민·아트선재·아르코·세계문자·항공·민속·소마·백남준·경기도·환기의 공식 기록이
+    #  열린데이터·문화정보 API의 같은 전시와 겹치면(dedupe()는 id·제목이 같을 때만 합친다),
+    #  공식 기록을 남기고 API 사본의 빈 칸(fee·place·gps 등)만 옮겨 담은 뒤 사본을 지운다.
+    #  실패해도 수집은 계속된다(그때는 사본이 한 건씩 더 보일 뿐이다).
+    tier2_fix = None
+    if _merge_tier2_duplicates is None:
+        print("::warning::fetch_extra_museums_tier2.py가 없어 2순위 중복 정리를 건너뜁니다")
+    else:
+        try:
+            all_events, trep = _merge_tier2_duplicates(all_events, verbose=args.verbose)
+            tier2_fix = {"merged": trep["count"], "removed": trep["removed"],
+                         "pairs": [{"kept": p["new"], "dropped": p["existing"],
+                                    "similarity": p["similarity"]} for p in trep["pairs"]]}
+            print("2순위 중복 정리: %d쌍 병합(기존 %d건 흡수)" % (trep["count"], trep["count"]))
+        except Exception as e:                 # noqa: BLE001 — 중복 정리 실패로 수집을 멈추지 않는다
+            print("::warning::2순위 중복 정리를 건너뜁니다: %s" % e)
+
     # 정리: 기간 없는 항목 제외, 오래 끝난 항목 제거, 중복 병합
     cutoff = (dt.date.today() - dt.timedelta(days=args.keep_old_days)).isoformat()
     cleaned = [e for e in dedupe(all_events)
@@ -2315,6 +2339,7 @@ def main():
         "sources": status,
         "adjustments": cleanup,
         "national_fix": national_fix,       # 국립박물관 13곳 보정 건수(화면에는 쓰지 않는 기록)
+        "tier2_fix": tier2_fix,             # 2순위 전시관 중복 정리 내역(같은 이유로 기록만 남김)
         "events": cleaned,
     }
 
