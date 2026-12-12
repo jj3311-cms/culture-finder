@@ -1758,7 +1758,10 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
         <div id="sigunguWrap" hidden>
           <div class="row-label">시·군·구 <span id="sigunguHint">— 자기 동네를 고르면 바로 결과</span></div>
-          <div class="chips" id="sigunguChips" role="group" aria-label="시·군·구 선택"></div>
+          <button type="button" class="all-btn all-filter" id="sigunguAll" aria-pressed="true" aria-label="시·군·구를 가리지 않고 고른 시·도 전체 보기">
+            <b class="ab-t">전체</b><span class="ab-ck" aria-hidden="true">✓ 전체 보는 중</span>
+          </button>
+          <div class="chips gridf gridf3" id="sigunguChips" role="group" aria-label="시·군·구 선택"></div>
         </div>
 
         <div class="row-label">유형</div>
@@ -2963,11 +2966,11 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       if(ra !== rb) return ra - rb;                    // 전남광주: 시(5) → 구(5) → 군(17) 공식 순서
       return a.localeCompare(b, "ko");                 // 다른 시·도/同순서는 가나다순
     });
-    var allBtn = el("button", "chip", "전체");
-    allBtn.type = "button";
-    allBtn.setAttribute("aria-pressed", S.sigungu === "" ? "true" : "false");
-    allBtn.addEventListener("click", function(){ S.sigungu = ""; S.page = 1; trackEvent("filter_click", {filter: "sigungu", value: "전체", tab: "all"}); renderAll(); });
-    box.appendChild(allBtn);
+    var allBtn = $("sigunguAll");
+    if(allBtn){
+      allBtn.setAttribute("aria-pressed", S.sigungu === "" ? "true" : "false");
+      allBtn.setAttribute("aria-label", (SIDO_FULL[S.sido] || S.sido) + " 시·군·구 전체 보기");
+    }
     names.forEach(function(nm){
       var b = el("button", "chip", nm);
       b.type = "button";
@@ -5071,6 +5074,11 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   });
 
   /* ── 유형·조건·기간 ‘전체’ 버튼 — 필터를 한 번에 풀어 전체로 돌아온다 ── */
+  var sigunguAllBtn = $("sigunguAll");
+  if(sigunguAllBtn) sigunguAllBtn.addEventListener("click", function(){
+    S.sigungu = ""; S.page = 1; trackEvent("filter_click", {filter: "sigungu", value: "전체", tab: "all"});
+    renderAll();
+  });
   var typeAllB = $("typeAllB");
   if(typeAllB) typeAllB.addEventListener("click", function(){
     S.type = "전체"; S.page = 1; trackEvent("filter_click", {filter: "type", value: "전체", tab: "all"});
