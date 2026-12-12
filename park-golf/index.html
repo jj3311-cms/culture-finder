@@ -284,7 +284,7 @@ footer .foot-ver{margin:9px 0 0;font-size:11px;line-height:1.5;color:#A2988A;let
   <section class="panel" aria-label="검색 조건">
     <div class="search">
       <span class="mag" aria-hidden="true">🔍</span>
-      <input id="q" type="search" autocomplete="off" placeholder="구장명 · 지역 · 주소 · 초성(ㅎㅁ)" aria-label="구장 검색 — 초성 가능">
+      <input id="q" type="search" autocomplete="off" placeholder="구장명 · 초성(ㅈㅅ)" aria-label="구장명 검색 — 초성 가능">
       <span class="q-cnt" id="qCnt" aria-live="polite"></span>
       <button class="clear" id="clearQ" type="button" aria-label="검색어 지우기">✕</button>
     </div>
@@ -433,11 +433,13 @@ function chosungOf(v){
 }
 function fold(s){ return String(s||"").toLowerCase().replace(/\s+/g,""); }
 
-/* 각 구장의 검색용 문자열 — 이름·지역·주소만 (전화·시간 문구는 넣지 않는다) */
+/* 각 구장의 검색용 문자열 — 구장명(시설명)만.
+   주소·비고·지역은 검색창에서 제외한다(주소 속 지명이 엉뚱한 구장을 끌어오지 않도록).
+   지역은 시·도·시·군·구 필터에서 고른다. */
 DATA.forEach(function(r){
-  r._hay = fold([r.name, r.sido_s, r.sigungu, r.addr].join(" "));
-  r._cho = chosungOf(fold([r.name, r.sido_s, r.sigungu, r.addr].join(" ")));
-  r._nm = fold(r.name);
+  r._hay = fold(r.name);
+  r._cho = chosungOf(fold(r.name));
+  r._nm = r._hay;
 });
 
 function matchRec(r, q){
@@ -448,14 +450,10 @@ function matchRec(r, q){
   return r._cho.indexOf(chosungOf(fq)) !== -1;
 }
 function choRank(r, q){
-  /* 초성 결과 정렬 — 이름에서 먼저 맞는 곳을 위로 */
+  /* 초성 결과 정렬 — 구장명에서 앞쪽에 맞는 곳을 위로 */
   var cq = chosungOf(fold(q)), nm = r.name || "";
   var i = chosungOf(nm).indexOf(cq);
-  if(i !== -1) return [0, i, nm.length];
-  i = chosungOf(fold(r.name + " " + (r.sigungu||""))).indexOf(cq);
-  if(i !== -1) return [1, i, nm.length];
-  i = r._cho.indexOf(cq);
-  return [2, i === -1 ? 999 : i, nm.length];
+  return [i === -1 ? 1 : 0, i === -1 ? 999 : i, nm.length];
 }
 
 /* ── 값 표시 도우미 ────────────────────────────────────────── */
