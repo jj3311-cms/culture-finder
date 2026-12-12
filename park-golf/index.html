@@ -73,7 +73,11 @@ h1 em{font-style:normal;color:var(--green)}
   padding:3px 8px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap}
 .q-cnt.on{display:inline-block}
 
-.quick{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 2px}
+/* 빠른 조건 6개 — 폭에 따라 2·3·6칸 고정 격자로 빈칸 없이 좌우 끝선을 맞춘다 */
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 2px}
+@media(min-width:561px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:901px){.quick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.quick .qk{width:100%;min-width:0;justify-content:center;text-align:center}
 .qk{appearance:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12.4px;font-weight:700;
   color:#4A4136;background:#fff;border:1px solid #DBCFB8;border-radius:999px;padding:7px 11px;cursor:pointer;
   min-height:34px;line-height:1.2;max-width:100%;min-width:0}
@@ -110,9 +114,9 @@ h1 em{font-style:normal;color:var(--green)}
 .all-btn[aria-pressed="true"] .ab-n{color:#CBE0D3}
 .all-btn[aria-pressed="true"] .ab-ck{color:#EAF4EE;visibility:visible}
 
+/* 시·도 16칸 — 4×4(폰)와 8×2(넓은 화면)만 쓴다. 16이 나누어떨어져 빈칸이 없다 */
 .sido-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-@media(min-width:560px){.sido-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(min-width:900px){.sido-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:700px){.sido-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .sido{appearance:none;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;
   border-radius:10px;padding:7px 2px;text-align:center;line-height:1.15;color:#3D424B;min-height:46px;min-width:0}
 .sido b{display:block;font-size:12.4px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -128,6 +132,21 @@ h1 em{font-style:normal;color:var(--green)}
 .chip:hover{border-color:var(--green)}
 .chip[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#FBF7EE;font-weight:700}
 .chip .n{opacity:.62;font-weight:700;margin-left:3px;font-size:10.5px}
+
+/* ‘전체’는 위 전체 폭 한 줄, 나머지 세부 버튼은 빈칸 없는 격자 — 전시·평생학습 검색기와 같은 규칙 */
+.all-btn.all-filter{min-height:40px;padding:7px 12px}
+.all-btn.all-filter .ab-t{font-size:13.2px}
+.chips.gridf{display:grid;gap:6px;align-items:stretch}
+.chips.gridf .chip{width:100%;min-width:0;display:inline-flex;align-items:center;justify-content:center;
+  text-align:center;white-space:normal;line-height:1.25;min-height:38px;padding:7px 6px;letter-spacing:-.01em}
+/* 시·군·구 — 화면 폭과 개수에 맞춰 3·4·6칸 중 고르고(JS), 마지막 줄에 남는 칸은
+   마지막 줄 버튼들이 나눠 메워 좌우 끝선이 맞는다 */
+.chips.sgg{grid-template-columns:repeat(var(--sggc,3),minmax(0,1fr))}
+@media(max-width:430px){
+  .chips.gridf{gap:5px}
+  .chips.gridf .chip{font-size:12.4px;padding:7px 4px}
+  .all-btn.all-filter{min-height:38px;padding:7px 11px}
+}
 
 .resultline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:9px 2px 0;
   font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
@@ -291,7 +310,10 @@ footer .foot-ver{margin:9px 0 0;font-size:11px;line-height:1.5;color:#A2988A;let
 
       <div id="sigunguWrap" hidden>
         <div class="row-label">시·군·구 <span id="sigunguHint">— 자기 동네를 고르면 바로 결과</span></div>
-        <div class="chips" id="sigunguChips" role="group" aria-label="시·군·구 선택"></div>
+        <button type="button" class="all-btn all-filter" id="sigunguAllBtn" aria-pressed="true" aria-label="시·군·구 조건 없이 이 시·도 전체 보기">
+          <b class="ab-t">전체</b><span class="ab-n" id="sigunguAllN">—</span><span class="ab-ck" aria-hidden="true">✓ 전체 보는 중</span>
+        </button>
+        <div class="chips gridf sgg" id="sigunguChips" role="group" aria-label="시·군·구 선택"></div>
       </div>
     </div>
 
@@ -556,23 +578,51 @@ function renderSido(){
 function renderSigungu(){
   var box = $("sigunguWrap");
   if(!S.sido){ box.hidden = true; $("sigunguChips").innerHTML = ""; return; }
-  var cnt = {};
+  var cnt = {}, total = 0;
   DATA.forEach(function(r){
     if(r.sido !== S.sido || !r.sigungu) return;
     cnt[r.sigungu] = (cnt[r.sigungu]||0) + 1;
+    total++;
   });
   var keys = Object.keys(cnt).sort(function(a,b){
     return cnt[b]-cnt[a] || a.localeCompare(b,"ko");
   });
   box.hidden = false;
   $("sigunguHint").textContent = "— " + SIDO_SHORT[S.sido] + " " + keys.length + "개 시·군·구";
-  $("sigunguChips").innerHTML =
-    '<button type="button" class="chip" data-sg="" aria-pressed="'+(S.sigungu==="")+'">전체 <span class="n">'+
-      Object.keys(cnt).reduce(function(a,k){return a+cnt[k];},0)+'</span></button>' +
-    keys.map(function(k){
+  /* ‘전체’는 위 전체 폭 한 줄로 빼고, 시·군·구 이름만 빈칸 없는 격자에 담는다 */
+  $("sigunguAllN").textContent = total.toLocaleString("ko-KR") + "곳";
+  $("sigunguAllBtn").setAttribute("aria-pressed", String(S.sigungu === ""));
+  $("sigunguChips").innerHTML = keys.map(function(k){
       return '<button type="button" class="chip" data-sg="'+esc(k)+'" aria-pressed="'+(S.sigungu===k)+'">'+
         esc(k)+' <span class="n">'+cnt[k]+'</span></button>';
     }).join("");
+  layoutSigungu();
+}
+
+/* 시·군·구 격자 — 화면 폭(3·4·6칸)과 개수에 맞춰 칸 수를 정하고,
+   마지막 줄에 남는 칸은 그 줄 버튼들이 나눠 메워 빈칸 없이 좌우 끝선을 맞춘다 */
+function sggCols(n, max){
+  if(n <= max) return Math.max(n, 1);
+  for(var c = max; c >= 3; c--) if(n % c === 0) return c;
+  var c = max;
+  if(c > 2 && n % c === 1) c -= 1;   /* 마지막 줄에 버튼 하나만 남는 모양은 피한다 */
+  return c;
+}
+function layoutSigungu(){
+  var box = $("sigunguChips");
+  if(!box) return;
+  var items = [].slice.call(box.children);
+  var n = items.length;
+  items.forEach(function(el){ el.style.gridColumn = ""; });
+  if(!n) return;
+  var c = sggCols(n, window.innerWidth < 560 ? 3 : (window.innerWidth < 900 ? 4 : 6));
+  box.style.setProperty("--sggc", c);
+  var r = n % c;
+  if(!r) return;
+  var base = Math.floor(c / r), extra = c - base * r;
+  for(var i = n - r; i < n; i++){
+    items[i].style.gridColumn = "span " + (base + (i - (n - r) < extra ? 1 : 0));
+  }
 }
 
 function renderResultLine(n){
@@ -794,6 +844,9 @@ $("regionToggle").addEventListener("click", function(){
   setRegionOpen(open);
 });
 $("sidoAllBtn").addEventListener("click", function(){ S.sido = ""; S.sigungu = ""; S.show = 30; render(); });
+$("sigunguAllBtn").addEventListener("click", function(){ S.sigungu = ""; S.show = 30; render(); });
+var sggRzT;
+window.addEventListener("resize", function(){ clearTimeout(sggRzT); sggRzT = setTimeout(layoutSigungu, 120); });
 $("moreBtn").addEventListener("click", function(){ S.show += 30; render(); });
 
 /* 조건 지우기 (결과 줄에서 위임) */
