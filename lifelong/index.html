@@ -551,12 +551,21 @@ function filteredCourse(){
 }
 
 /* ── 카드 ─────────────────────────────────────────────────── */
+function addrText(r){
+  var a = String(r[4] || "").trim();
+  if(!a) return "";
+  var full = /(특별시|광역시|특별자치도|특별자치시|도|시|군|구)\s/.test(a);
+  if(full) return a;
+  if(/(길|로|대로)\s*[0-9]*$/.test(a)) return "도로명 " + a;
+  return a;
+}
 function instCardHTML(i){
   var r = INST[i];
   var t = r[3] || 0;
   var region = sidoShort(r[1]) + (r[2] ? " " + r[2] : "");
   var cn = coursesOfInst(r).length;
-  var addr = r[4] ? '<p class="addr">'+esc(r[4])+'</p>' : '<p class="addr none">주소 미등록 — 기관명으로 지도 검색</p>';
+  var at = addrText(r);
+  var addr = at ? '<p class="addr">'+esc(at)+'</p>' : '<p class="addr none">주소 미등록 — 기관명으로 지도 검색</p>';
   var meta = [];
   if(r[5]) meta.push('<span>☎ '+esc(r[5])+'</span>');
   if(r[8]) meta.push('<span>🕘 '+esc(r[8])+'</span>');
@@ -673,7 +682,7 @@ function openInst(i){
     (r[5] ? '<span class="badge src">전화 확인</span>' : '<span class="badge src">전화 미등록</span>') +
     (r[6] ? '<span class="badge src">홈페이지 있음</span>' : "");
   var facts = "";
-  facts += factRow("주소", r[4] ? esc(r[4]) : '<span class="small">자료에 주소가 없습니다. 아래 ‘네이버 지도’로 기관명을 검색해 보세요.</span>');
+  facts += factRow("주소", r[4] ? esc(addrText(r)) : '<span class="small">자료에 주소가 없습니다. 아래 ‘네이버 지도’로 기관명을 검색해 보세요.</span>');
   facts += factRow("전화", r[5] ? '<a href="'+telHref(r[5])+'">'+esc(r[5])+'</a>' : '<span class="small">미등록</span>');
   if(r[6]) facts += factRow("홈페이지", '<a href="'+esc(r[6])+'" target="_blank" rel="noopener">'+esc(r[6].replace(/^https?:\/\//,"").slice(0,52))+'</a>');
   if(r[8]) facts += factRow("개방시간", esc(r[8]), r[9] ? esc(r[9]) : "");
