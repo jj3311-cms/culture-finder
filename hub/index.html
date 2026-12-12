@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전국 생활·문화 정보 찾기 · 전시·공연 / 파크골프장 / 평생학습관</title>
+<meta name="description" content="전국 전시·공연 찾기, 전국 파크골프장 찾기, 전국 평생학습관·주민자치센터 찾기를 한 화면에서 바로 여는 통합 대문입니다.">
+<meta name="theme-color" content="#F6F2E9">
+<meta property="og:title" content="전국 생활·문화 정보 찾기">
+<meta property="og:description" content="전시·공연부터 파크골프장, 평생학습관·주민자치센터까지 한곳에서">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F2E9'/%3E%3Cpath d='M32 12 12 24l20 12 20-12z' fill='%23244C3C'/%3E%3Cpath d='M20 32v10c0 4 6 7 12 7s12-3 12-7V32' fill='none' stroke='%23244C3C' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{
+  --bg:#F6F2E9; --paper:#FFFDF8; --ink:#1D2430; --muted:#6D7178; --line:#E3D9C6;
+  --green:#244C3C; --gold:#A4762A; --blue:#2E4A78;
+  --green-soft:#EAF1EC; --gold-soft:#FBF1DC; --blue-soft:#E9EEF7;
+  --radius:16px; --shadow:0 1px 2px rgba(29,36,48,.05), 0 8px 22px rgba(29,36,48,.06);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 460px at 50% -180px,#FCF8EF 0%,rgba(252,248,239,0) 72%),var(--bg);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%; line-height:1.5; overflow-x:hidden;
+  word-break:keep-all;
+  min-height:100vh; display:flex; flex-direction:column;
+}
+a{color:inherit}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px 30px;flex:1 0 auto}
+@media(min-width:760px){.wrap{padding:0 24px 40px}}
+@media(min-width:760px){.wrap{display:flex;flex-direction:column;justify-content:center}}
+
+/* ── header ── */
+header.hero{padding:30px 0 4px;text-align:center}
+@media(min-width:760px){header.hero{padding:44px 0 6px}}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.14em;
+  color:var(--gold);font-weight:800}
+.eyebrow::before,.eyebrow::after{content:"";display:block;width:16px;height:1px;background:var(--gold)}
+h1{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;
+  font-size:clamp(26px,8vw,46px);line-height:1.2;margin:8px 0 8px;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--green)}
+.tagline{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;
+  font-size:clamp(13px,3.6vw,17px);color:#5F5A50;margin:0 auto;line-height:1.55;max-width:38em}
+.rule{width:44px;height:2px;background:#D9CDB6;border-radius:2px;margin:18px auto 0}
+
+/* ── cards ── */
+.cards{display:grid;grid-template-columns:1fr;gap:14px;margin:24px 0 4px}
+@media(min-width:620px){.cards{max-width:620px;margin-left:auto;margin-right:auto}}
+@media(min-width:980px){.cards{max-width:none;margin-left:0;margin-right:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}}
+.card{
+  display:flex;flex-direction:column;gap:10px;
+  background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c,var(--green));border-radius:var(--radius);
+  padding:17px 18px 16px;text-decoration:none;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  min-width:0;
+}
+.card:hover{border-color:#CDBB9B;border-top-color:var(--c,var(--green));transform:translateY(-2px);
+  box-shadow:0 2px 4px rgba(29,36,48,.06), 0 14px 30px rgba(29,36,48,.10)}
+.card:focus-visible{outline:3px solid #B99A5E;outline-offset:3px}
+.c1{--c:var(--green);--cs:var(--green-soft)}
+.c2{--c:var(--gold);--cs:var(--gold-soft)}
+.c3{--c:var(--blue);--cs:var(--blue-soft)}
+.card-head{display:flex;align-items:center;gap:11px;min-width:0}
+.ico{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--cs);
+  display:grid;place-items:center;font-size:22px;line-height:1;border:1px solid rgba(29,36,48,.06)}
+.card h2{font-size:clamp(16.5px,4.4vw,18.5px);line-height:1.32;margin:0;letter-spacing:-.02em;font-weight:800}
+.card h2 .no{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--c);margin-bottom:2px}
+.summary{margin:0;font-size:13.6px;line-height:1.6;color:#43474E}
+.summary b{color:var(--ink);font-weight:800;letter-spacing:-.01em}
+.summary .sub{display:block;font-size:12.4px;color:var(--muted);margin-top:3px}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0}
+.tags li{font-size:11px;font-weight:700;color:#6A6458;background:#F3EEE2;border:1px solid #E8DFCC;
+  border-radius:999px;padding:3px 8px;line-height:1.3;white-space:nowrap}
+.go{margin-top:auto;padding-top:13px;border-top:1px dashed #E6DDCB}
+.go-txt{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14.5px;color:#fff;
+  background:var(--c);border-radius:10px;padding:11px 14px;line-height:1.15;letter-spacing:-.01em;
+  transition:filter .15s ease}
+.card:hover .go-txt{filter:brightness(1.07)}
+
+/* ── footer ── */
+footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,253,248,.6);margin-top:26px}
+.foot-in{max-width:1120px;margin:0 auto;padding:16px 16px 22px}
+@media(min-width:760px){.foot-in{padding:18px 24px 26px}}
+.hint{display:flex;gap:9px;align-items:flex-start;background:var(--green-soft);border:1px solid #D3E1D7;
+  border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:13px;line-height:1.55;color:#23402F}
+.hint .hi{flex:0 0 auto;width:18px;height:18px;color:#2C5344;margin-top:2px}
+.hint .hi svg{display:block;width:100%;height:100%}
+.hint b{font-weight:800}
+.basis{margin:0;color:#8A8D92;font-size:11.5px;line-height:1.7}
+.basis b{color:#6A6458;font-weight:700}
+.basis .sep{margin:0 6px;color:#C9C0AE}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">생활·문화 통합 대문</span>
+    <h1>전국 <em>생활·문화</em> 정보 찾기</h1>
+    <p class="tagline">전시·공연부터 파크골프장, 평생학습관·주민자치센터까지 한곳에서</p>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <nav class="cards" aria-label="검색기 세 곳">
+
+      <a class="card c1" href="../">
+        <div class="card-head">
+          <span class="ico" aria-hidden="true">🏛️</span>
+          <h2><span class="no">1호</span>전국 전시·공연 찾기</h2>
+        </div>
+        <p class="summary">
+          전국 미술관·박물관·문예회관 <b>1,510곳</b> · 전시·공연 <b>3,460건</b>
+          <span class="sub">매일 새벽 자동 갱신 — 오늘·이번 주·지역·유형별로</span>
+        </p>
+        <ul class="tags">
+          <li>시설 1,510곳</li><li>전시·공연 3,460건</li><li>매일 갱신</li>
+        </ul>
+        <div class="go">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="card c2" href="../park-golf/">
+        <div class="card-head">
+          <span class="ico" aria-hidden="true">⛳</span>
+          <h2><span class="no">2호</span>전국 파크골프장 찾기</h2>
+        </div>
+        <p class="summary">
+          전국 파크골프장 <b>703곳</b> · 협회 공인 <b>87곳</b> · 18홀 이상 <b>418곳</b>
+          <span class="sub">위치·홀 수·이용요금·휴장일·예약 방법까지</span>
+        </p>
+        <ul class="tags">
+          <li>703곳</li><li>공인 87곳</li><li>18홀 이상 418곳</li>
+        </ul>
+        <div class="go">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="card c3" href="../lifelong/">
+        <div class="card-head">
+          <span class="ico" aria-hidden="true">🏫</span>
+          <h2><span class="no">3호</span>전국 평생학습관·주민자치센터 찾기</h2>
+        </div>
+        <p class="summary">
+          전국 기관 <b>4,628곳</b> <span class="sub">행안부 읍·면·동 3,556곳 · 대학 평생교육원 419곳 포함 — 개방 강좌 1,673건</span>
+        </p>
+        <ul class="tags">
+          <li>기관 4,628곳</li><li>읍·면·동 3,556곳</li><li>강좌 1,673건</li>
+        </ul>
+        <div class="go">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+    </nav>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p class="hint"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg></span>
+      <span><b>휴대폰 홈 화면에 추가</b> — 이 페이지를 연 뒤 브라우저 메뉴(⋮)에서 <b>‘홈 화면에 추가’</b>를 누르면 앱처럼 한 번에 열립니다.</span>
+    </p>
+    <p class="basis">
+      기준일 <b>2026.12.13</b><span class="sep">·</span>
+      출처: KOPIS·문화공공데이터광장·공공데이터포털, 대한파크골프협회, 교육부 온국민평생배움터·한국교육개발원·행정안전부 주민자치센터 자료
+    </p>
+  </div>
+</footer>
+</body>
+</html>
