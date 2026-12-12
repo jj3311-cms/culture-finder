@@ -721,14 +721,17 @@ function openCourse(i){
   if(c[10]) facts += factRow("교육기간", esc(c[10]));
   if(c[11]) facts += factRow("대상", esc(c[11]));
   if(c[12]) facts += factRow("문의", '<a href="'+telHref(c[12])+'">'+esc(c[12])+'</a>');
-  facts += factRow("기준", esc(c[14]||"—") + (c[14] && c[14].length === 4 ? "년" : ""), "지자체가 공개한 자료의 기준 시점입니다.");
+  facts += factRow("기준", esc(c[14]||"—") + (c[14] && c[14].length === 4 ? "년" : ""),
+    (SRC[c[13]]||"").indexOf("진주시") === 0 ? "진주시 평생학습관 모집 안내 기준일입니다." : "지자체가 공개한 자료의 기준 시점입니다.");
   $("dmFacts").innerHTML = facts;
   var acts = [];
   if(c[12]) acts.push('<a class="dm-btn primary" href="'+telHref(c[12])+'"><span class="bi">📞</span>문의 전화</a>');
   acts.push('<button class="dm-btn" type="button" id="dmToInst"><span class="bi">🏛️</span>기관 찾기</button>');
   acts.push('<a class="dm-btn" href="'+naverSearch(c[2] + " " + c[3])+'" target="_blank" rel="noopener"><span class="bi">🔍</span>네이버 검색</a>');
   $("dmActs").innerHTML = acts.join("");
-  $("dmSrc").innerHTML = '<b>자료</b> '+esc(SRC[c[13]]||"")+' 주민자치 프로그램 공개 자료 · 공공데이터포털(이용허락 제한 없음). 접수 여부·시간은 기관에 확인해 주세요.';
+  $("dmSrc").innerHTML = (SRC[c[13]]||"").indexOf("진주시") === 0
+    ? '<b>자료</b> 진주시 평생학습관 「2027년 계절학기 수강생 모집 안내」(진주시 공지, 2026-12-10 기준). 접수 여부·시간은 기관에 확인해 주세요.'
+    : '<b>자료</b> '+esc(SRC[c[13]]||"")+' 주민자치 프로그램 공개 자료 · 공공데이터포털(이용허락 제한 없음). 접수 여부·시간은 기관에 확인해 주세요.';
   var to = $("dmToInst");
   if(to){ to.addEventListener("click", function(){
     closeModal(); setTab("inst");
