@@ -214,6 +214,18 @@ python3 scripts/fetch_culture_events.py --only hoam,daelim,museumsan --dry-run  
    줄마다 시설명을 그대로 보여 준다(머리말과 줄이 같은 이름을 두 번 쓰지 않게).
 4. `더 보기`는 20건씩이되 시설 묶음을 잘라 먹지 않는다(묶음 단위로 채우고, `그 밖의 시설`만 남은 자리만큼 자른다).
 
+### 마감 임박 빨간 강조는 '마감 날'만 (2026-12-13)
+
+사용자 지시 *"마감 날만"*. 마감 임박(오늘 기준 0~30일, `evUrgent(e)` 그대로) 기간 표기는
+`시작일~종료일` 전체가 아니라 **종료일(마감 날)만** 빨간색(`#dc2626`)으로 쓴다.
+
+- 공통 헬퍼 `appendPeriod(parent, e, urgent)` 하나로 그린다: 시작일은 회색 그대로, `~` 뒤 종료일만
+  `<span class="urgent">`. 하루짜리 일정(`start === end`)은 그날이 곧 마감 날이라 날짜 전체를 감싼다.
+- `metaLine`의 bits 항목에 세 번째 값으로 일정을 넘기면(`[fmtPeriod(e), urg, e]`) 그 자리는 `appendPeriod`로 그린다.
+  적용처: 시설 카드 `.ev span.d`, 일정 탭 `real-list .sub`, 상세·목록 창 `.dm-ev .meta2`, 달력 탭 `.cal-rx`(마감순·시설별 공통).
+- CSS는 `.ev span.d.urgent`(칸 전체를 빨갛게) 대신 `.ev span.d .urgent`(안쪽 날짜만)를 쓴다.
+  `.dm-ev .meta2 .urgent` · `.real-list .sub .urgent` · `.cal-rx .urgent`는 그대로.
+
 > 2026-12-13 로컬 확인: 390·360·1280px에서 가로 넘침 0, 콘솔 오류 0. 12월 13일 전국 목록은
 > 마감순 20줄 / 시설별 3묶음 23줄(국립아시아문화전당 11 · 국립중앙박물관 6 · 마포아트센터 6), 제주 필터에서는
 > 시설 3묶음 + `그 밖의 시설 10곳`. `embed.py` 사본 실행 결과 index.html과 바이트 동일(본문 수정 안전).

@@ -211,12 +211,12 @@
   .ev .st.soon{background:#fdf1dd;color:#8a5b12;border:1px solid #f0dcb4}
   .ev .st.end{background:#f1efea;color:#7c8087;border:1px solid #ddd6c8}
   /* 마감 임박: 오늘 기준 0~30일 남은 진행 중 전시·공연 */
-  .ev span.d.urgent{color:#dc2626;font-weight:700}
+  .ev span.d .urgent{color:#dc2626;font-weight:700}
   .ev .st.urgent{background:#fdeaea;color:#b91c1c;border:1px solid #f3c6c6}
   .dm-ev .meta2 .urgent{color:#dc2626;font-weight:800}
   .real-list .sub .urgent{color:#dc2626;font-weight:800}
   /* 마감 임박 표기(빨간 글자)는 단어 중간에서 쪼개지지 않도록 */
-  .ev .st.urgent,.ev span.d.urgent,.dm-ev .meta2 .urgent,.real-list .sub .urgent{white-space:nowrap}
+  .ev .st.urgent,.ev span.d .urgent,.dm-ev .meta2 .urgent,.real-list .sub .urgent{white-space:nowrap}
   .ev .fee{color:#7b5a1e;font-size:11.5px;font-weight:600}
   .ev-more{align-self:flex-start;margin-top:2px;appearance:none;font-family:inherit;font-size:11.5px;font-weight:700;
     color:#2f4a6e;background:#eef2f9;border:1px solid #d3ddec;border-radius:8px;padding:5px 9px;cursor:pointer}
@@ -2384,11 +2384,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       return String(a.title).localeCompare(String(b.title), "ko");
     });
   }
-  /* bits: [[텍스트, 마감임박여부], ...] → 한 줄 meta2, 임박 부분만 빨간색 */
+  /* bits: [[텍스트, 마감임박여부], [텍스트, 마감임박여부, 일정], ...] → 한 줄 meta2, 임박 부분만 빨간색
+     세 번째 값에 일정이 들어오면 그 항목은 기간으로 보고 마감 날(종료일)만 빨간색으로 그린다. */
   function metaLine(parent, bits, cls){
     var sp = el("span", cls || "meta2");
     bits.forEach(function(b, i){
       if(i) sp.appendChild(document.createTextNode(" · "));
+      if(b[2]){ appendPeriod(sp, b[2], b[1]); return; }
       sp.appendChild(b[1] ? el("span", "urgent", b[0]) : document.createTextNode(b[0]));
     });
     parent.appendChild(sp);
@@ -2396,6 +2398,19 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   }
   function fmtDay(v){ var a = String(v).split("-"); return a[0] + "." + a[1] + "." + a[2]; }
   function fmtPeriod(e){ return e.start === e.end ? fmtDay(e.start) : fmtDay(e.start) + "~" + fmtDay(e.end); }
+  /* 기간 표기 — 시작일은 회색 그대로 두고, 마감 임박이면 마감 날(종료일)만 빨간색.
+     fmtPeriod(e)와 같은 글자를 쓰되 종료일만 <span class="urgent">로 감싼다. */
+  function appendPeriod(parent, e, urgent){
+    if(e.start === e.end){                 // 하루짜리 일정은 그날이 곧 마감 날
+      if(urgent) parent.appendChild(el("span", "urgent", fmtDay(e.start)));
+      else parent.appendChild(document.createTextNode(fmtDay(e.start)));
+      return parent;
+    }
+    parent.appendChild(document.createTextNode(fmtDay(e.start) + "~"));
+    if(urgent) parent.appendChild(el("span", "urgent", fmtDay(e.end)));
+    else parent.appendChild(document.createTextNode(fmtDay(e.end)));
+    return parent;
+  }
   function fmtStamp(iso){
     if(!iso) return "";
     var d = new Date(iso); if(isNaN(d.getTime())) return "";
@@ -2827,7 +2842,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         row.appendChild(el("b", null, e.title));
         var st = evStatus(e);
         row.appendChild(el("span", "st " + st.cls, st.text));
-        row.appendChild(el("span", "d" + (evUrgent(e) ? " urgent" : ""), fmtPeriod(e)));
+        var dsp = el("span", "d");
+        appendPeriod(dsp, e, evUrgent(e));
+        row.appendChild(dsp);
         var feeT = evFeeText(e.fee);
         if(feeT) row.appendChild(el("span", "fee", feeT));
         row.appendChild(evFavBtn(e, "evfav"));
@@ -3462,7 +3479,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         dh.appendChild(el("b", null, e.title));
         dbody.appendChild(dh);
         var urg = evUrgent(e);
-        var bits = [[fmtPeriod(e), urg]];
+        var bits = [[fmtPeriod(e), urg, e]];
         if(e.place) bits.push([e.place, false]);
         var feeT = evFeeText(e.fee);
         if(feeT) bits.push([feeT, false]);
@@ -3522,7 +3539,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         dh.appendChild(el("b", null, e.title));
         dbody.appendChild(dh);
         var urg = evUrgent(e);
-        var bits = [[e.venue_name, false], [fmtPeriod(e), urg]];
+        var bits = [[e.venue_name, false], [fmtPeriod(e), urg, e]];
         var feeT = evFeeText(e.fee);
         if(feeT) bits.push([feeT, false]);
         bits.push([evStatus(e).text, urg]);
@@ -3886,7 +3903,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       var st = evStatus(e), urg = evUrgent(e), ahead = ddiff(e.start, dstr(T));
       var bits = [];
       if(e.venue_name) bits.push([e.venue_name, false]);
-      bits.push([fmtPeriod(e), urg]);
+      bits.push([fmtPeriod(e), urg, e]);
       var feeT = evFeeText(e.fee);
       if(feeT) bits.push([feeT, false]);
       bits.push([st.text, urg || (ahead > 0 && ahead <= 7)]);   // 마감 임박·곧 개막은 빨간 글자
@@ -4702,8 +4719,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     if(meta.length || !hideVenue) rb.appendChild(el("span", "cal-rm", meta.join(" · ") || "기관 미표기"));
     var xline = el("span", "cal-rx");
     var fee = calFeeShort(e);
-    /* 마감 임박(오늘 기준 0~30일)은 다른 탭과 같이 기간을 빨간 글자로 */
-    xline.appendChild(evUrgent(e) ? el("span", "urgent", fmtPeriod(e)) : document.createTextNode(fmtPeriod(e)));
+    /* 마감 임박(오늘 기준 0~30일)은 다른 탭과 같이 마감 날(종료일)만 빨간 글자로 */
+    appendPeriod(xline, e, evUrgent(e));
     if(fee) xline.appendChild(document.createTextNode(" · " + fee));
     if(closed) xline.appendChild(el("span", "cal-closed", " · 기관 휴관일"));
     rb.appendChild(xline);
@@ -5429,7 +5446,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       dh.appendChild(el("span", "k " + ev.kind, ev.kind));
       dh.appendChild(el("b", null, ev.title));
       db.appendChild(dh);
-      metaLine(db, [[ev.venue_name, false], [fmtPeriod(ev), evUrgent(ev)], [evStatus(ev).text, evUrgent(ev)]]);
+      metaLine(db, [[ev.venue_name, false], [fmtPeriod(ev), evUrgent(ev), ev], [evStatus(ev).text, evUrgent(ev)]]);
       var src = el("span", "src", (ev.source_label || "공식 안내") + " ");
       var u = safeUrl(ev.url);
       if(u){
