@@ -55,6 +55,7 @@ import datetime as dt
 import html
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -110,8 +111,18 @@ def log(msg, verbose=True):
         print(msg, flush=True)
 
 
-def fetch_text(url, timeout=25, retries=2):
+TIMEOUT = float(os.environ.get("CULTURE_FETCH_TIMEOUT", "40"))   # 2026-12-14: 25초 → 40초
+BACKOFF_CAP = 8.0
+
+
+def _backoff(attempt):
+    """2·4·8초에 0~0.8초 지터를 더한다(같은 순간에 다시 몰리지 않게)."""
+    return min(2.0 * (2 ** attempt), BACKOFF_CAP) + random.uniform(0, 0.8)
+
+
+def fetch_text(url, timeout=None, retries=2):
     """GET 본문(문자열). 4xx는 재시도하지 않는다(같은 답이 온다)."""
+    timeout = TIMEOUT if timeout is None or timeout < TIMEOUT else timeout
     hdrs = {"User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9",
             "Accept": "application/json, text/plain, */*"}
     last = None
@@ -127,11 +138,11 @@ def fetch_text(url, timeout=25, retries=2):
                 raise
             last = e
             if attempt < retries:
-                time.sleep(1.2 * (attempt + 1))
+                time.sleep(_backoff(attempt))
         except Exception as e:                            # noqa: BLE001 (네트워크 계열)
             last = e
             if attempt < retries:
-                time.sleep(1.2 * (attempt + 1))
+                time.sleep(_backoff(attempt))
     raise last
 
 

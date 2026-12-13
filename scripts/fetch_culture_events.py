@@ -38,6 +38,10 @@
   2) 한 출처가 실패해도 나머지는 살린다. 실패한 출처는 기존 캐시의 이전 수집분을 유지한다.
   3) 모든 레코드에 source/url/fetched_at을 남긴다. 화면은 이 값으로 출처를 표시한다.
   4) 캐시는 v3 HTML이 그대로 읽는 스키마(SCHEMA 참고)로 쓴다.
+  5) (2026-12-14) 한 출처가 예외·0건·급감이면 직전 수집분을 살리고, 1차가 끝난 뒤
+     실패한 출처만 한 번 더 시도한다(2차 수집). 응답이 없는 호스트는 이번 실행에서 건너뛴다.
+     조정값은 환경변수 CULTURE_FETCH_TIMEOUT(기본 40초)·CULTURE_FETCH_RETRIES(2)·
+     CULTURE_SECOND_PASS(1)·CULTURE_SECOND_PASS_WAIT(20초)로 바꿀 수 있다.
 
 출처별 주의사항(2026-12 확인)
   · KOPIS  : 주소의 openApi 대소문자를 지켜야 한다. stdate~eddate는 최대 31일까지만 조회된다.
@@ -53,6 +57,7 @@ import html
 import io
 import json
 import os
+import random
 import re
 import socket
 import ssl
@@ -96,6 +101,68 @@ except ImportError:                              # 보정 모듈을 빼고 돌�
 SCHEMA_VERSION = "1.0"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
+
+# ── 수집 견고성 (2026-12-14 보강) ─────────────────────────────────────
+#  2026-12-14 06:12 자동 갱신에서 9개 출처가 한꺼번에 "<urlopen error timed out>"로 실패하며
+#  실행이 20분까지 늘었다. 원인은 그 시각 우리 러너에서 해당 기관 서버로 가는 연결이
+#  막힌 것(같은 날 같은 주소가 다른 환경에서는 1초 안에 응답)이고, 코드 쪽 문제는
+#   ① 요청 한 번에 25초를 주고 재시도 간격이 1.2·2.4초로 짧았던 것
+#   ② 응답이 아예 없는 호스트에도 매 요청마다 3번씩 기다려 시간을 다 쓴 것
+#   ③ 1차에서 실패하면 그날은 끝이었던 것
+#  이다. 그래서 아래 네 가지를 둔다.
+#   1) 한 요청에 40초(CULTURE_FETCH_TIMEOUT), 재시도 간격 2·4·8초(지터 포함)
+#   2) 같은 호스트가 연속 3번 응답하지 않으면 이번 실행에서는 그 호스트를 건너뛴다
+#      (HOST_FAIL_STREAK · HOST_COOLDOWN) — 실패한 사이트를 붙들고 20분을 쓰지 않는다
+#   3) 1차 수집이 끝난 뒤 실패한 출처만 한 번 더 시도한다(2차 수집, SECOND_PASS)
+#   4) 한 출처가 0건이거나 직전보다 절반 넘게 줄면 직전 수집분을 살린다(KEEP_PREV_MIN)
+FETCH_TIMEOUT = float(os.environ.get("CULTURE_FETCH_TIMEOUT", "40"))
+FETCH_RETRIES = int(os.environ.get("CULTURE_FETCH_RETRIES", "2"))
+BACKOFF_BASE = float(os.environ.get("CULTURE_BACKOFF_BASE", "2.0"))
+BACKOFF_CAP = 8.0
+HOST_FAIL_STREAK = int(os.environ.get("CULTURE_HOST_FAIL_STREAK", "3"))
+HOST_COOLDOWN = float(os.environ.get("CULTURE_HOST_COOLDOWN", "300"))
+SECOND_PASS = os.environ.get("CULTURE_SECOND_PASS", "1") != "0"
+SECOND_PASS_WAIT = float(os.environ.get("CULTURE_SECOND_PASS_WAIT", "20"))
+KEEP_PREV_MIN = 3          # 직전 수집분이 이만큼 있으면 '0건·급감'을 실패로 본다
+
+_HOST_STATE = {}           # 호스트별 연속 실패 수·건너뛰기 만료 시각
+
+
+def _host_of(url):
+    try:
+        return urllib.parse.urlsplit(url).netloc.lower()
+    except Exception:                             # noqa: BLE001
+        return ""
+
+
+def host_guard(url):
+    """연속 실패한 호스트는 이번 실행에서 기다리지 않고 바로 실패시킨다."""
+    st = _HOST_STATE.get(_host_of(url))
+    if st and st["fails"] >= HOST_FAIL_STREAK and time.time() < st["until"]:
+        raise TimeoutError("%s 응답 없음 — 이번 실행에서는 건너뜁니다" % _host_of(url))
+
+
+def host_ok(url):
+    st = _HOST_STATE.get(_host_of(url))
+    if st:
+        st["fails"], st["until"] = 0, 0.0
+
+
+def host_fail(url):
+    st = _HOST_STATE.setdefault(_host_of(url), {"fails": 0, "until": 0.0})
+    st["fails"] += 1
+    if st["fails"] >= HOST_FAIL_STREAK:
+        st["until"] = time.time() + HOST_COOLDOWN
+
+
+def reset_host_guard():
+    """2차 수집 전에 호스트 건너뛰기 기록을 지운다(다시 정상으로 시도)."""
+    _HOST_STATE.clear()
+
+
+def _backoff(attempt, base=BACKOFF_BASE):
+    """2·4·8초에 0~0.8초 지터를 더해 기다린다(같은 순간에 다시 몰리지 않게)."""
+    return min(base * (2 ** attempt), BACKOFF_CAP) + random.uniform(0, 0.8)
 TZ = dt.timezone(dt.timedelta(hours=9))          # Asia/Seoul
 DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "events_cache.json")
 
@@ -227,58 +294,72 @@ def load_env_file(verbose=True):
     return loaded
 
 
-def fetch(url, data=None, headers=None, timeout=25, retries=2, encoding=None, context=None):
+def fetch(url, data=None, headers=None, timeout=None, retries=None, encoding=None, context=None):
     """GET/POST 본문을 문자열로 돌려준다. 실패하면 마지막 예외를 올린다.
 
     인증키 오류처럼 4xx로 곧바로 돌아오는 응답은 재시도하지 않는다(같은 답이 온다).
     context: HTTPS 검증 설정(기본 None=시스템 기본). 인증서 체인이 깨진 사이트에만 쓴다.
+    한 요청에 40초(FETCH_TIMEOUT)를 주고, 재시도는 2·4·8초 간격으로 벌린다.
+    같은 호스트가 연속 3번 응답하지 않으면 그 호스트는 이번 실행에서 건너뛴다.
     """
+    timeout = FETCH_TIMEOUT if timeout is None or timeout < FETCH_TIMEOUT else timeout
+    retries = FETCH_RETRIES if retries is None else retries
     hdrs = {"User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9"}
     if headers:
         hdrs.update(headers)
     body = urllib.parse.urlencode(data).encode("utf-8") if isinstance(data, dict) else data
     last = None
     for attempt in range(retries + 1):
+        host_guard(url)                            # 연속 실패한 호스트는 기다리지 않고 바로 실패
         try:
             req = urllib.request.Request(url, data=body, headers=hdrs)
             with urllib.request.urlopen(req, timeout=timeout, context=context) as r:
                 raw = r.read()
                 cs = r.headers.get_content_charset() or encoding or "utf-8"
+                host_ok(url)
                 return raw.decode(cs, errors="replace")
         except urllib.error.HTTPError as e:
             if 400 <= e.code < 500:                # 인증·요청 오류는 재시도 무의미
                 raise
             last = e
+            host_fail(url)
             if attempt < retries:
-                time.sleep(1.2 * (attempt + 1))
+                time.sleep(_backoff(attempt))
         except Exception as e:                     # noqa: BLE001 (네트워크 계열 모두 재시도)
             last = e
+            host_fail(url)
             if attempt < retries:
-                time.sleep(1.2 * (attempt + 1))
+                time.sleep(_backoff(attempt))
     raise last
 
 
-def fetch_bytes(url, data=None, headers=None, timeout=40, retries=2):
+def fetch_bytes(url, data=None, headers=None, timeout=40, retries=None):
+    retries = FETCH_RETRIES if retries is None else retries
     hdrs = {"User-Agent": UA}
     if headers:
         hdrs.update(headers)
     body = urllib.parse.urlencode(data).encode("utf-8") if isinstance(data, dict) else data
     last = None
     for attempt in range(retries + 1):
+        host_guard(url)
         try:
             req = urllib.request.Request(url, data=body, headers=hdrs)
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+            with urllib.request.urlopen(req, timeout=max(timeout, FETCH_TIMEOUT)) as r:
+                raw = r.read()
+                host_ok(url)
+                return raw
         except urllib.error.HTTPError as e:
             if 400 <= e.code < 500:
                 raise
             last = e
+            host_fail(url)
             if attempt < retries:
-                time.sleep(1.2 * (attempt + 1))
+                time.sleep(_backoff(attempt))
         except Exception as e:                     # noqa: BLE001
             last = e
+            host_fail(url)
             if attempt < retries:
-                time.sleep(1.2 * (attempt + 1))
+                time.sleep(_backoff(attempt))
     raise last
 
 
@@ -1148,13 +1229,20 @@ def collect_leeum(days, verbose=True):
 # ── 출처 10. 아모레퍼시픽미술관(APMA) — 쪼개진 카드를 한 전시로 병합 ──
 APMA_LIST = "https://apma.amorepacific.com/contents/exhibition/index.do"
 APMA_VIEW = "https://apma.amorepacific.com/contents/exhibition/%s/view.do"
+# 2026-12-14 06:12 실행에서 목록이 HTTP 403으로 막혔다(같은 주소가 다른 환경에서는 200).
+# 일반 브라우저와 같은 머리말(참조 주소·수락 형식)을 붙여 사이트 쪽 봇 차단을 피해 본다.
+APMA_HEADERS = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Referer": "https://apma.amorepacific.com/",
+    "Upgrade-Insecure-Requests": "1",
+}
 APMA_SKIP_SUB = ("작가 소개", "전시관람 예약", "관람 안내")
 
 
 def collect_apma(days, verbose=True):
     events, errors = [], []
     try:
-        listing = fetch(APMA_LIST, encoding="utf-8")
+        listing = fetch(APMA_LIST, encoding="utf-8", headers=APMA_HEADERS)
     except Exception as e:                     # noqa: BLE001
         return [], ["목록 실패: %s" % e]
     cards, groups, order = [], {}, []
@@ -1187,7 +1275,7 @@ def collect_apma(days, verbose=True):
         if not g["poster"] and card.get("poster"):
             g["poster"] = card["poster"]
         try:                                   # 상세에서 기간·장소 읽기(목록엔 기간이 없다)
-            detail = fetch(APMA_VIEW % card["id"], encoding="utf-8")
+            detail = fetch(APMA_VIEW % card["id"], encoding="utf-8", headers=APMA_HEADERS)
             li = re.search(r'<li class="place">(.*?)</li>', detail, re.S)
             if li:
                 txt = strip_tags(li.group(1))
@@ -2203,9 +2291,11 @@ def main():
         prev_by_source.setdefault(e.get("source"), []).append(e)
 
     started = now_iso()
+    run_start = time.time()
     print("《전국 전시·공연 찾기》 캐시 생성 — %s" % started)
 
     all_events, status, failures = [], [], []
+    failed_calls = []                          # 2차 수집 대상(실패한 출처)
     for sid, name, url, fn in SOURCES:
         if only and sid not in only:
             # --only로 일부만 받을 때는 나머지 출처의 직전 수집분과 그 상태 기록을 그대로 살린다.
@@ -2222,16 +2312,33 @@ def main():
             continue
         print("[%s] %s" % (sid, name))
         t0 = time.time()
+        prev_list = prev_by_source.get(sid, [])
+        prev_n = len(prev_list)
         try:
             events, errors = fn(args.days, args.verbose)
             if events is None:                 # 키 없음 → 이전 수집분 유지
                 status.append({"id": sid, "name": name, "url": url, "status": "skipped",
-                               "count": len(prev_by_source.get(sid, [])), "message": str(errors),
+                               "count": len(prev_list), "message": str(errors),
                                "fetched_at": None, "elapsed_s": round(time.time() - t0, 1)})
-                all_events.extend(prev_by_source.get(sid, []))
+                all_events.extend(prev_list)
                 continue
             if not events and errors:          # 전부 실패 → 이전 수집분 유지
                 raise RuntimeError("; ".join(errors)[:300])
+            # 예외 없이 0건 — 사이트 개편·차단 응답(빈 목록)인 경우가 많다. 직전 수집분을 살린다.
+            if prev_n >= KEEP_PREV_MIN and not events:
+                raise RuntimeError("0건 — 직전 수집분 %d건을 그대로 유지" % prev_n)
+            # 직전보다 절반 넘게 줄어도 부분 실패로 본다 — 직전분과 합쳐 아무것도 잃지 않는다.
+            if prev_n >= KEEP_PREV_MIN and len(events) * 2 < prev_n:
+                print("  · 신규 %d건이 직전 %d건의 절반 미만 — 직전 수집분과 합칩니다"
+                      % (len(events), prev_n))
+                all_events.extend(prev_list)
+                all_events.extend(events)
+                kept_msg = "신규 %d건(직전 %d건) — 줄어 직전 수집분과 합침" % (len(events), prev_n)
+                status.append({"id": sid, "name": name, "url": url, "status": "ok",
+                               "count": len(events) + prev_n,
+                               "message": "; ".join([m for m in ["; ".join(errors), kept_msg] if m])[:300],
+                               "fetched_at": now_iso(), "elapsed_s": round(time.time() - t0, 1)})
+                continue
             all_events.extend(events)
             status.append({"id": sid, "name": name, "url": url, "status": "ok" if events else "empty",
                            "count": len(events), "message": "; ".join(errors)[:300],
@@ -2239,10 +2346,52 @@ def main():
         except Exception as e:                 # noqa: BLE001
             failures.append((sid, str(e)))
             print("  ! 실패: %s" % e)
-            all_events.extend(prev_by_source.get(sid, []))
+            all_events.extend(prev_list)
             status.append({"id": sid, "name": name, "url": url, "status": "failed",
-                           "count": len(prev_by_source.get(sid, [])), "message": str(e)[:300],
+                           "count": len(prev_list), "message": str(e)[:300],
                            "fetched_at": None, "elapsed_s": round(time.time() - t0, 1)})
+            failed_calls.append((sid, name, url, fn))     # 2차에서 한 번 더 시도
+
+    # ── 2차 수집 (2026-12-14 추가) ────────────────────────────────
+    #  1차에서 실패한 출처만 모아, 조금 쉬었다가 한 번 더 시도한다.
+    #  하루 한 번 도는 자동 갱신에서 '그 순간 막힌 사이트'를 그대로 잃지 않게 하는 장치다.
+    #  · 한 출처가 조금 늦게 받아도 전체는 그대로 돌아간다(1차 15분 + 2차 최대 10분).
+    #  · 2차에서 받으면 상태를 'ok'로 바꾸고, 1차에 유지했던 직전 수집분은 새 결과로 교체한다.
+    retry_report = None
+    if failed_calls and SECOND_PASS and not only and (time.time() - run_start) < 2400:
+        names = ", ".join(sid for sid, _, _, _ in failed_calls)
+        print("\n↻ 1차 실패 %d곳(%s) — %.0f초 뒤 2차 수집" % (len(failed_calls), names, SECOND_PASS_WAIT))
+        time.sleep(SECOND_PASS_WAIT)
+        reset_host_guard()
+        retry_report = {"retried": [], "recovered": [], "failed": []}
+        for sid, name, url, fn in failed_calls:
+            t0 = time.time()
+            print("[%s] %s (2차)" % (sid, name))
+            try:
+                events, errors = fn(args.days, args.verbose)
+                if events is None or (not events and errors):
+                    raise RuntimeError("; ".join(errors or ["0건"])[:300])
+            except Exception as e:             # noqa: BLE001
+                print("  ! 2차도 실패: %s" % e)
+                retry_report["failed"].append(sid)
+                continue
+            all_events = [e for e in all_events if e.get("source") != sid]
+            all_events.extend(events)
+            i = next((k for k, s in enumerate(status) if s.get("id") == sid), None)
+            new = {"id": sid, "name": name, "url": url, "status": "ok" if events else "empty",
+                   "count": len(events),
+                   "message": "; ".join(["2차 수집 성공"] + list(errors))[:300],
+                   "fetched_at": now_iso(), "elapsed_s": round(time.time() - t0, 1)}
+            if i is None:
+                status.append(new)
+            else:
+                status[i] = new
+            retry_report["retried"].append(sid)
+            retry_report["recovered"].append(sid)
+            failures[:] = [f for f in failures if f[0] != sid]
+        print("↻ 2차 결과: 회복 %d곳(%s) · 실패 %d곳"
+              % (len(retry_report["recovered"]), ", ".join(retry_report["recovered"]) or "없음",
+                 len(retry_report["failed"])))
 
     # ── 지방 국립박물관 13곳 보정 — dedupe() **앞**에 둔다 (2026-12-12 추가) ────────
     #  ① `(가제)` 제목과 정식 제목이 따로 들어온 사본 8~10쌍 병합
@@ -2340,6 +2489,7 @@ def main():
         "adjustments": cleanup,
         "national_fix": national_fix,       # 국립박물관 13곳 보정 건수(화면에는 쓰지 않는 기록)
         "tier2_fix": tier2_fix,             # 2순위 전시관 중복 정리 내역(같은 이유로 기록만 남김)
+        "retry_pass": retry_report,         # 2차 수집 결과(회복·실패 출처) — 화면에는 쓰지 않음
         "events": cleaned,
     }
 
