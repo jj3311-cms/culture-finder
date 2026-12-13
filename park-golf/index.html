@@ -746,7 +746,7 @@ function renderParking(r){
       if(x[8] && x[8] < PARK_OLD) meta.push("자료 " + esc(String(x[8]).slice(0,7).replace("-", ".")));
       return "<div class=\"park-row\">" +
         "<div class=\"park-top\"><span class=\"park-nm\">" + esc(x[0]) + "</span>" +
-        (x[2] ? "<span class=\"park-d\">" + parkDist(x[2]) + "</span>" : "") + "</div>" +
+        (x[2] || x[2] === 0 ? "<span class=\"park-d\">" + parkDist(x[2]) + "</span>" : "") + "</div>" +
         (b ? "<div class=\"park-bs\">" + b + "</div>" : "") +
         (x[1] ? "<span class=\"park-a\">" + esc(x[1]) + "</span>" : "") +
         (meta.length ? "<span class=\"park-m\">" + meta.join(" · ") + "</span>" : "") +

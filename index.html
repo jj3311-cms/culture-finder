@@ -3464,7 +3464,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         var row = el("div", "park-row");
         var top = el("div", "park-top");
         top.appendChild(el("span", "park-nm", x[0]));
-        if(x[2]) top.appendChild(el("span", "park-d", parkDist(x[2])));
+        if(x[2] || x[2] === 0) top.appendChild(el("span", "park-d", parkDist(x[2])));
         row.appendChild(top);
         var bs = el("div", "park-bs");
         if(x[3]) bs.appendChild(el("span", "park-b " + (x[3] === "공영" ? "k1" : "k2"), x[3]));
