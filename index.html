@@ -1442,6 +1442,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 .cal-rx{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:#A2988A;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal-rx .cal-closed{color:#A63A2A;font-weight:700}
+.cal-rx .urgent{color:#dc2626;font-weight:800;white-space:nowrap}
 .cal-chev{color:#C6B89E;font-size:16px;line-height:1;justify-self:end}
 .cal-hint{margin:8px 0 0;font-size:12px;line-height:1.5;color:#8C8275}
 .cal-more{appearance:none;display:block;width:100%;font-family:inherit;font-size:13px;font-weight:700;color:#6E4A22;
@@ -4701,7 +4702,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     if(meta.length || !hideVenue) rb.appendChild(el("span", "cal-rm", meta.join(" · ") || "기관 미표기"));
     var xline = el("span", "cal-rx");
     var fee = calFeeShort(e);
-    xline.appendChild(document.createTextNode(fmtPeriod(e) + (fee ? " · " + fee : "")));
+    /* 마감 임박(오늘 기준 0~30일)은 다른 탭과 같이 기간을 빨간 글자로 */
+    xline.appendChild(evUrgent(e) ? el("span", "urgent", fmtPeriod(e)) : document.createTextNode(fmtPeriod(e)));
+    if(fee) xline.appendChild(document.createTextNode(" · " + fee));
     if(closed) xline.appendChild(el("span", "cal-closed", " · 기관 휴관일"));
     rb.appendChild(xline);
     row.appendChild(rb);
