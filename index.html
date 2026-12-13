@@ -3459,29 +3459,29 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       sec.appendChild(el("p", "dm-empty", p.q
         ? "1km 이내에 등록된 주차장이 없습니다. 지도에서 주변 주차장을 확인해 주세요."
         : "시설 좌표가 없어 주변 주차장을 찾지 못했습니다."));
-      return sec;
+    } else {
+      list.forEach(function(x){
+        var row = el("div", "park-row");
+        var top = el("div", "park-top");
+        top.appendChild(el("span", "park-nm", x[0]));
+        if(x[2]) top.appendChild(el("span", "park-d", parkDist(x[2])));
+        row.appendChild(top);
+        var bs = el("div", "park-bs");
+        if(x[3]) bs.appendChild(el("span", "park-b " + (x[3] === "공영" ? "k1" : "k2"), x[3]));
+        if(x[4]) bs.appendChild(el("span", "park-b " + (x[4] === "무료" ? "f1" : (x[4] === "유료" ? "f2" : "f3")), x[4]));
+        row.appendChild(bs);
+        if(x[1]) row.appendChild(el("span", "park-a", x[1]));
+        var meta = [];
+        if(x[6]) meta.push(x[6]);                 // 운영시간
+        if(x[5]) meta.push("요금 " + x[5]);        // 요금 요약
+        if(x[7]) meta.push(x[7] + "면");           // 주차면수
+        if(x[8] && x[8] < PARK_OLD) meta.push("자료 " + x[8].slice(0, 7).replace("-", "."));
+        if(meta.length) row.appendChild(el("span", "park-m", meta.join(" · ")));
+        sec.appendChild(row);
+      });
+      if(p.q === "road")
+        sec.appendChild(el("p", "note", "시설 위치가 도로 기준 근사좌표라 실제 주차장까지 거리는 500m 안팎 차이가 날 수 있습니다."));
     }
-    list.forEach(function(x){
-      var row = el("div", "park-row");
-      var top = el("div", "park-top");
-      top.appendChild(el("span", "park-nm", x[0]));
-      if(x[2]) top.appendChild(el("span", "park-d", parkDist(x[2])));
-      row.appendChild(top);
-      var bs = el("div", "park-bs");
-      if(x[3]) bs.appendChild(el("span", "park-b " + (x[3] === "공영" ? "k1" : "k2"), x[3]));
-      if(x[4]) bs.appendChild(el("span", "park-b " + (x[4] === "무료" ? "f1" : (x[4] === "유료" ? "f2" : "f3")), x[4]));
-      row.appendChild(bs);
-      if(x[1]) row.appendChild(el("span", "park-a", x[1]));
-      var meta = [];
-      if(x[6]) meta.push(x[6]);                 // 운영시간
-      if(x[5]) meta.push("요금 " + x[5]);        // 요금 요약
-      if(x[7]) meta.push(x[7] + "면");           // 주차면수
-      if(x[8] && x[8] < PARK_OLD) meta.push("자료 " + x[8].slice(0, 7).replace("-", "."));
-      if(meta.length) row.appendChild(el("span", "park-m", meta.join(" · ")));
-      sec.appendChild(row);
-    });
-    if(p.q === "road")
-      sec.appendChild(el("p", "note", "시설 위치가 도로 기준 근사좌표라 실제 주차장까지 거리는 500m 안팎 차이가 날 수 있습니다."));
     var rq = el("button", "park-req", "주차장 정보가 다르면 알려 주세요 (정보 수정·신규 제보)");
     rq.type = "button";
     rq.addEventListener("click", function(){ openReq(rec.name + " 주변 주차장"); });
