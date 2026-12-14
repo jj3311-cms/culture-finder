@@ -439,6 +439,15 @@ Ran 31 tests in 68.359s / OK
 `fetch_extra_museums.py`·`fetch_extra_museums_tier2.py`의 `fetch_text()`도 같은 40초·2·4·8초 규칙을 쓴다(뮤지엄산·민속).
 호스트 건너뛰기·2차 수집은 `fetch_culture_events.py`에만 있다(그 파일이 모든 출처를 도는 주체라서).
 
+### 그래서 새로 생긴 함정 — 간송 인증서
+
+첫 보강본을 돌린 실행(12-14 08:48)에서 **간송(`kansong`·`kansong-seoul`)이 새로 실패**했다.
+`www.kansong.org`는 인증서 체인이 깨져 있어 `_soft_fetch()`가 검증을 끄고 다시 읽는데,
+호스트 건너뛰기가 **그 재시도까지 막아** 버렸다. 인증서 오류는 서버가 살아 있다는 뜻이므로
+먹통으로 세지 않게 고쳤다(`_is_cert_error()` — SSL 오류는 `host_fail()`에서 빠지고, 검증 없는
+재시도 앞에서 그 호스트 기록을 지운다). `test_fetch_robustness.py`의
+`test_cert_error_does_not_block_host`가 이 경우를 지킨다(live 실측: kansong 2건·kansong-seoul 24건 정상).
+
 ### 검증
 
 ```bash

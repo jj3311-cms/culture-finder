@@ -105,6 +105,33 @@ class HostGuardTest(unittest.TestCase):
             FC.fetch("https://dead.example/b", retries=2)
         self.assertEqual(self.calls, 3)                    # 연결 시도조차 하지 않음
 
+    def test_cert_error_does_not_block_host(self):
+        """인증서 체인만 깨진 사이트(간송) — 서버는 살아 있으므로 '먹통'으로 세지 않아야 한다."""
+        import ssl as _ssl
+        calls = []
+
+        def fake(*a, **k):
+            calls.append(k)
+            if len(calls) <= 3:
+                raise __import__("urllib.error", fromlist=["URLError"]).URLError(
+                    _ssl.SSLCertVerificationError(1, "certificate verify failed"))
+            class R:
+                headers = type("H", (), {"get_content_charset": lambda self: "utf-8"})()
+                def read(self):
+                    return b"ok"
+                def __enter__(self):
+                    return self
+                def __exit__(self, *x):
+                    return False
+            return R()
+
+        FC.urllib.request.urlopen = fake
+        with self.assertRaises(Exception):                  # 1차: 인증서 오류로 3번 실패
+            FC.fetch("https://kansong.example/a", retries=2)
+        self.assertFalse(FC._HOST_STATE.get("kansong.example") or {}.get("fails"))
+        self.assertEqual(FC.fetch("https://kansong.example/a", retries=0), "ok")   # 검증 없이 재시도가 막히지 않음
+        self.assertEqual(len(calls), 4)
+
     def test_other_hosts_still_tried(self):
         self._blackhole()
         with self.assertRaises(Exception):

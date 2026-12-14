@@ -135,6 +135,20 @@ def _host_of(url):
         return ""
 
 
+def _is_cert_error(e):
+    """인증서 오류인지 — 서버는 응답했는데 체인만 깨진 경우다(먹통이 아니다)."""
+    seen = set()
+    while e is not None and id(e) not in seen:
+        seen.add(id(e))
+        if isinstance(e, (ssl.SSLError, ssl.CertificateError)):
+            return True
+        nxt = getattr(e, "reason", None)
+        if not isinstance(nxt, BaseException):
+            nxt = e.__cause__ or e.__context__
+        e = nxt
+    return False
+
+
 def host_guard(url):
     """연속 실패한 호스트는 이번 실행에서 기다리지 않고 바로 실패시킨다."""
     st = _HOST_STATE.get(_host_of(url))
@@ -327,7 +341,8 @@ def fetch(url, data=None, headers=None, timeout=None, retries=None, encoding=Non
                 time.sleep(_backoff(attempt))
         except Exception as e:                     # noqa: BLE001 (네트워크 계열 모두 재시도)
             last = e
-            host_fail(url)
+            if not _is_cert_error(e):              # 인증서 오류는 '먹통'으로 세지 않는다
+                host_fail(url)
             if attempt < retries:
                 time.sleep(_backoff(attempt))
     raise last
@@ -357,7 +372,8 @@ def fetch_bytes(url, data=None, headers=None, timeout=40, retries=None):
                 time.sleep(_backoff(attempt))
         except Exception as e:                     # noqa: BLE001
             last = e
-            host_fail(url)
+            if not _is_cert_error(e):
+                host_fail(url)
             if attempt < retries:
                 time.sleep(_backoff(attempt))
     raise last
@@ -1057,6 +1073,8 @@ def _soft_fetch(url, data=None, headers=None, timeout=25, encoding="utf-8"):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
+        # 인증서 오류는 위에서 '먹통'으로 세지 않았지만, 혹시 쌓인 기록을 지우고 다시 시도한다.
+        _HOST_STATE.pop(_host_of(url), None)
         return fetch(url, data=data, headers=headers, timeout=timeout, encoding=encoding, context=ctx)
 
 
