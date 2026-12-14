@@ -835,7 +835,7 @@ function openDetail(id){
   add("주소", esc(r.addr || "주소 미확인 — 아래 🔍 네이버 검색으로 구장명을 찾아보세요"));
   add("규모", holeLabel(r) + (r.area ? " · " + areaLabel(r) : ""));
   if(openingState(r) !== "운영 중"){
-    add("개장 상태", esc(openingState(r) + (r.opening_expected ? " · " + expectedLabel(r.opening_expected) + " 개장 예정" : "")));
+    add("개장 상태", esc(openingState(r) + (r.opening_expected ? " · " + expectedLabel(r.opening_expected) : "")));
   }
   var vc = r.voucher;
   if(hasVoucher(r)){
