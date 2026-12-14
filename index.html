@@ -3977,7 +3977,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         ? ("이 날은 연결된 기관이 휴관이라 전시 " + closedOut.toLocaleString() + "건을 뺐어요. 다른 날짜를 골라 보세요.")
         : "다른 기간·유형·지역을 눌러 보세요.";
       if(S.evKids) none = "🎒 아이·학생이 볼 만한 일정이 없어요. 다른 기간·지역을 눌러 보세요.";
-      if(S.evMajor) none = "🏛️ 주요 전시관에 등록된 일정이 없어요. 다른 기간·지역을 눌러 보세요.";
+      if(S.evMajor && !closedOut) none = "🏛️ 주요 전시관에 등록된 일정이 없어요. 다른 기간·지역을 눌러 보세요.";   // 휴관 때문에 뺎 건이면 그 안내를 남긴다
       if(S.evFavOnly) none = "찜한 일정이 아직 없어요. 일정 카드의 ☆ 찜을 누르면 이곳에 모입니다.";
       ul.appendChild(el("li", "empty", (q ? "‘" + q + "’에 맞는 일정이 없어요. " : "") + none));
     }
