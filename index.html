@@ -1581,18 +1581,18 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
    ③ 상세 모달 제목과 닫기(✕) 사이 여백 확보
    ════════════════════════════════════════════════════════════════════ */
 /* ① 탭 5개 한 줄 — 남는 폭을 5칸이 똑같이 나눠 갖고, 글자는 칸 안에서만 줄어든다 */
-.tabs{grid-template-columns:repeat(5,minmax(0,1fr));flex-wrap:nowrap}
-.tab{min-width:0}
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tab{min-width:0;padding:8px 4px}
 .tab .tl{min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:430px){
-  .tabs{gap:4px;padding:4px}
-  .tab{font-size:11.2px;padding:8px 2px}
-  .tab .ti{font-size:12.5px}
+  .tabs{gap:5px;padding:5px}
+  .tab{font-size:12.5px;padding:8px 3px}
+  .tab .ti{font-size:13px}
 }
 @media(max-width:370px){
-  .tabs{gap:3px;padding:3px}
-  .tab{font-size:10.6px;padding:7px 1px;letter-spacing:-.03em}
-  .tab .ti{font-size:11.5px}
+  .tabs{gap:4px;padding:4px}
+  .tab{font-size:11.8px;padding:7px 2px;letter-spacing:-.02em}
+  .tab .ti{font-size:12px}
 }
 
 /* ②-1 📍 내 지역 · ⭐ 찜 바로 보기 바 (일정 탭) */
@@ -1757,8 +1757,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     <div id="previewBar"></div>
 
     <div class="tabs" role="tablist" aria-label="보기 선택">
-      <button class="tab" id="tabAll" role="tab" aria-selected="true" aria-controls="viewAll" data-view="all"><span class="tl"><span class="ti">🏛️</span><span class="tl-long"> 전국 시설 찾기</span><span class="tl-short">시설</span></span><small id="tabAllSub">시·도 → 시·군·구</small></button>
-      <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today"><span class="tl"><span class="ti">🎫</span><span class="tl-long"> 전시·공연 일정</span><span class="tl-short">일정</span></span><small id="tabTodaySub">—</small></button>
+      <button class="tab" id="tabMajor" role="tab" aria-selected="true" aria-controls="viewToday" data-view="major"><span class="tl"><span class="ti">🏛️</span><span class="tl-long"> 주요 전시관</span><span class="tl-short">주요관</span></span><small id="tabMajorSub">73건 엄선</small></button>
+      <button class="tab" id="tabToday" role="tab" aria-selected="false" aria-controls="viewToday" data-view="today"><span class="tl"><span class="ti">🎫</span><span class="tl-long"> 전체 일정</span><span class="tl-short">전체일정</span></span><small id="tabTodaySub">3,000건</small></button>
+      <button class="tab" id="tabAll" role="tab" aria-selected="false" aria-controls="viewAll" data-view="all"><span class="tl"><span class="ti">🏛️</span><span class="tl-long"> 전국 시설</span><span class="tl-short">시설</span></span><small id="tabAllSub">1,510곳</small></button>
       <button class="tab" id="tabCal" role="tab" aria-selected="false" aria-controls="viewCal" data-view="cal"><span class="tl"><span class="ti">📅</span><span class="tl-long"> 달력</span><span class="tl-short">달력</span></span><small id="tabCalSub">월간 · 날짜별</small></button>
       <button class="tab" id="tabHot" role="tab" aria-selected="false" aria-controls="viewHot" data-view="hot"><span class="tl"><span class="ti">🔥</span><span class="tl-long">핫토픽</span><span class="tl-short">핫토픽</span></span><small id="tabHotSub">화제작 10선</small></button>
       <button class="tab" id="tabStats" role="tab" aria-selected="false" aria-controls="viewStats" data-view="stats"><span class="tl"><span class="ti">📊</span><span class="tl-long">현황</span><span class="tl-short">현황</span></span><small id="tabStatsSub">전시·공연 요약</small></button>
@@ -1767,7 +1768,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
   <main>
     <!-- ══════════ 전국 시설 찾기 ══════════ -->
-    <section id="viewAll" role="tabpanel" aria-labelledby="tabAll">
+    <section id="viewAll" role="tabpanel" aria-labelledby="tabAll" hidden>
       <div class="layout">
       <section class="controls" aria-label="시설 검색">
         <div class="search">
@@ -1824,7 +1825,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     </section>
 
     <!-- ══════════ 전시·공연 일정 ══════════ -->
-    <section id="viewToday" role="tabpanel" aria-labelledby="tabToday" hidden>
+    <section id="viewToday" role="tabpanel" aria-labelledby="tabToday">
       <div class="stats" id="stats" aria-live="polite"></div>
       <section class="real-today" id="realTodayBox" hidden>
         <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
@@ -1969,7 +1970,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.8 · 2026.12.14</p>
+    <p class="foot-ver">v1.9 · 2026.12.14</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2753,16 +2754,26 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   }
 
   /* ── 탭 ───────────────────────────────────────────────── */
-  var TABLES = {all:"tabAll", today:"tabToday", cal:"tabCal", hot:"tabHot", stats:"tabStats"},
-      VIEWS = {all:"viewAll", today:"viewToday", cal:"viewCal", hot:"viewHot", stats:"viewStats"};
+  var TABLES = {major:"tabMajor", today:"tabToday", all:"tabAll", cal:"tabCal", hot:"tabHot", stats:"tabStats"},
+      VIEWS = {major:"viewToday", today:"viewToday", all:"viewAll", cal:"viewCal", hot:"viewHot", stats:"viewStats"};
   function setView(v){
-    if(!VIEWS[v]) v = "all";
+    if(!VIEWS[v]) v = "major";
     S.view = v;
-    Object.keys(VIEWS).forEach(function(k){
-      $(VIEWS[k]).hidden = (k !== v);
-      $(TABLES[k]).setAttribute("aria-selected", k === v ? "true" : "false");
+    if(v === "major"){
+      S.evMajor = true;
+    } else if(v === "today"){
+      S.evMajor = false;
+    }
+    var targetSec = VIEWS[v];
+    ["viewAll", "viewToday", "viewCal", "viewHot", "viewStats"].forEach(function(secId){
+      var elSec = $(secId);
+      if(elSec) elSec.hidden = (secId !== targetSec);
     });
-    if(v === "today") renderToday();
+    Object.keys(TABLES).forEach(function(k){
+      var tabBtn = $(TABLES[k]);
+      if(tabBtn) tabBtn.setAttribute("aria-selected", k === v ? "true" : "false");
+    });
+    if(v === "major" || v === "today") renderToday();
     else if(v === "cal") renderCalendar();
     else if(v === "hot") renderHotTopics();
     else if(v === "stats") renderStatsView();
@@ -3349,7 +3360,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     }
   }
   function showToast(msg){ toast(msg); }
-  function render(){ if(S.view === "today") renderToday(); else if(S.view === "cal") renderCalendar(); else if(S.view === "hot") renderHotTopics(); else if(S.view === "stats") renderStatsView(); else renderAll(); }
+  function render(){ if(S.view === "today" || S.view === "major") renderToday(); else if(S.view === "cal") renderCalendar(); else if(S.view === "hot") renderHotTopics(); else if(S.view === "stats") renderStatsView(); else renderAll(); }
   function renderCurrent(){ render(); }
 
   function renderPreviewBar(){
@@ -5587,7 +5598,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   }
 
   var startView = params.get("view");
-  setView(VIEWS[startView] ? startView : "all");
+  setView(VIEWS[startView] ? startView : "major");
   document.body.classList.remove("booting");      // 첫 화면 준비 완료 — ‘—’ 자리표시를 보인다
   /* ═════════ v2 시안 · 상세 조건 접기 (2026-12-11) ═════════════════
      원본 검색 로직은 건드리지 않는다. 칩 줄을 접었다 펴는 껍데기와
