@@ -1718,6 +1718,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   .ev-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .ev-quick .qk{width:100%;min-width:0;justify-content:center}
   .ev-quick > :last-child:nth-child(2n+1){grid-column:1/-1}
+  /* ‘변경’ 버튼이 숨었을 때(내 지역 미저장)는 칩이 4개라 2×2로 앉힌다 — 마지막 칸이 통째로 비지 않게 */
+  #myRegionEdit[hidden] ~ #evMajorChip{grid-column:auto}
 }
 @media(max-width:430px){
   .ev-quick .qk{font-size:12.2px;padding:8px 6px}
@@ -1827,11 +1829,12 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <section class="real-today" id="realTodayBox" hidden>
         <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
         <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>내 지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 날짜 · 전체)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요. 마음에 드는 일정은 <b>☆ 찜</b>으로 모아 둘 수 있어요.</span></p>
-        <div class="ev-quick" role="group" aria-label="내 지역·찜·아이 필터">
+        <div class="ev-quick" role="group" aria-label="내 지역·찜·아이·주요 전시관 필터">
           <button type="button" class="qk" id="myRegionBtn" aria-pressed="false" aria-label="내 지역 정하기"><span class="qi" aria-hidden="true">📍</span><span class="qt" id="myRegionTx">내 지역 바로 보기</span></button>
           <button type="button" class="qk edit" id="myRegionEdit" hidden><span class="qt">변경</span></button>
           <button type="button" class="qk" id="evFavChip" aria-pressed="false" aria-label="찜한 일정만 보기"><span class="qi" aria-hidden="true">⭐</span><span class="qt">찜한 일정만</span><b class="qn" id="evFavN">0</b></button>
           <button type="button" class="qk" id="evKidsChip" aria-pressed="false" aria-label="아이·학생이 볼 만한 전시·공연만"><span class="qi" aria-hidden="true">🎒</span><span class="qt">아이·학생</span><b class="qn" id="evKidsN">0</b></button>
+          <button type="button" class="qk" id="evMajorChip" aria-pressed="false" aria-label="주요 전시관 일정만 보기"><span class="qi" aria-hidden="true">🏛️</span><span class="qt">주요 전시관</span><b class="qn" id="evMajorN">0</b></button>
         </div>
         <div class="ev-filter">
           <div class="row-label">기간 <span>— 날짜를 직접 고를 수도 있어요</span></div>
@@ -1966,7 +1969,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.7 · 2026.12.14</p>
+    <p class="foot-ver">v1.8 · 2026.12.14</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2577,7 +2580,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
   /* ── 상태 ─────────────────────────────────────────────── */
   var S = { view:"all", q:"", type:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
-            evPeriod:"all", evKind:"전체", evSido:"전국", evQ:"", evPage:1, evDate:"", evFavOnly:false, evKids:false };   // 전시·공연 일정: 기간(날짜 지정 포함)·유형·지역·검색·쪽수
+            evPeriod:"all", evKind:"전체", evSido:"전국", evQ:"", evPage:1, evDate:"", evFavOnly:false, evKids:false, evMajor:false };   // 전시·공연 일정: 기간(날짜 지정 포함)·유형·지역·검색·쪽수
 
   /* ── DOM helpers ──────────────────────────────────────── */
   function el(tag, cls, text){
@@ -3793,6 +3796,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     return EVENTS.filter(function(e){
       if(S.evFavOnly && !evFavHas(e)) return false;          // v1.3 ⭐ 찜한 일정만
       if(S.evKids && !evKidsMatch(e)) return false;          // v1.3 🎒 아이·학생
+      if(S.evMajor && !evMajorMatch(e)) return false;         // v1.8 🏛️ 주요 전시관
       if(kind !== "전체" && e.kind !== kind) return false;
       if(!evInPeriod(e, p)) return false;
       if(dayStr && evClosedOnDay(e, dayStr) && !keepClosed) return false;   // 그날 휴관인 시설의 전시는 뺀다
@@ -3954,7 +3958,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     var closedOut = 0;
     if(p === "today" || p === "date")
       closedOut = evFiltered(kind, p, q, sd, {keepClosed:true}).length - list.length;   // 그날 휴관이라 뺀 건수
-    var sub = (S.evFavOnly ? "⭐ 찜한 일정만 · " : "") + (S.evKids ? "🎒 아이·학생 · " : "")
+    var sub = (S.evFavOnly ? "⭐ 찜한 일정만 · " : "") + (S.evKids ? "🎒 아이·학생 · " : "") + (S.evMajor ? "🏛️ 주요 전시관 · " : "")
       + basis + " · " + list.length.toLocaleString() + "건";
     if(closedOut > 0) sub += " · 휴관일이라 뺀 전시 " + closedOut.toLocaleString() + "건";
     if(p === "all"){ var ended = evEndedCount(kind, sd); if(ended) sub += " (지난 일정 " + ended.toLocaleString() + "건 제외)"; }
@@ -3973,6 +3977,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         ? ("이 날은 연결된 기관이 휴관이라 전시 " + closedOut.toLocaleString() + "건을 뺐어요. 다른 날짜를 골라 보세요.")
         : "다른 기간·유형·지역을 눌러 보세요.";
       if(S.evKids) none = "🎒 아이·학생이 볼 만한 일정이 없어요. 다른 기간·지역을 눌러 보세요.";
+      if(S.evMajor) none = "🏛️ 주요 전시관에 등록된 일정이 없어요. 다른 기간·지역을 눌러 보세요.";
       if(S.evFavOnly) none = "찜한 일정이 아직 없어요. 일정 카드의 ☆ 찜을 누르면 이곳에 모입니다.";
       ul.appendChild(el("li", "empty", (q ? "‘" + q + "’에 맞는 일정이 없어요. " : "") + none));
     }
@@ -5642,7 +5647,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       }
       var parts = [sd, kd];
       if(per && per !== "전체") parts.push(per);
-      setSum(sE, parts.join(" · "), sd !== "전국" || (kd && kd !== "전체") || (per && per !== "전체"));
+      var mjNode = document.querySelector('#evMajorChip[aria-pressed="true"]');
+      if(mjNode) parts.push("🏛️ 주요 전시관");
+      setSum(sE, parts.join(" · "), !!mjNode || sd !== "전국" || (kd && kd !== "전체") || (per && per !== "전체"));
     }
 
     function openPanel(btn, open){
@@ -5896,6 +5903,32 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     S.evKids = save;
     return n;
   }
+  /* ── 🏛️ 주요 전시관 일정만 ────────────────────────────────────
+     국립·시립·대학·기업의 대표 전시관만 골라 본다. 기관명(venue_name) 문자열로 찾고,
+     ‘예술의전당’은 이름이 정확히 같을 때만 넣는다(의정부·경주예술의전당 같은 오매칭 방지). */
+  var MAJOR_WORDS = ["국립중앙박물관", "국립현대미술관", "국립고궁박물관", "서울시립미술관", "리움미술관",
+                     "한가람", "아모레퍼시픽미술관", "대구미술관", "대구간송미술관", "간송미술관",
+                     "부산시립미술관", "부산광역시립미술관", "부산현대미술관", "국립진주박물관",
+                     "경남도립미술관", "국립경주박물관", "호암미술관"];
+  function evMajorMatch(e){
+    if(!e || !MAJOR_WORDS) return false;         // 첫 렌더가 이 블록보다 먼저 돌 수 있다
+    var vn = String(e.venue_name || "");
+    if(!vn) return false;
+    if(vn === "예술의전당") return true;         // 정확히 같을 때만
+    for(var i = 0; i < MAJOR_WORDS.length; i++){
+      if(vn.indexOf(MAJOR_WORDS[i]) !== -1) return true;
+    }
+    return false;
+  }
+  /* 지금 고른 기간·유형·지역(찜 포함) 안에서 주요 전시관 일정 건수 */
+  function evMajorCount(){
+    var p = S.evPeriod || "all", kind = S.evKind || "전체", sido = S.evSido || "전국";
+    var save = S.evMajor; S.evMajor = false;
+    var n = 0;
+    evFiltered(kind, p, S.evQ || "", sido).forEach(function(e){ if(evMajorMatch(e)) n++; });
+    S.evMajor = save;
+    return n;
+  }
   /* 달력: 지금 보는 달·지역·시설·유형 안에서 아이·학생 조건에 맞는 건수 */
   function calKidsCount(){
     var days = new Date(CAL.y, CAL.m + 1, 0).getDate();
@@ -5980,6 +6013,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     var n = $("evFavN"); if(n) n.textContent = evFavCount().toLocaleString();
     var kc = $("evKidsChip"); if(kc) kc.setAttribute("aria-pressed", S.evKids ? "true" : "false");
     var kn = $("evKidsN"); if(kn) kn.textContent = evKidsCount().toLocaleString();
+    var mc = $("evMajorChip"); if(mc) mc.setAttribute("aria-pressed", S.evMajor ? "true" : "false");
+    var mn = $("evMajorN"); if(mn) mn.textContent = evMajorCount().toLocaleString();
   }
   function syncV13Cal(){
     var b = $("calMyRegion");
@@ -6026,6 +6061,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       trackEvent("filter_click", {filter: "ev_kids", value: S.evKids ? "아이·학생" : "전체", tab: "today"});
       renderRealToday();
       if(S.evKids) toast("🎒 아이·학생이 볼 만한 전시·공연만 보여 드려요");
+    });
+    var mj = $("evMajorChip");
+    if(mj) mj.addEventListener("click", function(){
+      S.evMajor = !S.evMajor; S.evPage = 1;
+      trackEvent("filter_click", {filter: "ev_major", value: S.evMajor ? "주요 전시관" : "전체", tab: "today"});
+      renderRealToday();
+      if(S.evMajor) toast("🏛️ 주요 전시관 일정만 모아 보여 드려요");
     });
     var ck = $("calKidsFilter");
     if(ck) ck.addEventListener("click", function(){
