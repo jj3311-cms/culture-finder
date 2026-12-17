@@ -1019,6 +1019,32 @@ footer{border-top:1px solid #E5DEC9;color:#8C8275}
 @media(max-width:619px){ .hot-card .foot .lk .lk-long{display:none} .hot-card .foot .lk .lk-short{display:inline} }
 .hot-note{font-size:12px;line-height:1.65;color:#8C8275;margin:14px 2px 0}
 
+/* ───────── 핫토픽 안 전환(화제작 · 전시 화제 뉴스) ───────── */
+.hot-segwrap{display:flex;gap:6px;margin:10px 0 12px;padding:4px;background:#F4EEE2;border:1px solid #E6DCC6;border-radius:10px}
+.hot-seg-btn{flex:1 1 0;min-width:0;appearance:none;font-family:inherit;font-size:13px;font-weight:700;color:#7A7165;background:transparent;border:0;border-radius:7px;padding:9px 6px;cursor:pointer;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hot-seg-btn.on{background:#FFFDF8;color:#6E4A22;box-shadow:0 1px 2px rgba(90,70,40,.12)}
+.hot-seg-btn:focus-visible{outline:2px solid #C9B48C;outline-offset:2px}
+@media(max-width:400px){.hot-seg-btn{font-size:12.2px;padding:8px 4px}}
+
+/* ───────── 📰 전시 화제 뉴스 10선 ───────── */
+.news-hero{background:#FFFDF8;border:1px solid #E6DCC6;border-left:4px solid #B08A4A;border-radius:10px;padding:13px 15px 12px;margin:0 0 10px}
+.news-hero h2{font-family:'MaruBuri','Noto Serif CJK KR','Noto Serif KR',Georgia,serif;font-size:clamp(18px,4.2vw,22px);font-weight:700;color:#3E3428;margin:0;letter-spacing:-.02em;line-height:1.35}
+.news-hero h2 small{display:block;font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;font-size:12px;font-weight:600;color:#8C8275;margin-top:5px;letter-spacing:0;line-height:1.45}
+.news-hero .lead{margin:8px 0 0;font-size:13px;line-height:1.62;color:#5C5348}
+.news-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:760px){.news-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.news-item{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 9px;background:#FFFFFF;border:1px solid #E5DEC9;border-radius:9px;padding:11px 12px;text-decoration:none;color:inherit}
+.news-item:hover{border-color:#C9AE86;background:#FFFCF6}
+.news-num{font-family:'MaruBuri','Noto Serif CJK KR',serif;font-size:15px;font-weight:700;color:#B08A4A;text-align:right;line-height:1.4}
+.news-body{min-width:0}
+.news-t{display:block;font-family:'MaruBuri','Noto Serif CJK KR','Noto Serif KR',Georgia,serif;font-size:15.5px;font-weight:700;line-height:1.42;color:#33291E;letter-spacing:-.01em;overflow-wrap:anywhere}
+.news-m{display:block;margin:4px 0 0;font-size:11.8px;color:#8C8275;line-height:1.4}
+.news-m b{color:#6E4A22;font-weight:700}
+.news-go{color:#A09684;font-weight:600}
+.news-s{display:block;margin:6px 0 0;font-size:13px;line-height:1.62;color:#4A4136;overflow-wrap:anywhere}
+@media(max-width:400px){.news-item{grid-template-columns:19px minmax(0,1fr);gap:0 7px;padding:10px 11px}.news-t{font-size:14.8px}.news-s{font-size:12.6px;line-height:1.56}}
+.news-note{font-size:12px;line-height:1.65;color:#8C8275;margin:10px 2px 0}
+
 </style>
 <script>
 /* ═════════ GA4 방문자 관심 통계 — 자리만 심어 둡니다 ═════════
@@ -1952,14 +1978,111 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
     <!-- ══════════ 🔥 핫토픽 ══════════ -->
     <section id="viewHot" role="tabpanel" aria-labelledby="tabHot" hidden>
-      <div class="hot-hero">
-        <h2 id="hotTitle">🔥 이번 주 화제작<small id="hotSub">—</small></h2>
-        <p class="lead" id="hotLead">관람객 돌파·매진 같은 흥행 신호, 개막·마감이 2주 안쪽인 시기성, SNS 화제, 서울 밖 지역 균형을 함께 보고 고른 목록입니다. 카드의 ‘상세 보기’를 누르면 검색기의 그 일정으로 바로 갑니다.</p>
-        <ul class="hot-crit" id="hotCrit"></ul>
+      <div class="hot-segwrap" role="tablist" aria-label="핫토픽 보기 전환">
+        <button type="button" class="hot-seg-btn on" id="segHot" role="tab" aria-selected="true" aria-controls="hotPane">🔥 화제작 10선</button>
+        <button type="button" class="hot-seg-btn" id="segNews" role="tab" aria-selected="false" aria-controls="newsPane">📰 전시 화제 뉴스</button>
       </div>
-      <p class="hot-count" id="hotCount"></p>
-      <div class="hot-grid" id="hotGrid"></div>
-      <p class="hot-note" id="hotNote"></p>
+
+      <div id="hotPane">
+        <div class="hot-hero">
+          <h2 id="hotTitle">🔥 이번 주 화제작<small id="hotSub">—</small></h2>
+          <p class="lead" id="hotLead">관람객 돌파·매진 같은 흥행 신호, 개막·마감이 2주 안쪽인 시기성, SNS 화제, 서울 밖 지역 균형을 함께 보고 고른 목록입니다. 카드의 ‘상세 보기’를 누르면 검색기의 그 일정으로 바로 갑니다.</p>
+          <ul class="hot-crit" id="hotCrit"></ul>
+        </div>
+        <p class="hot-count" id="hotCount"></p>
+        <div class="hot-grid" id="hotGrid"></div>
+        <p class="hot-note" id="hotNote"></p>
+      </div>
+
+      <div id="newsPane" hidden>
+        <div class="news-hero">
+          <h2>📰 전시 화제 뉴스<small>2026년 11~12월 보도 10건 · 제목을 누르면 원문이 새 창에서 열립니다</small></h2>
+          <p class="lead">위의 화제작 목록과 섞이지 않도록 따로 두었습니다. 전시 개막·예고를 다룬 보도 가운데 굵직한 10건을 골라, 기사 제목과 언론사·보도일, 그리고 보도 내용을 한 줄로 요약해 실었습니다.</p>
+        </div>
+        <ol class="news-list">
+          <li><a class="news-item" href="https://www.hankyung.com/article/202612176075i" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">1</span>
+            <span class="news-body">
+              <span class="news-t">작품 가격만 ‘1조’…내년 ‘역대급 전시’ 국립현대미술관서 열린다</span>
+              <span class="news-m"><b>한국경제</b> · 2026.12.17 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">내년 3월 26일~7월 11일 국립현대미술관 서울관에서 샌프란시스코현대미술관 소장품 73점전을 열고, 8월 18일부터는 전남도립미술관(광양)에서 순회전을 잇습니다. 보험가액이 적힌 69점만 약 9,721억 원입니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.yna.co.kr/view/AKR20261216174400004" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">2</span>
+            <span class="news-body">
+              <span class="news-t">서울시립미술관, 송수련컬렉션 기증기획전 ‘관조-추상’</span>
+              <span class="news-m"><b>연합뉴스</b> · 2026.12.17 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">12월 17일~2027년 3월 21일 서소문본관 2층에서 한지와 먹으로 이어온 50여 년 작업을 조망하는 송수련 기증 작품 18점전을 무료로 엽니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.newsis.com/view/NISX20261217_0003913074" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">3</span>
+            <span class="news-body">
+              <span class="news-t">“여전히 현재 진행형”…‘마리 앙투아네트 스타일’展</span>
+              <span class="news-m"><b>뉴시스</b> · 2026.12.17 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">12월 18일~2027년 3월 31일 영국 V&amp;A와 함께 여는 특별전으로, 왕비의 유품·복식·보석과 영화·패션 의상까지 190여 건을 성인 8,000원·30분 회차제로 선보입니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.imaeil.com/page/view/2026121614433076518" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">4</span>
+            <span class="news-body">
+              <span class="news-t">비수도권 고미술 전시에 10만명 몰렸다…무엇이 관람객을 이끌었나</span>
+              <span class="news-m"><b>매일신문</b> · 2026.12.16 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">대구간송미술관 겸재 정선전이 12월 4일 누적 10만 명을 넘어 16일 12만 명에 육박했고, 국보 1점·보물 71점을 포함한 216점을 27일까지 보여 줍니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.yna.co.kr/view/AKR20261215029951005" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">5</span>
+            <span class="news-body">
+              <span class="news-t">파리로 향한 한국 미술가들…낯선 도시서 일군 한국 미술의 새길</span>
+              <span class="news-m"><b>연합뉴스</b> · 2026.12.15 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">한불 수교 140주년 기획전 《파리(巴里)의 이방인》이 12월 17일~2027년 5월 9일 덕수궁에서 국내외 작가 83명의 작품 170여 점과 아카이브 100여 점으로 열립니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.yna.co.kr/view/AKR20261215158600052" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">6</span>
+            <span class="news-body">
+              <span class="news-t">국립진주박물관 이전 건립…옛 진주역 부지 복합문화거점 본격화</span>
+              <span class="news-m"><b>연합뉴스</b> · 2026.12.15 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">12월 15일 옛 진주역 철도문화공원에서 착공식을 열었고, 총사업비 983억 원을 들여 2029년 개관을 목표로 임진왜란에서 전쟁·외교 전문박물관으로 기능을 넓힙니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.yna.co.kr/view/AKR20261213026600005" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">7</span>
+            <span class="news-body">
+              <span class="news-t">[이집트 미라전] “전시 보러 대구에서 왔어요”…첫 주말 관람객 ‘북적’</span>
+              <span class="news-m"><b>연합뉴스</b> · 2026.12.13 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">12월 11일 예술의전당 서울서예박물관에서 개막한 브루클린박물관 소장품 150여 점전에 첫 주말부터 관람객이 몰렸고, 2027년 4월 11일까지 이어집니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.hani.co.kr/arti/culture/music/1291244.html" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">8</span>
+            <span class="news-body">
+              <span class="news-t">공간의 권위 내려놓은 삼성가 미술관, 파격 빛바래지 않으려면</span>
+              <span class="news-m"><b>한겨레</b> · 2026.12.09 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">리움 《구정아: 우스모스》와 호암 《2026 아트스펙트럼》이 27일까지 이어지며, 고미술 전시실과 야외까지 넓힌 공간 실험이 화제작으로 꼽힙니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.hankyung.com/article/202612049691i" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">9</span>
+            <span class="news-body">
+              <span class="news-t">국립고궁박물관, ‘만국박람회 세계 앞에 선 조선과 대한제국’ 특별전</span>
+              <span class="news-m"><b>한국경제</b> · 2026.12.04 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">12월 5일~2027년 2월 21일 1893년 시카고와 1900년 파리 만국박람회 출품작·기록 180여 건을 무료로 선보이며, 해외 소장 의장기 등이 국내에 처음 공개됩니다.</span>
+            </span>
+          </a></li>
+          <li><a class="news-item" href="https://www.iusm.co.kr/news/articleView.html?idxno=1070957" target="_blank" rel="noopener noreferrer">
+            <span class="news-num">10</span>
+            <span class="news-body">
+              <span class="news-t">울산시립미술관 이중섭 특별전, 관람객 2만명 육박</span>
+              <span class="news-m"><b>울산매일</b> · 2026.11.24 <span class="news-go">원문 ↗</span></span>
+              <span class="news-s">10월 15일 개막한 《끝내지 못한 이야기 — 국민화가 이중섭》에 11월 22일까지 1만 9,561명이 다녀갔고, 주말 하루 평균 931명이 찾았습니다. 2027년 1월 17일까지 성인 1,000원입니다.</span>
+            </span>
+          </a></li>
+        </ol>
+        <p class="news-note">기사 본문과 사진은 옮기지 않았습니다. 요약은 보도 내용을 사실만으로 새로 적은 것이며, 자세한 내용과 사진은 원문에서 확인하실 수 있습니다.</p>
+      </div>
     </section>
   </main>
 
@@ -1970,7 +2093,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.9 · 2026.12.14</p>
+    <p class="foot-ver">v1.10 · 2026.12.17 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4584,6 +4707,26 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       grid.appendChild(card);
     });
   }
+
+  /* ══ 🔥 핫토픽 안 전환 — ‘화제작 10선’과 ‘전시 화제 뉴스’는 서로 다른 칸에 따로 그린다 ══
+     뉴스 목록은 index.html 안에 정적으로 적어 두었다(하루 자동 갱신이 건드리지 않는 자리).
+     여기서는 두 칸 중 하나만 보이게 바꾸는 일만 한다. */
+  (function initHotSeg(){
+    var bHot = $("segHot"), bNews = $("segNews"), pHot = $("hotPane"), pNews = $("newsPane");
+    if(!bHot || !bNews || !pHot || !pNews) return;
+    function showPane(which){
+      var news = which === "news";
+      pNews.hidden = !news;
+      pHot.hidden = news;
+      bNews.classList.toggle("on", news);
+      bHot.classList.toggle("on", !news);
+      bNews.setAttribute("aria-selected", news ? "true" : "false");
+      bHot.setAttribute("aria-selected", news ? "false" : "true");
+      try{ trackEvent("hot_seg_switch", {seg: news ? "news" : "picks"}); }catch(e){}
+    }
+    bHot.addEventListener("click", function(){ showPane("picks"); });
+    bNews.addEventListener("click", function(){ showPane("news"); });
+  })();
 
   /* ══ 📅 월간 달력 탭 ═════════════════════════════════════════════════
      EVENTS(EVENTS_EMB를 normalizeEvents로 정리한 배열)만 읽어 그린다. 고정 숫자는 없다.
