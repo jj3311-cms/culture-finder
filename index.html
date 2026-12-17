@@ -5740,9 +5740,6 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     showModal("detailModal");
   }
 
-  var startView = params.get("view");
-  setView(VIEWS[startView] ? startView : "major");
-  document.body.classList.remove("booting");      // 첫 화면 준비 완료 — ‘—’ 자리표시를 보인다
   /* ═════════ v2 시안 · 상세 조건 접기 (2026-12-11) ═════════════════
      원본 검색 로직은 건드리지 않는다. 칩 줄을 접었다 펴는 껍데기와
      ‘지금 고른 조건’ 요약 줄만 덧붙인다.
@@ -6236,6 +6233,17 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 
   syncV13Today();
   syncV13Cal();
+
+  /* ── 첫 화면 ────────────────────────────────────────────
+     첫 화면 그리기는 스크립트 맨 끝, 모든 정의가 끝난 뒤에 한다.
+     예전에는 이 자리를 스크립트 중간에서 불렀는데, 그 시점에는 아래쪽에서 선언되는
+     MAJOR_WORDS·KIDS_WORDS가 아직 undefined라 evMajorMatch/evKidsMatch가 모두 false를 돌려줘
+     ‘🏛️ 주요 전시관’ 첫 화면이 늘 “0건”으로 그려졌다(2026-12-17 수정).
+     외부 캐시(events_cache.json)가 늦게 오거나 실패하면 그 0건이 화면에 그대로 남았다.
+     이제는 내장 데이터만으로도 첫 화면부터 73건이 제대로 나온다. */
+  var startView = params.get("view");
+  setView(VIEWS[startView] ? startView : "major");
+  document.body.classList.remove("booting");      // 첫 화면 준비 완료 — ‘—’ 자리표시를 보인다
 
 })();
 </script>
