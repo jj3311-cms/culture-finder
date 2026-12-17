@@ -101,6 +101,17 @@ https://jj3311-cms.github.io/culture-finder/
 - 사본 테스트: `embed.py`는 `.tmp` 사본에 먼저 쓰고, 세 블록 JSON 복원·데이터 밖 글자 동일·
   `#viewHot`·`#tabHot`·`#hotGrid` 틀 유지를 확인한 뒤에만 원본을 바꾼다.
 
+### 📰 전시 화제 뉴스 10선 (핫토픽 안 두 번째 칸, 2026-12-17 추가)
+
+`🔥 핫토픽` 탭 위쪽의 `🔥 화제작 10선 / 📰 전시 화제 뉴스` 전환 버튼으로 두 목록을 나눈다.
+화제작(`HOT_TOPICS_EMB`)과 섞이지 않도록 `#hotPane`·`#newsPane` 두 칸으로 따로 그린다.
+
+- 뉴스 목록은 데이터 줄이 아니라 `index.html` 안 `#newsPane`의 **정적 HTML**(`<ol class="news-list">` 10개 `<li>`)로 적었다.
+  매일 새벽 `embed.py`는 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 갈아끼우므로 이 목록은 건드리지 않는다.
+- 목록을 바꿀 때는 같은 자리의 `<li>`를 고치고, 번호·기사 제목·언론사·보도일(YYYY.MM.DD)·우리가 쓴 1줄 요약을 함께 맞춘다.
+  기사 본문·사진은 옮기지 않고, 링크는 `target="_blank" rel="noopener noreferrer"`로 새 창에서 연다.
+- 화면 규칙은 `work/디자인_통일_지침.md`를 따른다(한지 톤 `#FAF7F2`·마루부리 제목·프리텐다드 본문, 760px 미만은 한 줄 목록).
+
 ### 방문자 관심 통계(GA4) 자리
 
 `index.html` 맨 위 `var GA4_MEASUREMENT_ID = "";` 에 측정 ID(`G-XXXXXXXXXX`)를 넣으면 그때부터 켜진다.
