@@ -13261,7 +13261,7 @@
   "phone": "033-572-2011",
   "mgr": "삼척시파크골프협회",
   "facilities": "",
-  "note": "2024 18홀 확장",
+  "note": "2024 18홀 확장. 중복 등록된 pg2277(미로면 사둔리 20번지, 9홀)을 이 레코드로 병합 — 같은 관리기관 대표전화(033-572-2011)",
   "built": "2020",
   "certified": true,
   "cert_no": "제 052호 (2025년)",
@@ -13292,7 +13292,10 @@
   "id": "pgk_a201921650",
   "legacy_id": "pg2275",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2277"
+  ]
  },
  {
   "name": "삼척시 원덕파크골프장",
@@ -13334,49 +13337,6 @@
   "reservable": false,
   "id": "pgk_99c7819804",
   "legacy_id": "pg2276",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "삼척시미로파크골프장",
-  "sido": "강원특별자치도",
-  "sigungu": "삼척시",
-  "addr": "강원특별자치도 삼척시 미로면 사둔리 20번지",
-  "road": "",
-  "jibun": "",
-  "lat": 37.4222515,
-  "lon": 129.1147216,
-  "holes": 9,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "033-572-2011",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-06-09",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "강원",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_c1b8f48abc",
-  "legacy_id": "pg2277",
   "opening_state": "운영 중",
   "voucher": null
  },

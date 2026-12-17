@@ -335,7 +335,7 @@ python3 scripts/fetch_culture_events.py --only hoam,daelim,museumsan --dry-run  
 
 ## ⛳ 파크골프 DB v3.7 (2026-12-18)
 
-- `park-golf/courses.json` — 화면에 심은 것과 같은 717곳 원본(JSON). 상세 필드(`coord_quality`·`coord_note`·`srcs` 등) 포함.
+- `park-golf/courses.json` — 화면에 심은 것과 같은 716곳 원본(JSON). 상세 필드(`coord_quality`·`coord_note`·`srcs` 등) 포함.
 - v3.6: 비어 있던 좌표 **120곳 복원**(550 → 670곳, 93.4%). 그중 99곳은 리·도로 구간 중심 근사값이라
   상세 카드 '자료' 줄에 `지도 좌표는 리·도로 구간 중심의 근사값…`을 적는다(`cqNote`).
 - v3.7: **천안 7곳 대표전화 1577-3900 → 1422-36**(천안시청 바닥글 "대표번호(시청 콜센터) 1422-36", 2026-12-18 확인).
