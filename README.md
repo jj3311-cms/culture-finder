@@ -13,8 +13,8 @@ https://jj3311-cms.github.io/culture-finder/
 
 `.github/workflows/update-culture.yml`(= `ci/update-culture.yml`) 이 매일 한국시간 05:00 에 아래를 실행한다.
 
-1. `scripts/fetch_culture_events.py` — 34개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관 · **호암미술관 · 대림미술관/디뮤지엄/D PUBLIC PROJECT · 뮤지엄산** · **일민·아트선재·아르코·국립세계문자·국립항공·국립민속(본관+파주)·소마·백남준·경기도·환기**)를 새로 수집해 `events_cache.json` 생성
-   수집 직후 `scripts/dedup_national_museums.py`로 지방 국립박물관 13곳의 `(가제)` 사본·날짜를 보정하고, `scripts/fetch_extra_museums_tier2.py`의 `merge_tier2_duplicates()`로 2순위 전시관의 API 사본 중복을 정리한다(아래 항목).
+1. `scripts/fetch_culture_events.py` — 48개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관 · **호암미술관 · 대림미술관/디뮤지엄/D PUBLIC PROJECT · 뮤지엄산** · **일민·아트선재·아르코·국립세계문자·국립항공·국립민속(본관+파주)·소마·백남준·경기도·환기** · **서울공예·울산·독립기념관 · 대학박물관 11곳**)를 새로 수집해 `events_cache.json` 생성
+   수집 직후 `scripts/dedup_national_museums.py`로 지방 국립박물관 13곳의 `(가제)` 사본·날짜를 보정하고, `scripts/fetch_extra_museums_tier2.py`의 `merge_tier2_duplicates()`로 2순위 전시관의 API 사본 중복을, `scripts/fetch_extra_museums_tier3.py`의 `merge_tier3_duplicates()`로 3순위(국공립·대학박물관) 사본 중복을 정리한다(아래 항목).
 2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음
 3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 교체(화면·스크립트·스타일은 그대로)
 4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영)
@@ -101,12 +101,12 @@ https://jj3311-cms.github.io/culture-finder/
 - 사본 테스트: `embed.py`는 `.tmp` 사본에 먼저 쓰고, 세 블록 JSON 복원·데이터 밖 글자 동일·
   `#viewHot`·`#tabHot`·`#hotGrid` 틀 유지를 확인한 뒤에만 원본을 바꾼다.
 
-### 📰 전시 화제 뉴스 10선 (핫토픽 안 두 번째 칸, 2026-12-17 추가)
+### 📰 전시 화제 뉴스 13건 (핫토픽 안 두 번째 칸, 2026-12-17 추가 · 12-17 3건 더함)
 
 `🔥 핫토픽` 탭 위쪽의 `🔥 화제작 10선 / 📰 전시 화제 뉴스` 전환 버튼으로 두 목록을 나눈다.
 화제작(`HOT_TOPICS_EMB`)과 섞이지 않도록 `#hotPane`·`#newsPane` 두 칸으로 따로 그린다.
 
-- 뉴스 목록은 데이터 줄이 아니라 `index.html` 안 `#newsPane`의 **정적 HTML**(`<ol class="news-list">` 10개 `<li>`)로 적었다.
+- 뉴스 목록은 데이터 줄이 아니라 `index.html` 안 `#newsPane`의 **정적 HTML**(`<ol class="news-list">` 13개 `<li>`)로 적었다.
   매일 새벽 `embed.py`는 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 갈아끼우므로 이 목록은 건드리지 않는다.
 - 목록을 바꿀 때는 같은 자리의 `<li>`를 고치고, 번호·기사 제목·언론사·보도일(YYYY.MM.DD)·우리가 쓴 1줄 요약을 함께 맞춘다.
   기사 본문·사진은 옮기지 않고, 링크는 `target="_blank" rel="noopener noreferrer"`로 새 창에서 연다.
@@ -178,6 +178,25 @@ python3 scripts/test_tier2_museums.py           # 오프라인 30건 (fixtures/ 
 python3 scripts/test_tier2_museums.py --live    # 실제 10곳 + URL 200까지 31건(약 70초)
 python3 scripts/fetch_extra_museums_tier2.py --dry-run            # 10곳만 따로 수집해 보기
 python3 scripts/fetch_extra_museums_tier2.py --compare events_cache.json   # 기존과 겹치는 전시 보고
+```
+
+### 3순위 국공립·대학박물관 14곳 (`fetch_extra_museums_tier3.py`)
+
+2026-12-17 통합. 서울공예박물관 · 울산박물관 · 독립기념관 + 대학박물관 11곳
+(고려대 · 국민대 명원 · 서울대 · 연세대 · 한양대 · 부산교대 교육 · 강원대 중앙 · 연세 원주 · 충북대 · 경상국립대 · 국군산대 미술관)의
+공식 홈페이지 목록을 읽는다. 2순위 모듈의 요청·기간해석·창 필터 함수를 그대로 가져다 쓰고, 스키마는 기존과 같다.
+
+- 대학박물관은 **목록에 전시 기간이 문자로 있는 곳만** 붙였다. 기간이 상세·포스터에만 있거나 목록을 스크립트로 그리는 곳은
+  등록일이 전시 시작일로 들어가 달력에 하루짜리 전시가 되므로 넣지 않았다(조사 문서 2~4절).
+- 국립고궁박물관은 값이 좋지만(현재전시 2건) 3회 요청 중 2회가 본문 없이 끊겨 이번 판에서 뺐다 — 국내망에서 안정되면 붙인다.
+- `merge_tier3_duplicates()`를 `dedupe()` **앞**에서 돌린다(2순위와 같은 규칙). 2026-12-17 실측: 17건 수집,
+  서울공예 3건이 서울 열린데이터·문화정보 사본과 겹쳐 공식 기록만 남고 `fee`·`gps`·`note`가 옮겨졌다(`tier3_fix`).
+- 대학박물관은 특별전이 연 2~4회라 대부분 0~2건이다. 0건은 실패가 아니라 그 기관에 지금 전시가 없다는 뜻이다.
+
+```bash
+python3 scripts/test_tier3_museums.py           # 오프라인 26건 (fixtures/tier3 · 네트워크 불필요)
+python3 scripts/test_tier3_museums.py --live    # 실제 14곳까지 27건(약 40초)
+python3 scripts/fetch_extra_museums_tier3.py --dry-run --only craft,ulsan   # 일부만 수집
 ```
 
 ### 손으로 돌려 보기

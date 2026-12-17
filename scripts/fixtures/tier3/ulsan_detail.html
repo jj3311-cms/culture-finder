@@ -1,0 +1,57 @@
+            $(this).addClass("fileListBorder");
+            },
+            function() {
+                $(this).css('height', '20px');
+                $(this).removeClass("fileListBorder");
+            }
+        );
+
+        $('a[href="#fn_list"]').bind('click', function() {
+    		fn_list($('#viewForm'));
+    	});
+	});
+
+	function fn_list(form){
+		form.submit();
+		return false;
+	}
+//]]>
+</script>
+
+<div id="boardWrap" class="viw-board">
+		<form id="viewForm" name="viewForm" action="/s/museum/event/siList.do?&mId=001003002001000000" method="post">
+			<input type="hidden" name="page" value="1" />
+			<input type="hidden" name="mId" value="001003002001000000" />
+			<input type="hidden" name="searchTxt" value="" />
+			<input type="hidden" name="searchType" value="" />
+			<div class="__prgram-view">
+			<div class="one">
+				<div class="img">
+					<p>
+						<img src="/s/storyCms2/getImage.do?atchFileId=FILE_000000000188261&amp;fileSn=0" alt="제2차 특별전 '울산 문화유산'" style="width:100%;" onError="this.src='/s/storyCms/bbs/images/noImage.jpg'" />
+					</p>
+				</div>
+				<div class="info">
+					<p class="subject">제2차 특별전 &#039;울산 문화유산&#039;</p>
+					<div class="mt10">
+					<!--
+						<ul>
+							<li>전시유물 : </li>
+									<li>전시위치 : 울산박물관 1층 기획전시실 Ⅰ·Ⅱ</li>
+								<li>기간 : 2026-10-13 ~ 2027-01-03</li>
+						<li>운영대상 : </li>
+						</ul>
+					-->
+					</div>
+					<div class="btn">
+						<a href="#fn_list" class="__btn1 type2" >
+							<span>목록</span>
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="two">
+				<h3>상세정보</h3>
+				<div class="con display_in ">
+					<p class="0"><span lang="EN-US" style="mso-fareast-font-family:함초롬바탕;mso-font-width:100%;letter-spacing:0pt;mso-text-raise:0pt;">2026</span><span style="font-family:함초롬바탕;mso-fareast-font-family:함초롬바탕;">년 울산박물관 제</span><span

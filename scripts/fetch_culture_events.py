@@ -94,6 +94,11 @@ try:
 except ImportError:                              # 2순위 모듈이 없어도 기존 수집은 계속된다
     _TIER2_SOURCES, _merge_tier2_duplicates = [], None
 try:
+    from fetch_extra_museums_tier3 import (                        # noqa: E402
+        TIER3_SOURCES as _TIER3_SOURCES, merge_tier3_duplicates as _merge_tier3_duplicates)
+except ImportError:                              # 3순위 모듈이 없어도 기존 수집은 계속된다
+    _TIER3_SOURCES, _merge_tier3_duplicates = [], None
+try:
     from dedup_national_museums import fix_national_museum_events     # noqa: E402
 except ImportError:                              # 보정 모듈을 빼고 돌려도 수집은 계속되게
     fix_national_museum_events = None
@@ -2047,7 +2052,9 @@ SOURCES = [
     #   호암미술관·대림미술관/디뮤지엄/D PUBLIC PROJECT·뮤지엄산.
     #   아래 정부 공공 API보다 **먼저** 둔다 — 같은 전시가 API에도 있을 때 기관 공식 기록이
     #   남고 API 쪽 빈 칸만 채워지게 하기 위해서다(위 공식 홈페이지 출처와 같은 이유).
-] + _EXTRA_SOURCES + _TIER2_SOURCES + [
+    # ── 2026-12-17 추가: 국공립·대학박물관 14곳(scripts/fetch_extra_museums_tier3.py) ──
+    #   서울공예·울산·독립기념관 + 대학박물관 11곳. 2순위와 같은 이유로 정부 공공 API보다 앞에 둔다.
+] + _EXTRA_SOURCES + _TIER2_SOURCES + _TIER3_SOURCES + [
     # ── 정부 공공 API ────────────────────────────
     ("kopis", "KOPIS 공연예술통합전산망", "http://www.kopis.or.kr/", collect_kopis),
     ("culture", "문화공공데이터광장 전시정보", "https://www.culture.go.kr/data/", collect_culture),
@@ -2464,6 +2471,19 @@ def main():
         except Exception as e:                 # noqa: BLE001 — 중복 정리 실패로 수집을 멈추지 않는다
             print("::warning::2순위 중복 정리를 건너뜁니다: %s" % e)
 
+    tier3_fix = None
+    if _merge_tier3_duplicates is None:
+        print("::warning::fetch_extra_museums_tier3.py가 없어 3순위 중복 정리를 건너뜁니다")
+    else:
+        try:
+            all_events, t3rep = _merge_tier3_duplicates(all_events, verbose=args.verbose)
+            tier3_fix = {"merged": t3rep["count"], "removed": t3rep["removed"],
+                         "pairs": [{"kept": p["new"], "dropped": p["existing"],
+                                    "similarity": p["similarity"]} for p in t3rep["pairs"]]}
+            print("3순위 중복 정리: %d쌍 병합(기존 %d건 흡수)" % (t3rep["count"], t3rep["count"]))
+        except Exception as e:                 # noqa: BLE001 — 중복 정리 실패로 수집을 멈추지 않는다
+            print("::warning::3순위 중복 정리를 건너뜁니다: %s" % e)
+
     # 정리: 기간 없는 항목 제외, 오래 끝난 항목 제거, 중복 병합
     cutoff = (dt.date.today() - dt.timedelta(days=args.keep_old_days)).isoformat()
     cleaned = [e for e in dedupe(all_events)
@@ -2507,6 +2527,7 @@ def main():
         "adjustments": cleanup,
         "national_fix": national_fix,       # 국립박물관 13곳 보정 건수(화면에는 쓰지 않는 기록)
         "tier2_fix": tier2_fix,             # 2순위 전시관 중복 정리 내역(같은 이유로 기록만 남김)
+        "tier3_fix": tier3_fix,             # 3순위 국공립·대학박물관 중복 정리 내역
         "retry_pass": retry_report,         # 2차 수집 결과(회복·실패 출처) — 화면에는 쓰지 않음
         "events": cleaned,
     }
