@@ -262,9 +262,9 @@
   .ev-filter .chip .n{font-size:12px;margin-left:4px}
   .ev-filter .chip[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#f4f1e8}
   .ev-filter .chip[aria-pressed="true"] .n{color:#efe0bd;opacity:1}
-  /* 결과 내보내기 — 이메일로 보내기 · 카톡용 복사 (서버로 보내지 않는다) */
+  /* 결과 내보내기 — 카톡용 복사 단일 버튼 (서버로 보내지 않는다) */
   .ev-export{margin:9px 0 0}
-  .ev-export-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ev-export-btns{display:grid;grid-template-columns:1fr;gap:8px}
   .ex-btn{appearance:none;font-family:inherit;font-size:13px;font-weight:800;color:#6b4e1f;background:#fff;
     border:1px solid #e0d6c2;border-radius:10px;padding:10px 4px;min-height:42px;cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1.2}
@@ -1912,10 +1912,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         </div>
         <div class="ev-export">
           <div class="ev-export-btns">
-            <button type="button" class="ex-btn" id="evMail" aria-label="지금 보고 있는 전시·공연 목록을 이메일로 보내기"><span class="ei" aria-hidden="true">📧</span> 이메일로 보내기</button>
             <button type="button" class="ex-btn" id="evCopy" aria-label="지금 보고 있는 전시·공연 목록을 카톡에 붙여넣을 수 있게 복사"><span class="ei" aria-hidden="true">💬</span> 카톡용 복사</button>
           </div>
-          <p class="ex-note">이메일 주소나 카톡·이메일로 내보낸 내용은 서버에 저장·수집하지 않으며, 사용 중인 기기의 메일 앱·클립보드로만 전달됩니다.</p>
+          <p class="ex-note">복사한 내용은 서버에 저장·수집하지 않으며, 사용 중인 기기의 클립보드로만 전달됩니다.</p>
         </div>
         <ul class="real-list" id="evList" aria-live="polite"></ul>
         <p class="ev-note" id="evNote"></p>
@@ -2136,7 +2135,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.12 · 2026.12.18 수정</p>
+    <p class="foot-ver">v1.13 · 2026.12.18 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4057,12 +4056,9 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     if(win.from && !di.min) di.min = win.from;
     if(win.to && !di.max) di.max = win.to;
   }
-  /* ── 내보내기 — 이메일 · 카톡 ───────────────────────────
-     서버로 보내지 않는다: 메일은 기기의 메일 앱(mailto:)으로, 카톡은 클립보드로만 넘긴다.
-     mailto: 주소는 2,000자 안팎에서 잘리는 앱이 많아 1,900자를 넘으면 본문을 클립보드에 넣고
-     빈 메일을 열어 붙여넣기 한 번으로 전체(건수 제한 없음)를 보내게 한다. */
+  /* ── 내보내기 — 카톡용 복사 ─────────────────────────────
+     서버로 보내지 않는다: 목록 글을 기기의 클립보드로만 넘긴다(건수 제한 없음). */
   var EXPORT_URL = "https://jj3311-cms.github.io/culture-finder/";
-  var EXPORT_LIMIT = 1900;
 
   /* 내보내기 글의 날짜는 점(.) 표기 — 카카오톡이 2026-11-25 나 12/20 을
      전화번호·날짜로 잡아 파란 밑줄 링크를 걸기 때문에 내보낼 때만 바꾼다(화면 표기는 그대로). */
@@ -4101,24 +4097,6 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     });
     out.push("전시공연 검색기: " + EXPORT_URL);
     return out.join("\n");
-  }
-  function openExportMail(){
-    var cur = evCurrent();
-    if(!cur.list.length){ toast("보낼 일정이 없어요. 기간·지역을 먼저 골라 주세요."); return; }
-    var body = evExportText(cur);
-    var subject = "[전국 전시·공연 찾기] " + evExportHead(cur) + " · " + cur.list.length.toLocaleString("ko-KR") + "건";
-    var url = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    trackEvent("export_mail", {mode: url.length <= EXPORT_LIMIT ? "mailto" : "clipboard", count: cur.list.length, tab: "today"});
-    if(url.length <= EXPORT_LIMIT){
-      toast("메일 앱을 열어요 · " + cur.list.length.toLocaleString("ko-KR") + "건");
-      location.href = url;
-      return;
-    }
-    exportCopy(body, function(ok){
-      if(!ok) return;                     // 복사 실패 → 붙여넣기 안내 창을 띄웠다
-      toast("목록 " + cur.list.length.toLocaleString("ko-KR") + "건을 복사했어요. 메일 본문에 붙여넣으세요.");
-      location.href = "mailto:?subject=" + encodeURIComponent(subject);
-    });
   }
   function openExportCopy(){
     var cur = evCurrent();
@@ -5635,7 +5613,6 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     });
   }
   $("evMore").addEventListener("click", function(){ S.evPage = (S.evPage || 1) + 1; renderRealToday(); });
-  $("evMail").addEventListener("click", openExportMail);
   $("evCopy").addEventListener("click", openExportCopy);
   $("evAll").addEventListener("click", function(){
     var cur = evCurrent();
