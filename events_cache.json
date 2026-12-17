@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "generated_at": "2026-12-17T20:56:35+09:00",
+ "generated_at": "2026-12-17T21:02:53+09:00",
  "generator": "fetch_culture_events.py",
  "window": {
   "from": "2026-12-17",
@@ -335,34 +335,14 @@
    "elapsed_s": 1.4
   },
   {
-   "id": "korea",
-   "name": "고려대학교박물관",
-   "url": "http://museum.korea.ac.kr/2018/html/previous_exhibit_list.html",
-   "status": "ok",
-   "count": 1,
-   "message": "",
-   "fetched_at": "2026-12-17T20:56:14+09:00",
-   "elapsed_s": 0.4
-  },
-  {
    "id": "kookmin",
    "name": "국민대학교 명원박물관",
    "url": "https://museum.kookmin.ac.kr/exhibition/planning/",
    "status": "ok",
    "count": 2,
    "message": "",
-   "fetched_at": "2026-12-17T20:56:15+09:00",
-   "elapsed_s": 1.4
-  },
-  {
-   "id": "snu",
-   "name": "서울대학교박물관",
-   "url": "https://museum.snu.ac.kr/v2/exhibition/plan/",
-   "status": "empty",
-   "count": 0,
-   "message": "",
-   "fetched_at": "2026-12-17T20:56:17+09:00",
-   "elapsed_s": 1.7
+   "fetched_at": "2026-12-17T21:02:44+09:00",
+   "elapsed_s": 0.9
   },
   {
    "id": "yonsei",
@@ -375,16 +355,6 @@
    "elapsed_s": 1.0
   },
   {
-   "id": "hanyang",
-   "name": "한양대학교박물관",
-   "url": "https://museumuf.hanyang.ac.kr/front/exhibit/special",
-   "status": "ok",
-   "count": 1,
-   "message": "",
-   "fetched_at": "2026-12-17T20:56:19+09:00",
-   "elapsed_s": 1.2
-  },
-  {
    "id": "bnue",
    "name": "부산교육대학교 교육박물관",
    "url": "http://museum.bnue.ac.kr/board/exhibition01",
@@ -395,26 +365,6 @@
    "elapsed_s": 1.3
   },
   {
-   "id": "kangwon",
-   "name": "강원대학교 중앙박물관",
-   "url": "http://museum.kangwon.ac.kr/index.php?mp=2_2",
-   "status": "empty",
-   "count": 0,
-   "message": "",
-   "fetched_at": "2026-12-17T20:56:22+09:00",
-   "elapsed_s": 1.7
-  },
-  {
-   "id": "ywmuseum",
-   "name": "연세대학교 원주박물관",
-   "url": "http://ywmuseum.yonsei.ac.kr/ywmuseum/exhibit/exhibit.do",
-   "status": "empty",
-   "count": 0,
-   "message": "",
-   "fetched_at": "2026-12-17T20:56:24+09:00",
-   "elapsed_s": 1.5
-  },
-  {
    "id": "chungbuk",
    "name": "충북대학교박물관",
    "url": "https://museum.chungbuk.ac.kr/",
@@ -423,16 +373,6 @@
    "message": "",
    "fetched_at": "2026-12-17T20:56:24+09:00",
    "elapsed_s": 0.9
-  },
-  {
-   "id": "gnu",
-   "name": "경상국립대학교박물관",
-   "url": "https://www.gnu.ac.kr/museum/na/ntt/selectNttList.do?mi=6534&bbsId=2562",
-   "status": "empty",
-   "count": 0,
-   "message": "",
-   "fetched_at": "2026-12-17T20:56:25+09:00",
-   "elapsed_s": 1.1
   },
   {
    "id": "kunsan",
@@ -497,8 +437,8 @@
   "note": "내용 규칙 반영: 지방 국립박물관 기관·지역 정정, 교차출처·동일출처 중복 병합, 시작>종료 제거, 광주/전남 통합, 시설 지역 불일치 연결 해제, 확인된 주소 https 전환"
  },
  "national_fix": {
-  "input": 3221,
-  "output": 3221,
+  "input": 3214,
+  "output": 3214,
   "national_museum_rows_in": 21,
   "national_museum_rows_out": 21,
   "merged_pairs": 0,
@@ -514,29 +454,9 @@
   "pairs": []
  },
  "tier3_fix": {
-  "merged": 3,
-  "removed": [
-   "cultureinfo:332063",
-   "seoul:서울공예박물관공예협력전시안동별궁시간의겹2026-04-28",
-   "seoul:서울공예박물관현대공예기증특별전에퀴녹스추분_춘분2026-09-22"
-  ],
-  "pairs": [
-   {
-    "kept": "craft:161",
-    "dropped": "cultureinfo:332063",
-    "similarity": 1.0
-   },
-   {
-    "kept": "craft:184",
-    "dropped": "seoul:서울공예박물관공예협력전시안동별궁시간의겹2026-04-28",
-    "similarity": 1.0
-   },
-   {
-    "kept": "craft:194",
-    "dropped": "seoul:서울공예박물관현대공예기증특별전에퀴녹스추분_춘분2026-09-22",
-    "similarity": 1.0
-   }
-  ]
+  "merged": 0,
+  "removed": [],
+  "pairs": []
  },
  "retry_pass": null,
  "events": [
@@ -6929,8 +6849,8 @@
    "source": "kookmin",
    "source_label": "국민대학교 명원박물관 공식 홈페이지",
    "verified": true,
-   "fetched_at": "2026-12-17T20:56:15+09:00",
-   "poster": "https://wfile.kookmin.ac.kr/files-v2/개교80주년 기념 특별전_포스터.jpg?type=image&id=da180d873b10ede4cbad44966ce03850"
+   "fetched_at": "2026-12-17T21:02:44+09:00",
+   "poster": "https://wfile.kookmin.ac.kr/files-v2/%EA%B0%9C%EA%B5%9080%EC%A3%BC%EB%85%84%20%EA%B8%B0%EB%85%90%20%ED%8A%B9%EB%B3%84%EC%A0%84_%ED%8F%AC%EC%8A%A4%ED%84%B0.jpg?type=image&id=da180d873b10ede4cbad44966ce03850"
   },
   {
    "id": "arko:717856",
@@ -19840,8 +19760,8 @@
    "source": "kookmin",
    "source_label": "국민대학교 명원박물관 공식 홈페이지",
    "verified": true,
-   "fetched_at": "2026-12-17T20:56:15+09:00",
-   "poster": "https://wfile.kookmin.ac.kr/files-v2/성곡-포스터(인쇄용).jpg?type=image&id=e1924f9df9eda5edcc2cf4569d98e19f"
+   "fetched_at": "2026-12-17T21:02:44+09:00",
+   "poster": "https://wfile.kookmin.ac.kr/files-v2/%EC%84%B1%EA%B3%A1-%ED%8F%AC%EC%8A%A4%ED%84%B0(%EC%9D%B8%EC%87%84%EC%9A%A9).jpg?type=image&id=e1924f9df9eda5edcc2cf4569d98e19f"
   },
   {
    "id": "cultureinfo:410583",

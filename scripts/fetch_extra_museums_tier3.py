@@ -61,6 +61,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
@@ -202,6 +203,22 @@ def _clean(s):
 
 def _num(v):
     return re.sub(r"\s+", "", str(v or ""))
+
+
+def _url_quote(url):
+    """주소에 한글이 그대로 들어 있는 경우(국민대 포스터 등) 퍼센트 인코딩으로 바꾼다.
+
+    브라우저는 알아서 인코딩하지만, 파이썬으로 상태를 확인하거나 다른 프로그램이 읽을 때는
+    인코딩된 주소여야 열린다.
+    """
+    if not url:
+        return url
+    parts = urllib.parse.urlsplit(url)
+    if not parts.netloc:
+        return url
+    path = urllib.parse.quote(parts.path, safe="/%:@!$&'()*+,;=~")
+    query = urllib.parse.quote(parts.query, safe="=&%:@!$'()*+,;/?~")
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, query, parts.fragment))
 
 
 # ── 1. 서울공예박물관 ─────────────────────────────────────────
@@ -413,7 +430,7 @@ def parse_kookmin(text):
             "title": name, "start": start, "end": end or start,
             "status": strip_tags(label.group(1)) if label else "",
             "url": abs_url(URLS["kookmin"], href.group(1)),
-            "poster": abs_url(URLS["kookmin"], poster.group(1) if poster else ""),
+            "poster": _url_quote(abs_url(URLS["kookmin"], poster.group(1) if poster else "")),
         })
     return rows
 
