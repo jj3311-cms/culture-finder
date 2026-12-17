@@ -2136,7 +2136,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
     </div>
-    <p class="foot-ver">v1.11 · 2026.12.18 수정</p>
+    <p class="foot-ver">v1.12 · 2026.12.18 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4064,11 +4064,21 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   var EXPORT_URL = "https://jj3311-cms.github.io/culture-finder/";
   var EXPORT_LIMIT = 1900;
 
+  /* 내보내기 글의 날짜는 점(.) 표기 — 카카오톡이 2026-11-25 나 12/20 을
+     전화번호·날짜로 잡아 파란 밑줄 링크를 걸기 때문에 내보낼 때만 바꾼다(화면 표기는 그대로). */
+  function exD(s){ return String(s || "").replace(/^(\d{4})-(\d{1,2})-(\d{1,2})$/, "$1.$2.$3"); }
+  function exMD(d){ return (d.getMonth()+1) + "." + d.getDate(); }
+  function exMDW(d){ return exMD(d) + "(" + DOW[d.getDay()] + ")"; }
+  function exDayLabel(s){ var d = parseDayParam(s); return d ? exMDW(d) : ""; }
+  function exPeriod(e){
+    var a = exD(e.start), b = exD(e.end);
+    return a === b ? a : a + " ~ " + b;
+  }
   function evExportHead(cur){
     var p = cur.p, w = evWeekend();
-    var per = p === "today" ? "오늘 " + mdw(T)
-      : p === "weekend" ? "이번 주말 " + md(w.sat) + "~" + md(w.sun)
-      : p === "date" ? ((fmtDateLabel(S.evDate) || "고른 날") + " 하루")
+    var per = p === "today" ? "오늘 " + exMDW(T)
+      : p === "weekend" ? "이번 주말 " + exMD(w.sat) + "~" + exMD(w.sun)
+      : p === "date" ? ((exDayLabel(S.evDate) || "고른 날") + " 하루")
       : "진행 중·예정";
     return (cur.sido === "전국" ? "전국" : cur.sido) + " · " + per + " · " + cur.kind;
   }
@@ -4079,16 +4089,17 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     list.forEach(function(e, i){
       var where = [e.kind];
       if(e.venue_name) where.push(e.venue_name);
-      var sd = evSidoShort(e); if(sd) where.push(sd);
+      var sd = evSidoShort(e);
       out.push((i + 1) + ". " + e.title);
-      out.push("   " + where.join(" · "));
-      out.push("   " + (e.start === e.end ? e.start : e.start + " ~ " + e.end) + " · " + evStatus(e).text);
+      /* 지역은 줄 끝 ‘· 경남’ 대신 괄호로 — 바로 아래 날짜와 이어져 주소·날짜 링크로 잡히지 않게 */
+      out.push("   " + where.join(" · ") + (sd ? " (" + sd + ")" : ""));
+      out.push("   " + exPeriod(e) + " · " + evStatus(e).text);
       var fee = evFeeText(e.fee);
       if(fee) out.push("   요금 " + fee);
       if(e.url) out.push("   " + e.url);
       out.push("");
     });
-    out.push("검색기: " + EXPORT_URL);
+    out.push("전시공연 검색기: " + EXPORT_URL);
     return out.join("\n");
   }
   function openExportMail(){
