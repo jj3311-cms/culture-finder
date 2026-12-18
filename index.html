@@ -2134,8 +2134,9 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     <div class="foot-links">
       <button type="button" id="btnInstall2">바탕화면 바로가기</button>
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
+      <a class="foot-chat" href="https://open.kakao.com/o/gz3MLW1i" target="_blank" rel="noopener">💬 오픈채팅방</a>
     </div>
-    <p class="foot-ver">v1.14 · 2026.12.18 수정</p>
+    <p class="foot-ver">v1.15 · 2026.12.18 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4059,6 +4060,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   /* ── 내보내기 — 카톡용 복사 ─────────────────────────────
      서버로 보내지 않는다: 목록 글을 기기의 클립보드로만 넘긴다(건수 제한 없음). */
   var EXPORT_URL = "https://jj3311-cms.github.io/culture-finder/";
+  var EXPORT_CHAT = "https://open.kakao.com/o/gz3MLW1i";   // 전시·공연 오픈채팅방
   var EX_DIV = "━━━━━━━━━━━━━━━";   // 카톡 글자폭에서 한 줄로 들어가는 길이(15자)
 
   /* 내보내기 글의 날짜는 점(.) 표기 — 카카오톡이 2026-11-25 나 12/20 을
@@ -4096,10 +4098,12 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(e.url) out.push("   " + e.url);
       out.push("");
     });
-    /* 맨 아래 검색기 안내 — 위·아래 구분선 2줄 + 박스형 제목으로 눈에 띄게 (v1.14) */
+    /* 맨 아래 검색기·오픈채팅방 안내 — 위·아래 구분선 2줄 + 박스형 제목으로 눈에 띄게 (v1.14 → v1.15) */
     out.push(EX_DIV);
     out.push("【 전시공연 검색기 바로가기 】");
     out.push(EXPORT_URL);
+    out.push("【 전시·공연 오픈채팅방 】");
+    out.push(EXPORT_CHAT);
     out.push(EX_DIV);
     return out.join("\n");
   }
