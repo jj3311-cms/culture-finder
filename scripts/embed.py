@@ -211,15 +211,31 @@ def set_element_text(src, element_id, value):
         return src[:gt + 1] + value + src[lt2:]
 
 
+def js_json_after(html, marker):
+    """`var X = <JSON>;` 줄에서 마커 바로 뒤의 JSON 값 하나만 읽는다.
+
+    마커 다음에 다른 선언(예: `var DB_NOTES = {...};\n  var CUR = [...]`)이 이어져도
+    raw_decode가 첫 값의 끝에서 멈추므로 영향받지 않는다.
+    """
+    i = html.find(marker)
+    if i < 0:
+        raise ValueError("'%s'를 찾지 못했습니다" % marker.strip())
+    start = i + len(marker)
+    while start < len(html) and html[start] in " \t\r\n":
+        start += 1
+    try:
+        value, _ = json.JSONDecoder().raw_decode(html, start)
+    except json.JSONDecodeError as e:
+        raise ValueError("'%s' 값을 JSON으로 읽지 못했습니다: %s" % (marker.strip(), e))
+    return value
+
+
 def facilities_of(html):
     """index.html의 시설 수 — 화면이 세는 방식과 같다: 전국 시설 DB + DB에 없는 큐레이션 분관."""
     try:
-        i = html.index("var DB = ")
-        j = html.index("var CUR = ", i)
-        db = json.loads(html[i + len("var DB = "):j].strip().rstrip(";").strip())
-        k = j + len("var CUR = ")
-        cur = json.loads(html[k:html.index("];", k) + 1])
-    except (ValueError, json.JSONDecodeError) as e:
+        db = js_json_after(html, "var DB = ")
+        cur = js_json_after(html, "var CUR = ")
+    except ValueError as e:
         raise ValueError("시설 DB를 읽지 못했습니다: %s" % e)
     if not isinstance(db, list) or not isinstance(cur, list):
         raise ValueError("시설 DB 형식이 아닙니다")
@@ -263,7 +279,11 @@ def sync_hub(hub_path, index_html, events, meta, root=None):
     if not os.path.exists(hub_path):
         print("· 대문 없음 → 건너뜀: %s" % hub_path)
         return False
-    values, facilities, n, day = hub_values(index_html, events, meta)
+    try:
+        values, facilities, n, day = hub_values(index_html, events, meta)
+    except ValueError as e:
+        print("::warning::대문 1호 숫자를 셀 수 없어 대문은 그대로 둡니다: %s" % e)
+        return False
     src = open(hub_path, encoding="utf-8").read()
     try:
         out = src
