@@ -220,8 +220,10 @@ python3 scripts/fetch_culture_events.py --only hoam,daelim,museumsan --dry-run  
 2. **유형 · 조건 · 기간 · 전시/공연** — `전체`는 그룹 위 전국 폭 버튼 한 줄로 빼고, 나머지 버튼만
    빈칸 없는 격자(`.chips.gridf2` / `.gridf3`)로 깐다. 마지막 줄에 한 칸이 남으면
    `:last-child:nth-child(3n+1)`·`(2n+1)` 규칙으로 그 버튼이 남은 칸을 메워 좌우 끝선을 맞춘다.
-3. **바로 보기 바**(v1.8부터 내 지역 · 찜 · 아이·학생 · 주요 전시관)는 모바일 2열(칩 4개 = 2×2),
-   내 지역을 저장해 ‘변경’까지 5개가 되면 마지막 칩이 남은 줄을 꽉 채운다(`#myRegionEdit[hidden] ~ #evMajorChip{grid-column:auto}`).
+3. **바로 보기 바**(v1.8부터 내 지역 · 찜 · 아이·학생 · 주요 전시관)는 모바일 2열.
+   v1.17(2026-12-20)부터 내 지역을 저장하면 첫 줄이 **`📍 내 지역 · 경남` ⇄ `지역변경`** 3칸(`1fr 24px 1fr`) 한 줄이고
+   (`.ev-myreg`), 그 아래 찜·아이·학생 2열, 주요 전시관은 한 줄을 꽉 채운다(`.ev-quick > #evMajorChip{grid-column:1/-1}`).
+   저장 전(버튼·화살표·지역변경 숨김)에는 묶음을 `display:contents`로 풀어 예전 4칩 2×2(`.ev-quick.no-region .ev-myreg`)다.
    달력 도구 줄은 한 줄을 꽉 나눠 쓴다.
 4. PC(761px 이상)에서는 일정 탭 필터가 화면 폭만큼 늘어나지 않도록 폭을 모은다(지역 560px · 기간 720px).
 
@@ -346,6 +348,22 @@ python3 scripts/fetch_culture_events.py --only hoam,daelim,museumsan --dry-run  
 - 데이터 블록(`EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB`·`PARK_EMB`·`DB`·`DB_NOTES`·`META`)은 v1.15와 바이트 동일, `CUR`는 대전시립미술관 `tel` 한 곳만 변경. `scripts/embed.py` 사본 실행에서 MD5 변화 없음(3,084건·핫토픽 10건·대문 숫자 그대로).
 - **초이 1줄 수정(모이 원본 대비)**: `pressStat('cur')`의 토스트 문구가 `renderStats()` 지역변수 `rev.length`를 참조해, 이미 큐레이션 기본 상태에서 `33곳 큐레이션` 카드를 누르면 `ReferenceError: rev is not defined`가 나고 토스트가 갱신되지 않던 것을 `CUR.filter(isRevealed).length`로 바로잡았다. 수정본 MD5 `8ae927d9a1095b406d6799a76be22374`(3,324,629B).
 - 검수(2026-12-20, 초이, 로컬 HTTP Playwright 390·360·1280): 수정본 기준 154/154 PASS, 콘솔·페이지 오류 0, 모든 상태에서 가로 넘침 0. 개인 페북 링크(`choemoseog`) 0건·문체부 로고 없음·한지 바탕 `#FAF7F2` 유지.
+
+## ✨ 검색기 v1.17 (2026-12-20) — 상단 ‘내 지역’ ⇄ ‘지역변경’
+
+사용자 요청: `전체일정` 탭 상단 오른쪽 버튼 글자를 `변경` → `지역변경`, 왼쪽 `📍 내 지역 · 경남` 버튼과 사이 가운데에 진한 양방향 화살표.
+바닥글 표시 `v1.17 · 2026.12.20 수정`. 데이터 블록(`EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB`·`PARK_EMB`·`DB`·`DB_NOTES`·`META`·`CUR`) 무변경.
+
+- **버튼 글자 `지역변경`** — `#myRegionEdit .qt`. 내 지역 고르기 창 안내 문구(`mr-note`)도 ‘지역변경’으로 맞췄다.
+- **가운데 화살표 `#myRegionArrow`** — `.ev-myreg` 묶음 안 `⇄` 모양 인라인 SVG(24×20, stroke-width 2.8, 둥근 끝, `currentColor` = `#2A1B10`, 한지 바탕 대비 약 15:1), `aria-hidden="true"`.
+  내 지역을 저장했을 때만 보이고(`syncV13Today()`가 `hidden` 토글), 저장 전에는 숨긴다.
+- **모바일(≤560px)** `.ev-myreg` = `grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)`, gap 6px, 세로 가운데 정렬, 두 버튼 같은 폭·높이.
+  찜·아이·학생 2열과 주요 전시관 한 줄 꽉 채움은 그대로. 370px 이하는 글자 11.8px·화살표 22px.
+  저장 전(`.no-region`)에는 묶음을 `display:contents`로 풀어 예전 4칩 2×2.
+- **PC(1280px)** 예전처럼 한 줄 flex, `내 지역 ⇄ 지역변경` 묶음 뒤에 찜·아이·학생·주요 전시관.
+- **검증(2026-12-20, 로컬 HTTP Playwright 360·390·1280 + 320)**: 61/61 PASS, 콘솔·페이지 오류 0, 가로 넘침 0,
+  두 버튼+화살표 한 줄·화살표 정중앙(좌우 간격 6px·세로 중심 일치)·버튼 같은 폭(155/155px @390),
+  `지역변경` 클릭 → 내 지역 모달 열림 → `전남광주` 변경 확인, 16개 시·도 이름 모두 320·360·390에서 한 줄·잘림 없음.
 
 ## 🏛️ 시설 DB 박물관 공식 검증 반영 (2026-12-17 57셀 + 12-18 8셀)
 

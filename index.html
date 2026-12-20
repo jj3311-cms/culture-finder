@@ -1850,6 +1850,45 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 .real-list.is-line li.is-ended{background:#FAF7F2}
 .real-list.is-line li.is-ended .trow b{color:#857C6E}
 </style>
+<style id="v117">
+/* ════════════════════════════════════════════════════════════════════
+   v1.17 (2026-12-20) — 상단 ‘내 지역’ 버튼 ↔ ‘지역변경’ 버튼
+   ① ‘변경’ 글자를 ‘지역변경’으로
+   ② 두 버튼 사이 가운데에 진한 양방향 화살표 ⇄ (SVG, #2A1B10)
+   ③ 360·390px 한 줄: 내 지역 | ⇄ | 지역변경 = 1fr 24px 1fr, 나머지 칩은 기존 2열
+      - 내 지역을 저장하지 않았을 때(버튼·화살표 숨김)는 예전처럼 4칩 2×2
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 넓은 화면(PC): 묶음은 한 줄 flex, 두 버튼 사이에 화살표 */
+.ev-myreg{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.ev-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;
+  color:#2A1B10;line-height:0}
+.ev-arrow svg{display:block;width:24px;height:20px}
+#myRegionEdit{color:#4A3B2A;background:#FBF7F0;font-weight:800}
+
+@media(max-width:560px){
+  /* 내 지역 | ⇄ | 지역변경 한 줄 — 두 버튼은 같은 폭(1fr), 화살표는 가운데 정렬 */
+  .ev-myreg{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);
+    align-items:stretch;gap:6px}
+  .ev-myreg .qk{width:100%;min-width:0;justify-content:center}
+  .ev-myreg .ev-arrow{align-self:center;justify-self:center}
+  /* 내 지역을 저장한 상태: 찜·아이·학생 2열 아래 주요 전시관은 한 줄 꽉 채움 */
+  .ev-quick > #evMajorChip{grid-column:1/-1}
+  /* 저장 전(버튼·화살표·지역변경 숨김): 예전 4칩 2×2 — 묶음을 풀어 그리드 칸에 바로 앉힌다 */
+  .ev-quick.no-region .ev-myreg{display:contents}
+  .ev-quick.no-region > #evMajorChip{grid-column:auto}
+}
+@media(max-width:430px){
+  .ev-myreg .qk{font-size:12.2px;padding:7px 6px}
+  .ev-myreg .qk .qt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;text-align:center}
+}
+@media(max-width:370px){
+  .ev-myreg{gap:4px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+  .ev-myreg .ev-arrow{width:22px;height:22px}
+  .ev-myreg .ev-arrow svg{width:22px;height:18px}
+  .ev-myreg .qk{font-size:11.8px;padding:7px 4px;gap:4px}
+}
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -1941,9 +1980,12 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <section class="real-today" id="realTodayBox" hidden>
         <h2><span id="evTitle">📅 전시·공연 일정</span> <small id="evSub">—</small></h2>
         <p class="first-guide" id="firstGuide"><span class="ico" aria-hidden="true">👆</span><span><b>내 지역</b>과 <b>기간</b>(오늘 · 이번 주말 · 날짜 · 전체)을 눌러 지금 열리는 전시·공연을 바로 찾아보세요. 마음에 드는 일정은 <b>❤️ 찜</b>을 누르면 이 기기 브라우저에만 저장되고, <b>❤️ 찜한 일정만</b>으로 모아 볼 수 있어요.</span></p>
-        <div class="ev-quick" role="group" aria-label="내 지역·찜·아이·주요 전시관 필터">
-          <button type="button" class="qk" id="myRegionBtn" aria-pressed="false" aria-label="내 지역 정하기"><span class="qi" aria-hidden="true">📍</span><span class="qt" id="myRegionTx">내 지역 바로 보기</span></button>
-          <button type="button" class="qk edit" id="myRegionEdit" hidden><span class="qt">변경</span></button>
+        <div class="ev-quick" id="evQuick" role="group" aria-label="내 지역·찜·아이·주요 전시관 필터">
+          <div class="ev-myreg">
+            <button type="button" class="qk" id="myRegionBtn" aria-pressed="false" aria-label="내 지역 정하기"><span class="qi" aria-hidden="true">📍</span><span class="qt" id="myRegionTx">내 지역 바로 보기</span></button>
+            <span class="ev-arrow" id="myRegionArrow" aria-hidden="true" hidden><svg viewBox="0 0 24 20" width="24" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M2 5.5H21.5"/><path d="M15.5 1L21.5 5.5L15.5 10"/><path d="M22 14.5H2.5"/><path d="M8.5 10L2.5 14.5L8.5 19"/></svg></span>
+            <button type="button" class="qk edit" id="myRegionEdit" hidden><span class="qt">지역변경</span></button>
+          </div>
           <button type="button" class="qk" id="evFavChip" aria-pressed="false" aria-label="찜한 일정만 모아 보기"><span class="qi" aria-hidden="true">❤️</span><span class="qt">찜한 일정만</span><b class="qn" id="evFavN">0</b></button>
           <button type="button" class="qk" id="evKidsChip" aria-pressed="false" aria-label="아이·학생이 볼 만한 전시·공연만"><span class="qi" aria-hidden="true">🎒</span><span class="qt">아이·학생</span><b class="qn" id="evKidsN">0</b></button>
           <button type="button" class="qk" id="evMajorChip" aria-pressed="false" aria-label="주요 전시관 일정만 보기"><span class="qi" aria-hidden="true">🏛️</span><span class="qt">주요 전시관</span><b class="qn" id="evMajorN">0</b></button>
@@ -2213,7 +2255,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
       <a class="foot-chat" href="https://open.kakao.com/o/gz3MLW1i" target="_blank" rel="noopener">💬 오픈채팅방</a>
     </div>
-    <p class="foot-ver">v1.16 · 2026.12.20 수정</p>
+    <p class="foot-ver">v1.17 · 2026.12.20 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2345,7 +2387,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
     <div class="modal-body">
       <div class="row-label">시·도 <span>— 직제 순서</span></div>
       <div class="chips" id="mrChips" role="group" aria-label="내 지역 선택"></div>
-      <p class="mr-note">고른 지역은 이 기기 브라우저에만 저장됩니다. 언제든 ‘변경’이나 ‘저장 지우기’로 바꿀 수 있어요.</p>
+      <p class="mr-note">고른 지역은 이 기기 브라우저에만 저장됩니다. 언제든 ‘지역변경’이나 ‘저장 지우기’로 바꿀 수 있어요.</p>
     </div>
     <div class="modal-foot">
       <button class="rq-close" type="button" data-close="myRegionModal">닫기</button>
@@ -6453,6 +6495,8 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var tx = $("myRegionTx");
     if(tx) tx.textContent = myRegion ? ("내 지역 · " + myRegion) : "내 지역 바로 보기";
     var ed = $("myRegionEdit"); if(ed) ed.hidden = !myRegion;
+    var ay = $("myRegionArrow"); if(ay) ay.hidden = !myRegion;   // v1.17 ⇄ — 내 지역을 저장했을 때만 두 버튼 사이에
+    var qb = $("evQuick"); if(qb) qb.classList.toggle("no-region", !myRegion);
     var f = $("evFavChip"); if(f) f.setAttribute("aria-pressed", S.evFavOnly ? "true" : "false");
     var n = $("evFavN"); if(n) n.textContent = evFavCount().toLocaleString();
     var kc = $("evKidsChip"); if(kc) kc.setAttribute("aria-pressed", S.evKids ? "true" : "false");
