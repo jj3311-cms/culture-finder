@@ -2286,7 +2286,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
       <a class="foot-chat" href="https://open.kakao.com/o/gz3MLW1i" target="_blank" rel="noopener">💬 오픈채팅방</a>
     </div>
-    <p class="foot-ver">v1.19 · 2026.12.20 수정</p>
+    <p class="foot-ver">v1.20 · 2026.12.20 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -6458,19 +6458,20 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     if(rec.addr) lines.push("   " + rec.addr);
     lines.push("🕒 오늘(" + mdw(T) + ") 운영: " + sharePlain(st.text) + (st.tail ? " " + sharePlain(st.tail) : ""));
     var real = sortForCard(evNotEnded(eventsFor(rec)));
+    /* v1.20 (2026-12-20) — 카톡 복사는 건수 제한 없이 진행 중 전시·공연을 모두 싣는다.
+       (이미지 공유 Canvas 요약의 4건 제한은 shareFacilitySpec 쪽에 그대로 둔다.) */
     if(real.length){
       lines.push("");
       lines.push("🎨 진행 중 전시·공연 (" + real.length + "건)");
-      real.slice(0, 5).forEach(function(e){
+      real.forEach(function(e){
         var bits = [fmtPeriod(e), evStatus(e).text];
         var ft = evFeeText(e.fee); if(ft) bits.push(ft);
         lines.push(" • [" + e.kind + "] " + e.title + " · " + bits.join(" · "));
       });
-      if(real.length > 5) lines.push("   외 " + (real.length - 5) + "건 더");
     } else if(rec.cur && rec.cur.ev && rec.cur.ev.length){
       lines.push("");
       lines.push("🎨 전시·공연");
-      rec.cur.ev.slice(0, 5).forEach(function(x){
+      rec.cur.ev.forEach(function(x){
         lines.push(" • [" + x[0] + "] " + x[1] + (x[2] ? " · " + x[2] : ""));
       });
     }
