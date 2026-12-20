@@ -1327,6 +1327,19 @@ footer{margin-top:18px;padding-top:12px}
 /* 바닥글 버전 표기 (디자인_통일_지침 5번) */
 footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color:#A2988A;letter-spacing:.02em}
 
+/* 바닥글 구름 블로그 QR 카드 (v1.21 · 2026-12-20) */
+.foot-qr{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:7px 12px 7px 8px;max-width:100%;
+  background:#FFFDF8;border:1px solid #E6DCC6;border-radius:12px;text-decoration:none;color:inherit;
+  -webkit-tap-highlight-color:transparent}
+.foot-qr:hover{border-color:#C9AE86;background:#FFFCF6}
+.foot-qr:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+.foot-qr-code{display:block;flex:0 0 auto;width:74px;height:74px;line-height:0;border-radius:6px;overflow:hidden;background:#fff}
+.foot-qr-code svg{display:block;width:74px;height:74px}
+.foot-qr-cap{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.foot-qr-cap b{font-size:12.5px;font-weight:800;color:#6B4A2F;letter-spacing:-.01em;line-height:1.3}
+.foot-qr-cap small{font-size:11px;font-weight:600;color:#8A7D6B;letter-spacing:.01em;line-height:1.3;white-space:nowrap}
+@media(max-width:360px){ .foot-qr-cap small{font-size:10.5px} }
+
 </style>
 <style id="home-pop">
 /* ══ 첫 화면 인기 TOP 5 · 핫토픽 10줄 (2026-12-11) ═════════════════ */
@@ -2286,7 +2299,11 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
       <a class="foot-chat" href="https://open.kakao.com/o/gz3MLW1i" target="_blank" rel="noopener">💬 오픈채팅방</a>
     </div>
-    <p class="foot-ver">v1.20 · 2026.12.20 수정</p>
+    <a class="foot-qr" href="https://m.blog.naver.com/jj3311" target="_blank" rel="noopener" aria-label="구름 블로그 QR코드 — m.blog.naver.com/jj3311">
+      <span class="foot-qr-code"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="74" height="74" shape-rendering="crispEdges" role="img" aria-label="구름 블로그 QR코드"><rect width="37" height="37" fill="#ffffff"/><path fill="#000000" d="M4 4h7v1h-7zM15 4h1v1h-1zM17 4h1v1h-1zM19 4h3v1h-3zM24 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h6v1h-6zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h3v1h-3zM20 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h4v1h-4zM20 7h2v1h-2zM23 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM18 8h6v1h-6zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM16 9h2v1h-2zM19 9h2v1h-2zM22 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM15 11h1v1h-1zM17 11h4v1h-4zM5 12h1v1h-1zM7 12h4v1h-4zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h3v1h-3zM25 12h2v1h-2zM28 12h2v1h-2zM31 12h1v1h-1zM4 13h2v1h-2zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM27 13h5v1h-5zM6 14h6v1h-6zM13 14h1v1h-1zM15 14h1v1h-1zM21 14h1v1h-1zM24 14h3v1h-3zM9 15h1v1h-1zM12 15h3v1h-3zM18 15h2v1h-2zM21 15h3v1h-3zM27 15h3v1h-3zM32 15h1v1h-1zM5 16h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h3v1h-3zM16 16h2v1h-2zM19 16h2v1h-2zM24 16h3v1h-3zM29 16h1v1h-1zM31 16h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h3v1h-3zM5 18h2v1h-2zM9 18h3v1h-3zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h4v1h-4zM27 18h1v1h-1zM29 18h1v1h-1zM32 18h1v1h-1zM4 19h3v1h-3zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM25 19h1v1h-1zM28 19h5v1h-5zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM15 20h2v1h-2zM22 20h3v1h-3zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM14 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM28 21h2v1h-2zM4 22h2v1h-2zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM4 23h3v1h-3zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h2v1h-2zM16 23h5v1h-5zM25 23h3v1h-3zM30 23h3v1h-3zM4 24h2v1h-2zM7 24h2v1h-2zM10 24h1v1h-1zM13 24h4v1h-4zM20 24h2v1h-2zM24 24h5v1h-5zM30 24h1v1h-1zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h3v1h-3zM4 26h7v1h-7zM13 26h1v1h-1zM19 26h1v1h-1zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h2v1h-2zM28 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM20 28h1v1h-1zM22 28h7v1h-7zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM15 29h4v1h-4zM27 29h1v1h-1zM29 29h3v1h-3zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h1v1h-1zM18 30h2v1h-2zM21 30h1v1h-1zM24 30h2v1h-2zM27 30h6v1h-6zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM4 32h7v1h-7zM13 32h1v1h-1zM15 32h1v1h-1zM17 32h3v1h-3zM22 32h1v1h-1zM24 32h1v1h-1zM27 32h2v1h-2z"/></svg></span>
+      <span class="foot-qr-cap"><b>블로그에서 더 보기</b><small>m.blog.naver.com/jj3311</small></span>
+    </a>
+    <p class="foot-ver">v1.21 · 2026.12.20 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -6331,6 +6348,60 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   var SHARE_FONT_SANS = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Noto Sans CJK JP","Segoe UI",sans-serif';
   var SHARE_FONT_SERIF = '"MaruBuri","Nanum Myeongjo","Noto Serif CJK KR","Noto Serif KR","AppleMyungjo","Batang",Georgia,serif';
   var SHARE_W = 640;          // 논리 좌표 폭 — 실제 캔버스는 2배(1280px)로 그린다
+  /* v1.21 (2026-12-20) — 구름 블로그 QR코드 내장(외부 요청 0건, 매트릭스 직접 심음)
+     QR 버전 3 · 정정 레벨 Q · 29×29 + 쿼이어트존 4모듈 = 37×37 · 내용 https://m.blog.naver.com/jj3311 */
+  var QR_BLOG_N = 37;          // 쿼이어트존 포함 매트릭스 한 변
+  var QR_BLOG_MOD = 3.5;       // 논리 px 모듈 크기 (캔버스 2배 → 7px)
+  var QR_BLOG_M = [
+    "0000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000",
+    "0000111111100001010111001011111110000",
+    "0000100000101011010111111010000010000",
+    "0000101110100011100010100010111010000",
+    "0000101110101101111011011010111010000",
+    "0000101110101000001111110010111010000",
+    "0000100000100110110110100010000010000",
+    "0000111111101010101010101011111110000",
+    "0000000000001101011110000000000000000",
+    "0000010111101001001011100110110100000",
+    "0000110010010011001001010001111100000",
+    "0000001111110101000001001110000000000",
+    "0000000001001110001101110001110010000",
+    "0000010110101110110110001110010100000",
+    "0000010100000000100100101010101110000",
+    "0000011001110011000101111001010010000",
+    "0000111001011110011000000100111110000",
+    "0000101011101001100000111001010100000",
+    "0000101000000010011000011000110000000",
+    "0000110000101010010010010001001010000",
+    "0000111011010110111110000111001110000",
+    "0000110110100111100011001111101000000",
+    "0000000000001001110100101000111000000",
+    "0000111111100100000101111010101000000",
+    "0000100000101001000101011000110000000",
+    "0000101110101100000010111111100000000",
+    "0000101110101101111000000001011100000",
+    "0000101110100100001101001101111110000",
+    "0000100000101010101010000100101010000",
+    "0000111111100101011100101001100000000",
+    "0000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000"
+  ];
+  function shareDrawQr(ctx, x, y){
+    var m = QR_BLOG_MOD;
+    ctx.fillStyle = "#000000";
+    for(var qr = 0; qr < QR_BLOG_N; qr++){
+      var qrow = QR_BLOG_M[qr];
+      for(var qc = 0; qc < QR_BLOG_N; qc++){
+        if(qrow.charAt(qc) === "1") ctx.fillRect(x + qc * m, y + qr * m, m, m);
+      }
+    }
+  }
+
 
   function shareSans(px, w){ return (w || "") + " " + px + "px " + SHARE_FONT_SANS; }
   function shareSerif(px, w){ return (w || "") + " " + px + "px " + SHARE_FONT_SERIF; }
@@ -6728,21 +6799,35 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       y += 8;
     }
 
-    /* 바닥글 — 블로그·검색기 주소 */
+    /* 바닥글 — 블로그·검색기 주소 + 구름 블로그 QR (v1.21 · 2026-12-20) */
     if(!dry){
       ctx.strokeStyle = "#CDB992"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(W - P, y); ctx.stroke();
     }
-    y += 20;
-    fitSingle("블로그  " + SHARE_BLOG_URL, P, y + 13, CW, 17.5, "700", "sans", "#6B4A2F", "left");
-    y += 28;
-    fitSingle("검색기  " + SHARE_FIND_URL, P, y + 13, CW, 17.5, "700", "sans", "#6B4A2F", "left");
-    y += 28;
+    y += 18;
+    var qBox = 138, qPad = 4, qGap = 20, qCapH = 46;
+    var qx = W - P - qBox, qy = y;
+    var qcW = CW - qBox - qGap;
+    fitSingle("블로그  " + SHARE_BLOG_URL, P, y + 14, qcW, 17.5, "700", "sans", "#6B4A2F", "left");
+    fitSingle("검색기  " + SHARE_FIND_URL, P, y + 42, qcW, 17.5, "700", "sans", "#6B4A2F", "left");
+    setFont(14.5, "400");
+    var noteLines = shareClipLines(ctx, shareWrapLines(ctx, "자료 기준 " + spec.footerDate + " · 방문 전 기관 공식 안내를 확인해 주세요.", qcW), 3, qcW);
     if(!dry){
-      ctx.fillStyle = "#8A7D6B"; ctx.font = shareSans(14.5, "400"); ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText("자료 기준 " + spec.footerDate + " · 방문 전 기관 공식 안내를 확인해 주세요.", P, y + 11);
+      ctx.fillStyle = "#8A7D6B"; ctx.font = shareSans(14.5, "400"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      for(var ni = 0; ni < noteLines.length; ni++) ctx.fillText(noteLines[ni], P, y + 72 + ni * 21);
+      /* 구름 블로그 QR — 흰 박스 + 37×37 매트릭스(모듈 3.5 논리px = 2배 캔버스 7px · 정수 픽셀 정렬) */
+      shareRound(ctx, qx, qy, qBox, qBox, 12);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = "#D8C5A2"; ctx.lineWidth = 1.4; ctx.stroke();
+      shareDrawQr(ctx, qx + qPad, qy + qPad);
+      fitSingle("구름 블로그", qx + qBox / 2, qy + qBox + 16, qBox, 15, "800", "sans", "#6B4A2F", "center");
+      fitSingle("m.blog.naver.com/jj3311", qx + qBox / 2, qy + qBox + 35, qBox + 8, 12.5, "600", "sans", "#7A6B58", "center");
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     }
-    y += 22 + 32;
+    y = qy + qBox + qCapH;
+    var qLeftBottom = qy + 72 + (noteLines.length - 1) * 21;
+    if(qLeftBottom > y) y = qLeftBottom;
+    y += 30;
     return Math.ceil(y);
   }
   function buildShareCanvas(spec){
