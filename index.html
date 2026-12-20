@@ -1889,6 +1889,28 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   .ev-myreg .qk{font-size:11.8px;padding:7px 4px;gap:4px}
 }
 </style>
+<style id="v118">
+/* ════════════════════════════════════════════════════════════════════
+   v1.18 (2026-12-20) — 시설·전시/공연 카드 1장 이미지(Canvas) 공유 · 텍스트 카톡 복사
+   ① 🖼️ 이미지 공유 — 한지 바탕(#FAF7F2) 요약 카드 PNG 1장(순수 Canvas, 2x)
+      모바일(canShare files)에서는 공유 시트, PC에서는 다운로드
+   ② 💬 카톡 복사 — 카드 1건 핵심 정보만 텍스트로 복사
+   ════════════════════════════════════════════════════════════════════ */
+
+/* 공유 버튼 — 주소 복사 옆에 놓는다. 한지 톤 강조 */
+.act.share{font-weight:800}
+.act.imgshare{color:#6B4A2F;background:#FBF3E4;border-color:#DCC5A0}
+.act.imgshare:hover{background:#F6E8D2;border-color:#B58B5A;color:#4A2F19}
+.act.kakocopy{color:#5B4A1E;background:#FFF9E8;border-color:#E3D2A2}
+.act.kakocopy:hover{background:#FBF1D2;border-color:#C2A55A;color:#4A3A12}
+.act.share:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
+
+/* 일정 카드 안의 공유 줄 (한 줄 보기에서는 숨김) */
+.ev-share{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.real-list .ev-share .act{font-size:11.5px;padding:5px 8px;min-height:30px;border-radius:8px;gap:3px}
+.real-list.is-line .ev-share{display:none}
+@media(max-width:360px){ .real-list .ev-share .act{font-size:11px;padding:5px 7px} }
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -2255,7 +2277,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
       <a class="foot-chat" href="https://open.kakao.com/o/gz3MLW1i" target="_blank" rel="noopener">💬 오픈채팅방</a>
     </div>
-    <p class="foot-ver">v1.17 · 2026.12.20 수정</p>
+    <p class="foot-ver">v1.18 · 2026.12.20 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3270,6 +3292,8 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     cp.type = "button";
     cp.addEventListener("click", function(){ copyText(rec.addr || rec.name); });
     acts.appendChild(cp);
+    acts.appendChild(shareImgBtn(function(){ return shareFacilitySpec(rec); }, rec.name));
+    acts.appendChild(shareCopyBtn(function(){ return shareFacilityText(rec); }, rec.name));
     foot.appendChild(acts);
     card.appendChild(foot);
     return card;
@@ -3779,6 +3803,8 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var cp = el("button", "act copy", "⧉ 주소 복사");
     cp.type = "button"; cp.addEventListener("click", function(){ copyText(rec.addr || rec.name); });
     box.appendChild(cp);
+    box.appendChild(shareImgBtn(function(){ return shareFacilitySpec(rec); }, rec.name));
+    box.appendChild(shareCopyBtn(function(){ return shareFacilityText(rec); }, rec.name));
     var fav = el("button", "act fav", (isFav(rec.key) ? "★ 즐겨찾기 해제" : "☆ 즐겨찾기"));
     fav.type = "button";
     fav.addEventListener("click", function(){
@@ -3999,6 +4025,13 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }
     body.appendChild(sec);
     $("dmFoot").textContent = "";
+    if(list.length === 1){
+      var ex1 = list[0];
+      var eacts = el("div", "acts");
+      eacts.appendChild(shareImgBtn(function(){ return shareEventSpec(ex1); }, ex1.title));
+      eacts.appendChild(shareCopyBtn(function(){ return shareEventText(ex1); }, ex1.title));
+      $("dmFoot").appendChild(eacts);
+    }
     showModal("detailModal");
   }
 
@@ -4460,6 +4493,10 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       metaLine(body, bits, "sub");
       var nt = cleanNote(e.note);
       if(nt) body.appendChild(el("span", "sub evnote", nt));
+      var sh = el("div", "ev-share");
+      sh.appendChild(shareImgBtn(function(){ return shareEventSpec(e); }, e.title));
+      sh.appendChild(shareCopyBtn(function(){ return shareEventText(e); }, e.title));
+      body.appendChild(sh);
       li.appendChild(body);
       var lm = evLineMeta(e);
       li.appendChild(el("span", "lmeta" + (lm.hot ? " hot" : ""), lm.txt));   // v1.16 ③ 한 줄 보기에서만 보이는 상태 꼬리표
@@ -5500,6 +5537,10 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     body.appendChild(srcSec);
 
     $("dmFoot").textContent = "";
+    var cacts = el("div", "acts");
+    cacts.appendChild(shareImgBtn(function(){ return shareEventSpec(e); }, e.title));
+    cacts.appendChild(shareCopyBtn(function(){ return shareEventText(e); }, e.title));
+    $("dmFoot").appendChild(cacts);
     showModal("detailModal");
   }
 
@@ -6072,6 +6113,12 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       window.scrollTo({top: 0, behavior: "smooth"});
     });
     foot.appendChild(b2);
+    if(ev){
+      var hacts = el("div", "acts");
+      hacts.appendChild(shareImgBtn(function(){ return shareEventSpec(ev); }, ev.title));
+      hacts.appendChild(shareCopyBtn(function(){ return shareEventText(ev); }, ev.title));
+      foot.appendChild(hacts);
+    }
     showModal("detailModal");
   }
 
@@ -6260,6 +6307,517 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       paintEvFavs();
       if(S.evFavOnly || S.view === "today" || S.view === "major") renderRealToday();
       if(CAL.favOnly || S.view === "cal") renderCalendar();
+    });
+    return b;
+  }
+
+  /* ═════════ v1.18 (2026-12-20) — 카드 1장 이미지(Canvas) · 텍스트 카톡 복사 ═════════
+     · 시설 카드·상세, 전시·공연 카드·상세에서 버튼 하나로
+       ① 한지 바탕(#FAF7F2) 요약 카드 PNG 1장(순수 Canvas, 2x 고해상도)
+          — 모바일(canShare files)에서는 공유 시트(카톡 사진 전송), PC에서는 다운로드
+       ② 카드 1건 핵심 정보 + 블로그·검색기 주소를 텍스트로 복사
+     외부 라이브러리·외부 요청 없음. 글자는 모두 ctx.measureText로 줄바꿈·높이를 잰다. */
+  var SHARE_BLOG_URL = "https://m.blog.naver.com/jj3311";
+  var SHARE_FIND_URL = "https://jj3311-cms.github.io/culture-finder/";
+  var SHARE_FONT_SANS = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Noto Sans CJK JP","Segoe UI",sans-serif';
+  var SHARE_FONT_SERIF = '"MaruBuri","Nanum Myeongjo","Noto Serif CJK KR","Noto Serif KR","AppleMyungjo","Batang",Georgia,serif';
+  var SHARE_W = 640;          // 논리 좌표 폭 — 실제 캔버스는 2배(1280px)로 그린다
+
+  function shareSans(px, w){ return (w || "") + " " + px + "px " + SHARE_FONT_SANS; }
+  function shareSerif(px, w){ return (w || "") + " " + px + "px " + SHARE_FONT_SERIF; }
+  function sharePlain(t){ return String(t == null ? "" : t).replace(/^(☀️|🌙|🚪|ℹ️|🎭)\s*/, "").trim(); }
+  function shareDday(e){
+    var t = dstr(T);
+    if(e.end < t) return "";
+    if(e.start > t){ var n = ddiff(e.start, t); return n === 0 ? "오늘 개막" : "개막 D-" + n; }
+    var r = ddiff(e.end, t);
+    return r === 0 ? "오늘 마감" : "마감 D-" + r;
+  }
+  function shareFindVenue(e){
+    var direct = evFacilityOf(e);
+    if(direct) return direct;
+    try{ return hotFindVenue(e.venue_name, evSidoShort(e)); }catch(err){ return null; }
+  }
+  function sharePlaceDiff(e){
+    var p = String(e.place || "").trim();
+    if(!p) return "";
+    if(normName(p) === normName(e.venue_name)) return "";
+    if(p === String(e.sido || "").trim() || p === evSidoShort(e)) return "";   // 시·도만 적힌 중복 줄은 뺀다
+    return p;
+  }
+  function shareFacilityRows(rec){
+    var rows = [];
+    if(rec.type === 3){
+      rows.push(["공연시간", "공연 일정별 상이", ""]);
+      if(rec.seats) rows.push(["객석", rec.seats, ""]);
+      if(rec.halls) rows.push(["전시장", rec.halls + "실", ""]);
+      rows.push(["관람료", feeFmt(rec.fee), rec.free === 1 ? "hl" : ""]);
+      rows.push(["휴관", rec.closedText, ""]);
+    } else {
+      rows.push(["관람시간", rec.hoursText, ""]);
+      if(rec.nightText) rows.push(["야간", rec.nightText, rec.ncode === 1 ? "hl" : ""]);
+      rows.push(["휴관일", rec.closedText, ""]);
+      rows.push(["관람료", feeFmt(rec.fee), rec.free === 1 ? "hl" : ""]);
+    }
+    if(rec.parent) rows.push(["본관", rec.parent.split("|")[0], ""]);
+    if(rec.tel) rows.push(["전화", rec.tel, ""]);
+    if(rec.cur && rec.cur.lastText) rows.push(["입장 마감", rec.cur.lastText, ""]);
+    return rows.filter(function(r){ return !!r[1]; });
+  }
+  function shareEventItem(e){
+    var s = evStatus(e);
+    var bits = [fmtPeriod(e), s.text];
+    var ft = evFeeText(e.fee); if(ft) bits.push(ft);
+    return {kind: e.kind, title: e.title, meta: bits.join(" · "), hot: evUrgent(e)};
+  }
+  function shareFacilitySpec(rec){
+    var st = statusOf(rec);
+    var real = sortForCard(evNotEnded(eventsFor(rec)));
+    var evs = [], evCount = real.length;
+    if(real.length){
+      evs = real.slice(0, 4).map(shareEventItem);
+    } else if(rec.cur && rec.cur.ev && rec.cur.ev.length){
+      evCount = rec.cur.ev.length;
+      evs = rec.cur.ev.slice(0, 4).map(function(x){ return {kind: x[0], title: x[1], meta: x[2] || "", hot: false}; });
+    }
+    var stTxt = sharePlain(st.text) + (st.tail ? " " + sharePlain(st.tail) : "");
+    var tone = st.cls === "off" ? "off" : (st.cls === "warn" ? "soon" : ((st.info && st.info.night) ? "night" : "on"));
+    return {
+      type: "facility", kind: TYPE_LABEL[rec.type] || "문화시설", kindLoc: locText(rec),
+      title: rec.name, subtitle: "", addrLine: rec.addr || "",
+      statusLabel: "오늘 운영 · " + mdw(T) + " 기준", statusText: stTxt, tone: tone,
+      eventsTitle: "진행 중 전시·공연", eventsCount: evCount, events: evs,
+      rowsTitle: "관람 안내", rows: shareFacilityRows(rec),
+      footerDate: fmtDay(dstr(T)) + " (" + DOW[DOWT] + ")",
+      shareTitle: rec.name + " · 전국 전시·공연 찾기",
+      shareText: shareFacilityText(rec)
+    };
+  }
+  function shareEventSpec(e){
+    var rec = shareFindVenue(e);
+    var st = evStatus(e), dd = shareDday(e);
+    if(dd === st.text) dd = "";
+    var sd = evSidoShort(e);
+    var placeDiff = sharePlaceDiff(e);
+    var kindLoc = [sd, placeDiff].filter(Boolean).join(" · ");
+    var tone = st.cls.indexOf("urgent") >= 0 ? "urgent" : (st.cls === "soon" ? "soon" : (st.cls === "end" ? "off" : "on"));
+    var rows = [];
+    if(placeDiff) rows.push(["장소", placeDiff, ""]);
+    if(rec && rec.addr) rows.push(["주소", rec.addr, ""]);
+    var ft = evFeeText(e.fee) || (rec ? feeFmt(rec.fee) : "");
+    if(ft) rows.push(["관람료", ft, (rec && rec.free === 1) ? "hl" : ""]);
+    if(e.time_text) rows.push(["공연시간", e.time_text, ""]);
+    if(rec){
+      if(rec.hoursText) rows.push(["관람시간", rec.hoursText, ""]);
+      if(rec.closedText) rows.push(["휴관일", rec.closedText, ""]);
+      if(rec.tel) rows.push(["전화", rec.tel, ""]);
+    }
+    var venueList = rec ? sortForCard(evNotEnded(eventsFor(rec))) : [];
+    var evs, evCount, evTitle;
+    if(venueList.length > 1){
+      evs = venueList.slice(0, 4).map(shareEventItem);
+      evCount = venueList.length;
+      evTitle = "이 기관의 진행 중 전시·공연";
+    } else {
+      evs = [shareEventItem(e)];
+      evCount = 1;
+      evTitle = "진행 중 전시·공연";
+    }
+    return {
+      type: "event", kind: e.kind, kindLoc: kindLoc, title: e.title,
+      subtitle: e.venue_name || (rec && rec.name) || "", addrLine: "",
+      statusLabel: "일정 · 오늘(" + mdw(T) + ") 기준",
+      statusText: fmtPeriod(e) + " · " + st.text + (dd ? " · " + dd : ""), tone: tone,
+      eventsTitle: evTitle, eventsCount: evCount, events: evs,
+      rowsTitle: "관람 안내", rows: rows,
+      footerDate: fmtDay(dstr(T)) + " (" + DOW[DOWT] + ")",
+      shareTitle: e.title + " · " + (e.venue_name || "전국 전시·공연 찾기"),
+      shareText: shareEventText(e)
+    };
+  }
+
+  /* ── 텍스트 카톡 복사 ─────────────────────────────────────────── */
+  function shareFootLines(){
+    return ["────────────────", "📝 블로그 " + SHARE_BLOG_URL, "🔎 전국 전시·공연 찾기 " + SHARE_FIND_URL];
+  }
+  function shareFacilityText(rec){
+    var st = statusOf(rec);
+    var lines = [];
+    lines.push("🏛 " + rec.name + (rec.cur ? " (큐레이션)" : ""));
+    var loc = locText(rec);
+    if(loc) lines.push("📍 " + loc);
+    if(rec.addr) lines.push("   " + rec.addr);
+    lines.push("🕒 오늘(" + mdw(T) + ") 운영: " + sharePlain(st.text) + (st.tail ? " " + sharePlain(st.tail) : ""));
+    var real = sortForCard(evNotEnded(eventsFor(rec)));
+    if(real.length){
+      lines.push("");
+      lines.push("🎨 진행 중 전시·공연 (" + real.length + "건)");
+      real.slice(0, 5).forEach(function(e){
+        var bits = [fmtPeriod(e), evStatus(e).text];
+        var ft = evFeeText(e.fee); if(ft) bits.push(ft);
+        lines.push(" • [" + e.kind + "] " + e.title + " · " + bits.join(" · "));
+      });
+      if(real.length > 5) lines.push("   외 " + (real.length - 5) + "건 더");
+    } else if(rec.cur && rec.cur.ev && rec.cur.ev.length){
+      lines.push("");
+      lines.push("🎨 전시·공연");
+      rec.cur.ev.slice(0, 5).forEach(function(x){
+        lines.push(" • [" + x[0] + "] " + x[1] + (x[2] ? " · " + x[2] : ""));
+      });
+    }
+    lines.push("");
+    lines.push("📋 관람 안내");
+    shareFacilityRows(rec).forEach(function(r){ lines.push(" • " + r[0] + ": " + r[1]); });
+    return lines.concat([""], shareFootLines()).join("\n");
+  }
+  function shareEventText(e){
+    var rec = shareFindVenue(e);
+    var lines = [];
+    lines.push((e.kind === "공연" ? "🎭" : "🖼️") + " [" + e.kind + "] " + e.title);
+    var vn = e.venue_name || (rec && rec.name) || "";
+    if(vn) lines.push("🏛 " + vn + (evSidoShort(e) ? " · " + evSidoShort(e) : ""));
+    var st = evStatus(e), dd = shareDday(e);
+    if(dd === st.text) dd = "";
+    lines.push("📅 " + fmtPeriod(e) + " · " + st.text + (dd ? " · " + dd : ""));
+    var pd = sharePlaceDiff(e);
+    if(pd) lines.push("📍 " + pd);
+    if(rec && rec.addr) lines.push("📍 " + rec.addr);
+    var ft = evFeeText(e.fee) || (rec ? feeFmt(rec.fee) : ""); if(ft) lines.push("🎟 관람료: " + ft);
+    if(e.time_text) lines.push("🕒 공연시간: " + e.time_text);
+    if(rec){
+      if(rec.hoursText) lines.push("🕒 관람시간: " + rec.hoursText);
+      if(rec.closedText) lines.push("🚫 휴관일: " + rec.closedText);
+      if(rec.tel) lines.push("📞 " + rec.tel);
+    }
+    return lines.concat([""], shareFootLines()).join("\n");
+  }
+  function copyPlainText(txt, okMsg){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "-1000px";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand("copy"); document.body.removeChild(ta);
+        toast(ok ? okMsg : "복사가 안 됐어요. 길게 눌러 복사해 주세요");
+      }catch(e){ toast("복사가 안 됐어요. 길게 눌러 복사해 주세요"); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  /* ── Canvas 그리기 (순수 2D · 2x 고해상도) ─────────────────────── */
+  function shareRound(ctx, x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function shareWrapLines(ctx, text, maxW){
+    var out = [];
+    String(text == null ? "" : text).split(/\n/).forEach(function(p){
+      var words = p.split(/\s+/).filter(Boolean);
+      if(!words.length){ out.push(""); return; }
+      var cur = "";
+      words.forEach(function(w){
+        var test = cur ? cur + " " + w : w;
+        if(ctx.measureText(test).width <= maxW){ cur = test; return; }
+        if(cur){ out.push(cur); cur = ""; }
+        if(ctx.measureText(w).width <= maxW){ cur = w; return; }
+        var chunk = "";
+        for(var i = 0; i < w.length; i++){
+          var t2 = chunk + w.charAt(i);
+          if(chunk && ctx.measureText(t2).width > maxW){ out.push(chunk); chunk = w.charAt(i); }
+          else chunk = t2;
+        }
+        cur = chunk;
+      });
+      if(cur) out.push(cur);
+    });
+    return out;
+  }
+  function shareClipLines(ctx, lines, maxLines, maxW){
+    if(lines.length <= maxLines) return lines;
+    var cut = lines.slice(0, maxLines);
+    var last = cut[maxLines - 1];
+    while(last.length && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+    cut[maxLines - 1] = last + "…";
+    return cut;
+  }
+  /* 카드 한 장 그리기 — dry=true면 높이만 잰다(같은 글꼴·같은 줄바꿈). 반환값: 전체 높이 */
+  function shareDrawCard(ctx, spec, W, H, dry){
+    var P = 38, CW = W - P * 2;
+    var y = 46;
+    function setFont(px, w, fam){ ctx.font = fam === "serif" ? shareSerif(px, w) : shareSans(px, w); }
+    function drawLines(text, x, yTop, maxW, px, w, fam, lh, color, maxLines){
+      setFont(px, w, fam);
+      var lines = shareWrapLines(ctx, text, maxW);
+      if(maxLines) lines = shareClipLines(ctx, lines, maxLines, maxW);
+      if(!dry){
+        ctx.fillStyle = color; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        for(var i = 0; i < lines.length; i++) ctx.fillText(lines[i], x, yTop + px * 0.86 + i * lh);
+      }
+      return lines.length * lh;
+    }
+    function fitSingle(text, x, yMid, maxW, px, w, fam, color, align){
+      var size = px; setFont(size, w, fam);
+      while(size > 10 && ctx.measureText(text).width > maxW){ size -= 0.5; setFont(size, w, fam); }
+      if(!dry){
+        ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+        ctx.fillText(text, x, yMid + 1);
+        ctx.textAlign = "left";
+      }
+    }
+
+    /* 바탕(한지 #FAF7F2) + 두 겹 테두리 */
+    if(!dry){
+      ctx.fillStyle = "#FAF7F2"; ctx.fillRect(0, 0, W, H);
+      shareRound(ctx, 12, 12, W - 24, H - 24, 24);
+      ctx.strokeStyle = "#D8C5A2"; ctx.lineWidth = 1.6; ctx.stroke();
+      shareRound(ctx, 19, 19, W - 38, H - 38, 19);
+      ctx.strokeStyle = "rgba(216,197,162,.55)"; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    /* 머리 배지 + 기준일 */
+    var badgeTxt = "전국 전시·공연 찾기";
+    setFont(19, "800");
+    var bw = ctx.measureText(badgeTxt).width + 36;
+    if(!dry){
+      shareRound(ctx, P, y, bw, 40, 20);
+      ctx.fillStyle = "#6B4A2F"; ctx.fill();
+      ctx.fillStyle = "#FAF7F2"; ctx.font = shareSans(19, "800"); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(badgeTxt, P + 18, y + 21);
+    }
+    fitSingle(spec.footerDate + " 기준", W - P, y + 20, CW - bw - 16, 16.5, "700", "sans", "#8A7A64", "right");
+    y += 40 + 24;
+
+    /* 유형 배지 + 지역 */
+    setFont(16.5, "800");
+    var kw = ctx.measureText(spec.kind).width + 26;
+    if(!dry){
+      shareRound(ctx, P, y, kw, 30, 15);
+      ctx.fillStyle = "#F1E5CF"; ctx.fill();
+      ctx.strokeStyle = "#E0CBA6"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#6B4A2F"; ctx.font = shareSans(16.5, "800"); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(spec.kind, P + 13, y + 16);
+    }
+    if(spec.kindLoc) fitSingle(spec.kindLoc, P + kw + 12, y + 15, CW - kw - 12, 17, "600", "sans", "#7A6B58", "left");
+    y += 30 + 16;
+
+    /* 제목 (+ 행사명 카드면 기관명·주소) */
+    y += drawLines(spec.title, P, y, CW, 40, "700", "serif", 52, "#2A1B10", spec.type === "event" ? 3 : 2);
+    if(spec.subtitle){
+      y += 8;
+      y += drawLines(spec.subtitle, P, y, CW, 24, "700", "sans", 33, "#6B4A2F", 2);
+    }
+    if(spec.addrLine){
+      y += 8;
+      y += drawLines(spec.addrLine, P, y, CW, 17, "400", "sans", 25, "#7A6B58", 2);
+    }
+    y += 20;
+
+    /* 오늘 운영 상태(또는 일정 기간·D-day) 상자 */
+    var toneMap = {
+      on: {bg: "#F5ECDB", bd: "#E2D0AE", tx: "#4A2F19", lb: "#8A6A2E"},
+      soon: {bg: "#F5ECDB", bd: "#E2D0AE", tx: "#4A2F19", lb: "#8A6A2E"},
+      night: {bg: "#E9EDF8", bd: "#C7D2E6", tx: "#1F2A4A", lb: "#3D4F7E"},
+      urgent: {bg: "#FAE8E1", bd: "#E5BCB0", tx: "#9A3524", lb: "#A44B3A"},
+      off: {bg: "#F6E4E0", bd: "#E2BDB6", tx: "#8B3A32", lb: "#9A4A42"}
+    };
+    var tone = toneMap[spec.tone] || toneMap.on;
+    var boxPad = 16, labH = 21, gap1 = 5;
+    setFont(22, "800");
+    var sLines = shareClipLines(ctx, shareWrapLines(ctx, spec.statusText, CW - boxPad * 2), 3, CW - boxPad * 2);
+    var boxH = boxPad + labH + gap1 + sLines.length * 30 + boxPad - 2;
+    if(!dry){
+      shareRound(ctx, P, y, CW, boxH, 14);
+      ctx.fillStyle = tone.bg; ctx.fill();
+      ctx.strokeStyle = tone.bd; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = tone.lb; ctx.font = shareSans(15.5, "800"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillText(spec.statusLabel, P + boxPad, y + boxPad + 14);
+      ctx.fillStyle = tone.tx; ctx.font = shareSans(22, "800");
+      for(var si = 0; si < sLines.length; si++) ctx.fillText(sLines[si], P + boxPad, y + boxPad + labH + gap1 + 22 * 0.86 + si * 30);
+    }
+    y += boxH + 22;
+
+    /* 진행 중 전시·공연 목록 (최대 3~4건 요약) */
+    if(spec.events && spec.events.length){
+      if(!dry){
+        ctx.fillStyle = "#4A2F19"; ctx.font = shareSerif(21, "700"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.fillText(spec.eventsTitle || "진행 중 전시·공연", P, y + 18);
+      }
+      var rk = spec.eventsCount > spec.events.length
+        ? ("전체 " + spec.eventsCount + "건 중 " + spec.events.length + "건")
+        : (spec.events.length + "건");
+      fitSingle(rk, W - P, y + 12, CW * 0.5, 15.5, "700", "sans", "#8A7A64", "right");
+      y += 30 + 8;
+      var ipad = 13;
+      spec.events.forEach(function(it){
+        setFont(14, "800");
+        var chipW = ctx.measureText(it.kind).width + 20;
+        var tW = CW - ipad * 2 - chipW - 8;
+        setFont(19, "700");
+        var tLines = shareClipLines(ctx, shareWrapLines(ctx, it.title, tW), 2, tW);
+        var tH = tLines.length * 27;
+        setFont(15.5, "600");
+        var mLines = shareClipLines(ctx, shareWrapLines(ctx, it.meta || "", CW - ipad * 2), 1, CW - ipad * 2);
+        if(!(it.meta || "")) mLines = [];
+        var mH = mLines.length ? 23 : 0;
+        var ih = ipad + tH + (mH ? 4 + mH : 0) + ipad - 3;
+        if(!dry){
+          shareRound(ctx, P, y, CW, ih, 12);
+          ctx.fillStyle = "#FFFDF8"; ctx.fill();
+          ctx.strokeStyle = "#E9DDC7"; ctx.lineWidth = 1.2; ctx.stroke();
+          var kc = it.kind === "공연" ? {bg: "#F6EDF1", bd: "#E8D8E0", tx: "#6D3A50"} : {bg: "#EEF2F7", bd: "#D8E0EA", tx: "#38506B"};
+          shareRound(ctx, P + ipad, y + ipad + 1, chipW, 24, 6);
+          ctx.fillStyle = kc.bg; ctx.fill(); ctx.strokeStyle = kc.bd; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = kc.tx; ctx.font = shareSans(14, "800"); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(it.kind, P + ipad + chipW / 2, y + ipad + 14);
+          ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          ctx.fillStyle = "#2E251C"; ctx.font = shareSans(19, "700");
+          for(var ti = 0; ti < tLines.length; ti++) ctx.fillText(tLines[ti], P + ipad + chipW + 8, y + ipad + 19 * 0.86 + ti * 27);
+          if(mLines.length){
+            ctx.fillStyle = it.hot ? "#B23A2A" : "#7A6B58"; ctx.font = shareSans(15.5, "600");
+            for(var mi = 0; mi < mLines.length; mi++) ctx.fillText(mLines[mi], P + ipad, y + ipad + tH + 4 + 15.5 * 0.86 + mi * 23);
+          }
+        }
+        y += ih + 9;
+      });
+      y += 8;
+    }
+
+    /* 관람 안내 (관람시간·휴관일·관람료·전화) */
+    if(spec.rows && spec.rows.length){
+      if(!dry){
+        ctx.fillStyle = "#4A2F19"; ctx.font = shareSerif(21, "700"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.fillText(spec.rowsTitle || "관람 안내", P, y + 18);
+      }
+      y += 30 + 6;
+      var TERM = 116;
+      spec.rows.forEach(function(r, ri){
+        var term = r[0], val = r[1], hl = r[2] === "hl";
+        setFont(18.5, "400");
+        var vLines = shareClipLines(ctx, shareWrapLines(ctx, val, CW - TERM), 3, CW - TERM);
+        var rh = Math.max(vLines.length * 27, 27);
+        if(!dry){
+          ctx.fillStyle = "#8A7A64"; ctx.font = shareSans(17, "700"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          ctx.fillText(term, P, y + 18.5 * 0.86);
+          ctx.fillStyle = hl ? "#8B3A32" : "#2E251C"; ctx.font = shareSans(18.5, hl ? "800" : "400");
+          for(var vi = 0; vi < vLines.length; vi++) ctx.fillText(vLines[vi], P + TERM, y + 18.5 * 0.86 + vi * 27);
+          if(ri < spec.rows.length - 1){
+            ctx.strokeStyle = "#EADFCB"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(P, y + rh + 5); ctx.lineTo(W - P, y + rh + 5); ctx.stroke();
+          }
+        }
+        y += rh + 10;
+      });
+      y += 8;
+    }
+
+    /* 바닥글 — 블로그·검색기 주소 */
+    if(!dry){
+      ctx.strokeStyle = "#CDB992"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(W - P, y); ctx.stroke();
+    }
+    y += 20;
+    fitSingle("블로그  " + SHARE_BLOG_URL, P, y + 13, CW, 17.5, "700", "sans", "#6B4A2F", "left");
+    y += 28;
+    fitSingle("검색기  " + SHARE_FIND_URL, P, y + 13, CW, 17.5, "700", "sans", "#6B4A2F", "left");
+    y += 28;
+    if(!dry){
+      ctx.fillStyle = "#8A7D6B"; ctx.font = shareSans(14.5, "400"); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("자료 기준 " + spec.footerDate + " · 방문 전 기관 공식 안내를 확인해 주세요.", P, y + 11);
+    }
+    y += 22 + 32;
+    return Math.ceil(y);
+  }
+  function buildShareCanvas(spec){
+    var W = SHARE_W, S = 2;
+    var m = document.createElement("canvas"); m.width = 8; m.height = 8;
+    var H = shareDrawCard(m.getContext("2d"), spec, W, 0, true);
+    var c = document.createElement("canvas");
+    c.width = W * S; c.height = H * S;
+    var ctx = c.getContext("2d");
+    ctx.setTransform(S, 0, 0, S, 0, 0);
+    shareDrawCard(ctx, spec, W, H, false);
+    return c;
+  }
+  function shareFileSafe(s){
+    return String(s || "").replace(/[\\/:*?"<>|\s·「」《》〈〉]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "").slice(0, 26) || "카드";
+  }
+  function shareDataUrlToBlob(dataUrl){
+    var parts = String(dataUrl).split(",");
+    var bin = atob(parts[1]), n = bin.length, u8 = new Uint8Array(n);
+    for(var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], {type: "image/png"});
+  }
+  function shareDownloadBlob(blob, filename){
+    try{
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = u; a.download = filename; a.style.display = "none";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(u); }catch(e){} }, 2000);
+      toast("🖼️ 카드 이미지를 저장했어요 · 카톡 대화창에 사진으로 보내 보세요");
+      return true;
+    }catch(e){ toast("이미지를 저장하지 못했어요. 화면을 길게 눌러 저장해 주세요"); return false; }
+  }
+  function shareSpecImage(spec){
+    var filename = "전국전시공연찾기_" + shareFileSafe(spec.title) + "_" + dstr(T).replace(/-/g, "") + ".png";
+    var title = spec.shareTitle || spec.title;
+    var text = spec.shareText || (spec.title + " · 전국 전시·공연 찾기 " + SHARE_FIND_URL);
+    var canvas;
+    try{ canvas = buildShareCanvas(spec); }
+    catch(e){ toast("이미지를 만들지 못했어요: " + ((e && e.message) || "다시 시도해 주세요")); return; }
+    var blob, file = null;
+    try{ blob = shareDataUrlToBlob(canvas.toDataURL("image/png")); }   // 동기 변환 — 모바일 공유 시트가 클릭 안에서 열리도록
+    catch(e){ toast("이미지를 만들지 못했어요: " + ((e && e.message) || "다시 시도해 주세요")); return; }
+    try{ if(typeof File === "function") file = new File([blob], filename, {type: "image/png"}); }catch(e){ file = null; }
+    var nav = window.navigator || {};
+    var canShareFiles = false;
+    if(file && nav.share && typeof nav.canShare === "function"){
+      try{ canShareFiles = !!nav.canShare({files: [file]}); }catch(e){ canShareFiles = false; }
+    }
+    if(canShareFiles){
+      try{
+        var p = nav.share({files: [file], title: title, text: text});
+        if(p && typeof p.then === "function"){
+          p.then(function(){ toast("🖼️ 카드 이미지를 공유했어요"); },
+                 function(err){
+                   if(err && err.name === "AbortError") return;       // 사용자가 취소 — 조용히 무시
+                   shareDownloadBlob(blob, filename);                  // 그 밖의 실패 — PNG 다운로드로 폴백
+                 });
+        } else toast("🖼️ 카드 이미지를 공유했어요");
+        return;
+      }catch(err){
+        if(err && err.name === "AbortError") return;
+        shareDownloadBlob(blob, filename);
+        return;
+      }
+    }
+    shareDownloadBlob(blob, filename);
+  }
+  function shareImgBtn(specFn, name){
+    var b = el("button", "act share imgshare", "🖼️ 이미지 공유");
+    b.type = "button";
+    b.setAttribute("aria-label", (name || "이 카드") + " 요약 카드 이미지를 만들어 카톡 등으로 공유하거나 저장");
+    b.addEventListener("click", function(ev){
+      if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+      shareSpecImage(specFn());
+    });
+    return b;
+  }
+  function shareCopyBtn(textFn, name){
+    var b = el("button", "act share kakocopy", "💬 카톡 복사");
+    b.type = "button";
+    b.setAttribute("aria-label", (name || "이 카드") + " 핵심 정보 1건을 카톡에 붙여넣게 복사");
+    b.addEventListener("click", function(ev){
+      if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+      copyPlainText(textFn(), "💬 카톡 복사했어요 · 대화창에 붙여넣으세요");
     });
     return b;
   }
