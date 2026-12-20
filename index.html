@@ -1490,6 +1490,15 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
 .cal-row .cb{display:block;width:3px;align-self:stretch;min-height:32px;border-radius:3px;background:#C0AA8C}
 .cal-row .cb.전시{background:#3E5F86}
 .cal-row .cb.공연{background:#7C4A5F}
+/* v1.19 (2026-12-20) — 넓은 화면(760px 이상)에서 날짜별 목록을 2단 그리드로 펼친다.
+   모바일(760px 미만)은 위의 1단(display:block) 그대로. */
+@media(min-width:760px){
+  .cal-list:not(.cal-vgroups){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+  .cal-list.cal-vgroups .cal-vgroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+  .cal-list.cal-vgroups .cal-vgroup-head{grid-column:1/-1}
+  .cal-row{padding:10px 6px;border-radius:8px;border-bottom:1px solid #F1EBDF}
+  .cal-list:not(.cal-vgroups) .cal-row:last-child{border-bottom:1px solid #F1EBDF}
+}
 .cal-rb{display:block;min-width:0}
 .cal-rt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
   font-size:14.5px;font-weight:700;color:#1F2937;line-height:1.35;letter-spacing:-.01em}
@@ -2277,7 +2286,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <button type="button" id="footReqBtn">⚙️ 수정·삭제·건의</button>
       <a class="foot-chat" href="https://open.kakao.com/o/gz3MLW1i" target="_blank" rel="noopener">💬 오픈채팅방</a>
     </div>
-    <p class="foot-ver">v1.18 · 2026.12.20 수정</p>
+    <p class="foot-ver">v1.19 · 2026.12.20 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
