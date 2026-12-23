@@ -82,6 +82,8 @@
   .chip[aria-pressed="true"]{background:var(--brown); border-color:var(--brown); color:#fff; box-shadow:0 2px 6px rgba(106,66,28,.2)}
   .chip:focus-visible,.btn:focus-visible{outline:3px solid #D8B37A; outline-offset:2px}
   .chips.week .chip{min-width:46px; justify-content:center; padding:9px 8px}
+  .chips.themes{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+  .chips.themes .chip{width:100%; justify-content:center; padding:9px 8px; font-size:13.5px; white-space:nowrap}
   .opt-note{margin:8px 0 0; font-size:12.5px; color:var(--muted)}
   .opt-note a{color:var(--brown-d); font-weight:700}
 
@@ -425,11 +427,11 @@
     </div>
     <div class="opt-group">
       <div class="opt-label"><b>4. 관심 테마</b><small>여러 개 고를 수 있어요</small></div>
-      <div class="chips" role="group" aria-label="관심 테마" id="grpTheme">
+      <div class="chips themes" role="group" aria-label="관심 테마" id="grpTheme">
         <button type="button" class="chip" data-theme="hist" aria-pressed="true">🏯 역사·고택</button>
         <button type="button" class="chip" data-theme="arch" aria-pressed="false">⛪ 사찰·성당·건축</button>
         <button type="button" class="chip" data-theme="nature" aria-pressed="true">🌳 걷는 길·자연</button>
-        <button type="button" class="chip" data-theme="food" aria-pressed="false">🍜 백년가게·노포·전통시장</button>
+        <button type="button" class="chip" data-theme="food" aria-pressed="false">🍜 백년가게·노포·시장</button>
         <button type="button" class="chip" data-theme="culture" aria-pressed="true">🖼️ 전시·문화</button>
         <button type="button" class="chip" data-theme="golf" aria-pressed="false">⛳ 파크골프</button>
       </div>
