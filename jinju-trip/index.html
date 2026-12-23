@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF7F2">
 <title>진주 여행 계획서 만들기 · 일정·요일·이동수단·테마별 코스</title>
-<meta name="description" content="진주의 일정(당일·1박 2일·2박 3일), 시작 요일, 이동 수단(자차·뚜벅이), 관심 테마를 고르면 휴관일을 피해 하루 동선을 짜 주는 진주 여행 계획서 도구입니다.">
+<meta name="description" content="진주의 일정(당일·1박 2일·2박 3일), 여행 시작일, 이동 수단(자차·뚜벅이·자전거), 관심 테마를 고르면 휴관일과 진주성 무료 개방(2026.12.1~2027.2.9)까지 날짜로 계산해 하루 동선을 짜 주는 진주 여행 계획서 도구입니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238A5A2B'/%3E%3Cpath d='M14 46h36M18 46V26l14-10 14 10v20M26 46V34h12v12' stroke='%23FFFDF9' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin>
@@ -82,10 +82,18 @@
   .chip[aria-pressed="true"]{background:var(--brown); border-color:var(--brown); color:#fff; box-shadow:0 2px 6px rgba(106,66,28,.2)}
   .chip:focus-visible,.btn:focus-visible{outline:3px solid #D8B37A; outline-offset:2px}
   .chips.week .chip{min-width:46px; justify-content:center; padding:9px 8px}
-  .chips.themes{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
-  .chips.themes .chip{width:100%; justify-content:center; padding:9px 8px; font-size:13.5px; white-space:nowrap}
   .opt-note{margin:8px 0 0; font-size:12.5px; color:var(--muted)}
   .opt-note a{color:var(--brown-d); font-weight:700}
+
+  /* 4. 관심 테마 — 2×3 균일 격자 (좁은 화면에서도 빈칸 없는 2열) */
+  .chips.themes{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+  .chips.themes .chip{width:100%; justify-content:center; padding:9px 8px; font-size:13.5px; white-space:nowrap}
+  /* 여행 시작일 */
+  .date-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:9px}
+  .date-row label{font-size:13px; font-weight:700; color:var(--brown-d)}
+  .date-row input[type=date]{border:1.5px solid var(--line); border-radius:10px; padding:7px 9px; font-size:14px; font-family:inherit; color:var(--ink); background:#fff; min-height:40px}
+  .date-row input[type=date]:focus-visible{outline:3px solid #D8B37A; outline-offset:2px}
+  .date-hint{font-size:12px; color:var(--muted); line-height:1.4}
 
   /* ───── 결과 머리 ───── */
   .trip-card{background:linear-gradient(135deg,#FBF3E6 0%,#FFFDF9 70%); border:1px solid #E5D5BE; border-radius:var(--radius);
@@ -98,6 +106,7 @@
   .tag.brown{background:var(--brown-soft); border-color:#E1CFB4; color:var(--brown-d)}
   .tag.green{background:var(--green-soft); border-color:#CBE0CD; color:var(--green)}
   .tag.blue{background:var(--blue-soft); border-color:#CBDCE9; color:var(--blue)}
+  .tag.gold{background:#FBF0DC; border-color:#E3C98E; color:#7A5316}
   .trip-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   .btn{appearance:none; border-radius:12px; min-height:46px; padding:10px 16px; font-size:15px; font-weight:700;
     display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:background .15s, transform .05s}
@@ -154,6 +163,7 @@
   .cost,.warnchip,.badge-i{display:inline-block; border-radius:999px; white-space:nowrap; vertical-align:1px; font-weight:700}
   .cost{font-size:12px; color:var(--green); background:var(--green-soft); border:1px solid #CBE0CD; padding:1px 8px; margin-left:6px}
   .cost.wfree{color:var(--blue); background:var(--blue-soft); border-color:#CBDCE9}
+  .cost.freespec{white-space:normal}
   .warnchip{font-size:11.5px; color:var(--warn); background:var(--warn-soft); border:1px solid #EBCDB9; padding:1px 8px; margin-left:5px}
   .badge-i{font-size:11.5px; color:var(--blue); background:var(--blue-soft); border:1px solid #CBDCE9; padding:0 7px; margin-left:5px}
   .blk.night{background:#F8F9FD}
@@ -164,7 +174,13 @@
   .pcard-h{display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px 8px; margin-bottom:4px}
   .pcard-h h3{margin:0; font-size:17.5px; line-height:1.32}
   .pcard .kind{font-size:11.5px; font-weight:700; border-radius:6px; padding:1px 7px; border:1px solid var(--line); color:var(--ink-2); background:#fff; white-space:nowrap}
-  .pcard .addr{font-size:13px; color:var(--muted); margin:0 0 7px}
+  .pcard .badge{font-size:11.5px; font-weight:800; border-radius:999px; padding:1px 8px; border:1px solid; white-space:nowrap}
+  .pcard .badge.heritage{background:#EDF4EE; border-color:#BFD6C2; color:#2F5A38}
+  .pcard .badge.royal{background:#FBF0DC; border-color:#E3C98E; color:#7A5316}
+  .pcard .badge.biz{background:#FBEFE8; border-color:#EBCDB9; color:#8A4324}
+  .pcard .freeglow{color:#2F5A38}
+  .pcard .addr{font-size:13px; color:var(--muted); margin:0 0 5px}
+  .pcard .why{font-size:13.5px; color:var(--ink-2); line-height:1.5; margin:0 0 8px}
   .pcard dl{display:grid; grid-template-columns:64px 1fr; gap:4px 8px; margin:0; font-size:13.5px; line-height:1.5}
   .pcard dt{font-weight:700; color:var(--brown-d); font-size:12.5px; padding-top:1px}
   .pcard dd{margin:0; color:var(--ink-2)}
@@ -292,6 +308,7 @@
     .opt-group{display:grid; grid-template-columns:150px 1fr; gap:0 14px; align-items:start; padding:12px 2px 14px}
     .opt-label{margin:0; flex-direction:column; gap:2px}
     .opt-note{grid-column:2; margin-top:6px}
+    .date-row{grid-column:2}
     .sum-row{grid-template-columns:84px 1fr}
     .sum-body{display:grid; grid-template-columns:150px 1fr 160px; gap:10px; align-items:center}
     .sum-theme{margin:0}
@@ -382,9 +399,9 @@
   <header class="hero">
     <span class="eyebrow">구름의 진주 여행 도구 · 1호 시범판</span>
     <h1>진주 여행 계획서 만들기</h1>
-    <p class="sub">일정·시작 요일·이동 수단·관심 테마만 고르면, 휴관일을 피해 하루 동선과 장소 정보를 한 번에 짜 드립니다.</p>
+    <p class="sub">일정·여행 시작일·이동 수단(자차·뚜벅이·자전거)·관심 테마만 고르면, 휴관일과 진주성 무료 개방까지 계산해 하루 동선과 장소 정보를 한 번에 짜 드립니다.</p>
     <div class="hero-meta">
-      <span>정보 확인일 2026.12.23</span>
+      <span>정보 확인일 2026.12.24</span>
       <span>진주시·국가유산청·한국관광공사 공식 안내 기준</span>
       <span>회원가입·설치 없음</span>
     </div>
@@ -416,13 +433,19 @@
         <button type="button" class="chip" data-wd="6" aria-pressed="false">토</button>
         <button type="button" class="chip" data-wd="0" aria-pressed="false">일</button>
       </div>
+      <div class="date-row">
+        <label for="startDate">여행 시작일</label>
+        <input type="date" id="startDate" value="2026-12-28" min="2026-12-24" max="2027-12-31" aria-label="여행 시작일">
+        <span class="date-hint">날짜를 넣으면 그 날짜로 휴관일과 진주성 무료 개방(2026.12.1~2027.2.9)을 계산해요.</span>
+      </div>
       <p class="opt-note">월요일은 박물관·전시관·수목원 대부분이, 화요일은 진양호동물원·월아산 숲속의 진주가 쉽니다.</p>
     </div>
     <div class="opt-group">
-      <div class="opt-label"><b>3. 이동 수단</b><small>자차는 주차 안내, 뚜벅이는 도보·하모콜버스 동선</small></div>
+      <div class="opt-label"><b>3. 이동 수단</b><small>자차는 주차, 뚜벅이는 도보·하모콜버스, 자전거는 남강 자전거길·대여소 안내</small></div>
       <div class="chips" role="group" aria-label="이동 수단" id="grpMode">
         <button type="button" class="chip" data-mode="car" aria-pressed="true">🚗 자차</button>
         <button type="button" class="chip" data-mode="walk" aria-pressed="false">🚶 뚜벅이</button>
+        <button type="button" class="chip" data-mode="bike" aria-pressed="false">🚲 자전거</button>
       </div>
     </div>
     <div class="opt-group">
@@ -443,8 +466,9 @@
 
   <footer>
     <div class="f-brand">진주 여행 계획서 만들기 · 구름</div>
-    <div>운영시간·휴무·요금·주차는 2026.12.23 진주시청·진주관광·한국관광공사·국가유산청·각 시설 공식 안내(남가람박물관 이용안내 포함)에서 확인한 내용입니다. 바뀔 수 있으니 방문 전 공식 안내를 한 번 더 확인해 주세요.</div>
+    <div>운영시간·휴무·요금·주차는 2026.12.24 진주시청·진주관광·한국관광공사·국가유산청·경남문화예술회관·각 시설 공식 안내(남가람박물관 이용안내 포함)에서 확인한 내용입니다. 바뀔 수 있으니 방문 전 공식 안내를 한 번 더 확인해 주세요.</div>
     <div>백년가게·오래된 노포·전통시장 정보 출처: 중소벤처기업부 백년가게 지정현황 · 공공데이터포털 행정안전부 지방행정 인허가(식품_일반음식점·휴게음식점·제과점영업, 전국일반음식점표준데이터, 전국모범음식점표준데이터) · 소상공인시장진흥공단 전국전통시장표준데이터(기준일 2026-11-09)·전국별별시장 · 한국관광공사 K-관광마켓·대한민국 구석구석 (모두 2026.12.23 확인·내려받음). 인허가일은 창업일과 다를 수 있고, 폐업 신고가 늦으면 영업 중으로 남을 수 있으니 방문 전 전화로 영업 여부를 확인해 주세요.</div>
+    <div>자전거 안내 출처: 진주시 공공자전거 안내(공영 무료자전거 대여소 4곳·자전거 코스 5선) · 진주시 공영자전거 하모타고(jinju.go.kr/hamotago) · 진주시 보도자료(2026-12-23 ‘자전거 친화도시’) · 공공데이터포털 전국자전거도로표준데이터(2025-12-30 기준). 지정 현황: 국가유산청 국가유산 목록(2026-12-23 내려받음) — 「진주 남강 촉석루 일원」 명승 지정(2026-11-20) · 진주 문산성당 국가등록문화유산. 진주성 특별 무료 개방: 2026.12.1~2027.2.9(진주시 보도 2026-12-01) · 촉석루 야간 개방 2026.12.1~12.20.</div>
     <div>입력한 조건은 서버로 보내지 않으며 내 브라우저 안에서만 쓰입니다.</div>
     <nav class="f-links" aria-label="구름의 다른 도구">
       <a href="https://m.blog.naver.com/jj3311" target="_blank" rel="noopener">구름의 파크골프 · 문화 산책 블로그</a>
@@ -465,7 +489,7 @@
 /* ════════════════════════════════════════════════════════════
    기본 상수
    ════════════════════════════════════════════════════════════ */
-var CHECKED = '2026-12-23';
+var CHECKED = '2026-12-24';
 var WK = ['일','월','화','수','목','금','토'];
 
 var THEMES = [
@@ -491,14 +515,15 @@ var P = {
     addr:'경상남도 진주시 남강로 626 (본성동)',
     hours:'개방 05:00~23:00(3~10월) · 05:00~22:00(11~2월) / 유료 관람 09:00~18:00',
     closed:[], closedText:'연중무휴',
-    fee:'어른 2,000 · 청소년·군인 1,000 · 어린이 600 (진주시민·65세 이상·6세 이하 무료) — 명승 지정 기념 전 관람객 무료 개방(2026-12-01~2027-02-09)',
+    fee:'어른 2,000 · 청소년·군인 1,000 · 어린이 600 (진주시민·65세 이상·6세 이하 무료) · 2026.12.1~2027.2.9 명승 지정 기념 전 관람객 무료',
     feeNum:2000, feeShort:'어른 2,000원', phone:'055-749-5171',
+    badges:[{t:'🏞️ 국가지정 명승', c:'heritage'}],
     official:'https://www.jinju.go.kr/02238.web', officialLabel:'진주관광 · 진주성 이용안내',
     park:'공북문·촉석문 주차장, 진주대첩 역사공원 주차장 (소형 30분 500원, 10분당 200원)',
     access:'시외버스터미널 도보 약 12분 · 하모콜 「진주성」', walkOK:true,
     stay:90, indoor:false, night:true,
-    why:'임진왜란 3대 대첩의 현장. 남강 벼랑 위 촉석루와 성곽 산책.',
-    tip:'촉석문 → 촉석루 → 의암 → 성벽 순. 해설은 사전 예약(055-749-7449). 반려동물 입장 불가.'
+    why:'사적 제118호. 임진왜란 3대 대첩의 현장이자 2026.11.20 「진주 남강 촉석루 일원」이 국가지정 자연유산 명승으로 지정된 곳. 남강 벼랑 위 촉석루와 성곽 산책.',
+    tip:'촉석문 → 촉석루 → 의암 → 성벽 순. 해설은 사전 예약(055-749-7449). 반려동물 입장 불가. 명승 지정 기념으로 2026.12.1~2027.2.9 전 관람객 무료 개방(0원), 촉석루 야간 개방은 2026.12.1~12.20 21시까지.'
   },
   jinjuseong_night: {
     name:'진주성 성곽·촉석루 야경', kind:'야경', theme:['hist'], zone:'center',
@@ -506,25 +531,27 @@ var P = {
     hours:'야간 개방 23:00까지(3~10월) · 22:00까지(11~2월) / 유료 관람은 18:00까지',
     closed:[], closedText:'연중무휴', fee:'무료 (야간 개방 시간대)',
     feeNum:0, feeShort:'무료', phone:'055-749-5171',
+    badges:[{t:'🏞️ 국가지정 명승', c:'heritage'}],
     official:'https://www.jinju.go.kr/02238.web', officialLabel:'진주관광 · 진주성 이용안내',
     park:'공북문·촉석문 주차장, 진주대첩 역사공원 주차장 (소형 30분 500원)',
     access:'시외버스터미널 도보 약 12분 · 하모콜 「진주성」', walkOK:true,
     stay:45, indoor:false, night:true,
     why:'조명이 켜진 성곽과 남강 위 촉석루, 진주교 야경을 한 바퀴.',
-    tip:'18시 이후 매표 여부는 공식 안내에 따로 없어 현장 확인 권장. 19시 이후는 개방 시간 안에서 산책.'
+    tip:'18시 이후 매표 여부는 공식 안내에 따로 없어 현장 확인 권장. 19시 이후는 개방 시간 안에서 산책. 촉석루 야간 개방은 2026.12.1~12.20 21시까지(명승 지정 기념).'
   },
   national_museum: {
-    name:'국립진주박물관', kind:'박물관', theme:['culture'], zone:'center',
+    name:'국립진주박물관', kind:'박물관', theme:['culture','arch'], zone:'center',
     addr:'경상남도 진주시 남강로 626-35',
     hours:'09:00~18:00 (입장 마감 17:30)',
     closed:[1], closedText:'매주 월요일 · 1월 1일 · 설·추석 당일 (월요일이 공휴일이면 다음 평일)',
-    fee:'무료 (진주성 입장료 별도 · 2026-12-01~2027-02-09 진주성도 무료)', feeNum:0, feeShort:'무료', phone:'055-742-5951',
+    fee:'무료 (진주성 입장료 별도)', feeNum:0, feeShort:'무료', phone:'055-742-5951',
+    badges:[{t:'👑 국보·보물 소장', c:'royal'}],
     official:'http://jinju.museum.go.kr', officialLabel:'국립진주박물관',
     park:'진주성 주차장 이용 (박물관 전용 주차장 없음)',
     access:'진주성 안 · 하모콜 「진주성」', walkOK:true,
     stay:60, indoor:true, night:false,
-    why:'진주성 안에서 임진왜란과 진주의 역사를 한 번에 보는 국립 박물관.',
-    tip:'월요일 휴관. 월요일이 공휴일이면 그 월요일에 열고 다음 첫 평일에 휴관해요.'
+    why:'진주성 안에서 임진왜란과 진주의 역사를 한 번에 보는 국립 박물관. 1984년 11월 2일 경남 최초 국립박물관으로 개관 — 건축가 김수근(1931~1986)이 설계한 우리나라 전통 목탑 형태의 건물.',
+    tip:'월요일 휴관(공휴일이면 다음 첫 평일). 김수근 설계(1984년 개관): 진주성 경관을 해치지 않도록 건물을 낮게 앉히고 여러 지붕·공간으로 나눴으며 진주석(진양석)으로 마감했어요. 관람 동선을 따라 2층에서 1층으로 내려오며 보는 구조. 국보·보물 소장(이제 개국공신교서·천자총통 등).'
   },
   jinju_hyanggyo: {
     name:'진주향교', kind:'역사 명소', theme:['hist','arch'], zone:'center',
@@ -552,6 +579,7 @@ var P = {
   },
   munsan: {
     name:'진주 문산성당', kind:'국가등록문화유산', theme:['arch'], zone:'munsan',
+    badges:[{t:'🏛️ 국가등록문화유산', c:'heritage'}],
     addr:'경상남도 진주시 문산읍 소문길67번길 9-4 (소문리 58-1)',
     hours:'외관 상시 관람 / 내부는 미사 시간 외 조용히 — 방문 전 확인 권장',
     closed:[], closedText:'연중 개방 (미사 시간에는 내부 출입 자제)',
@@ -564,6 +592,7 @@ var P = {
   },
   cheonggoksa: {
     name:'청곡사', kind:'전통사찰', theme:['arch'], zone:'geumsan',
+    badges:[{t:'👑 국보·보물', c:'royal'}],
     addr:'경상남도 진주시 금산면 월아산로1440번길 138',
     hours:'05:00~18:00',
     closed:[], closedText:'연중무휴',
@@ -571,7 +600,7 @@ var P = {
     official:'https://www.jinju.go.kr/02232/02830/02247.web?amode=view&idx=493', officialLabel:'진주관광 · 청곡사',
     park:'주차 가능', access:'차로 약 25분 · 시내버스·택시', walkOK:false,
     stay:45, indoor:false, night:false,
-    why:'879년 도선국사가 창건한 월아산 자락 천년 고찰. 국보 청곡사 영산회괘불탱.',
+    why:'879년 도선국사가 창건한 월아산 자락 천년 고찰. 국보 청곡사 영산회 괘불탱(국보 제302호)과 보물 목조석가여래삼존좌상 등을 모신 곳.',
     tip:'예불·법회 시간에는 조용히. 운영시간은 한국관광공사 관광정보 기준 — 방문 전 확인 권장.'
   },
   arboretum: {
@@ -793,9 +822,61 @@ var P = {
     tip:'제철 과일·청과 · 시장 안·주변 먹거리(진주육전김밥·상봉숯불장어구이·보경숯불장어) · 오래된 식당(오성식당 1989·덕인당분식 1991 인허가). 주차장·화장실 없음(표준데이터)이라 인근 공영주차장을 이용하세요.'
   },
 
+  /* ── 근현대·목조건축 (2026-12-24 추가) ── */
+  gn_artcenter: {
+    name:'경남문화예술회관', kind:'문화예술회관', theme:['culture','arch'], zone:'chilam',
+    addr:'경상남도 진주시 강남로 215 (칠암동)',
+    hours:'전시 관람 10:00~18:00(대관 전시별 상이) · 공연 시간은 공연별 상이',
+    closed:[], closedText:'공연·전시 일정에 따라 다름 (대관 전시는 전시별 휴관)',
+    fee:'공연·전시별 상이 (전시는 대관으로 무료인 경우가 많아 공연·전시 안내 확인)', feeNum:0, feeShort:'공연·전시별 상이', phone:'1544-6711',
+    official:'https://artcenter.gyeongnam.go.kr/main.do', officialLabel:'경남문화예술회관',
+    park:'주차장 124면 · 09:00~22:00 유료(최초 30분 300원, 10분당 100원) · 공연 관람 최초 3시간·전시 관람 최초 2시간 무료 · 11:00~13:00·22:00~09:00 무료',
+    access:'시내버스 210번 문화예술회관 하차 · 시외·고속버스터미널에서 약 10분 · 남강순환 자전거코스 경유', walkOK:true,
+    stay:50, indoor:true, night:false,
+    why:'한국 현대건축 1세대 거장 고(故) 김중업 설계로 1988년 8월 29일 개관한 경상남도 대표 복합문화예술회관. ‘문화예술회관’이라는 명칭을 처음 쓴 공연장이며 대공연장 1,528석(1층 1,086·2층 442)과 전시실 2실을 갖췄어요.',
+    tip:'1981.10 설계공모(김중업 당선) → 1984.12 착공 → 1988.8.29 개관, 2009년 리모델링. 전시는 10:00~18:00(전시별 상이), 공연 일정은 홈페이지에서 확인. 남강 둔치 남강순환 자전거코스가 회관 앞을 지나요.'
+  },
+  mulbit_naru: {
+    name:'물빛나루쉼터 (김시민호 선착장)', kind:'건축 명소', theme:['arch'], zone:'center',
+    addr:'경상남도 진주시 망경로 195 (망경동)',
+    hours:'화~목 12:00~21:40 · 금~일 09:30~21:40 (김시민호 매표 운영시간 기준) · 동절기(12~2월) 유람선 운항 중단 — 쉼터·카페 운영은 현장 확인',
+    closed:[1], closedText:'매주 월요일 · 1월 1일 · 설날·추석',
+    fee:'입장 무료 (유람선 김시민호 대인 8,000 · 소인 4,000원 별도)', feeNum:0, feeShort:'무료', phone:'055-761-3691',
+    official:'https://www.jinju.go.kr/02233/02257/06874.web?amode=view&idx=1382&tord=name', officialLabel:'진주관광 · 물빛나루쉼터',
+    park:'소망진산 유등테마공원 주변 주차 (현장 확인)', access:'하모콜 「유등전시관/물빛나루쉼터」 · 진주성에서 진주교 건너 도보 약 20분 · 남강순환 자전거코스 경유', walkOK:true,
+    stay:30, indoor:true, night:true,
+    why:'촉석루의 지붕 곡선과 기둥·다포 형식을 현대적으로 재해석해 목재와 유리를 결합한 건물(김재경 한양대 교수 디자인, 2022.3.30 준공). 2022 대한민국 목조건축대전 대상, 캐나다 Wood Design & Building Award 우수상. 남강 유람선 김시민호 매표소와 휴게 공간.',
+    tip:'입장 무료. 전면 통유리로 남강과 진주성을 바라보고, 진주남강유등전시관·소망진산 유등테마공원과 바로 이어져요. 유람선 김시민호는 동절기(12~2월) 미운항(2027년 3월 재개), 월요일 휴무.'
+  },
+  munsan_eoulmadang: {
+    name:'문산읍 주민자치센터 어울마당', kind:'건축 명소', theme:['arch'], zone:'munsan',
+    addr:'경상남도 진주시 문산읍 동부로587번길 12 (문산읍사무소 내)',
+    hours:'문산읍사무소 평일 운영시간 내(09:00~18:00) — 주민 공동시설이라 행사·프로그램 진행 중에는 내부 관람 제한 가능',
+    closed:[6,0], closedText:'토·일요일 · 공휴일 (평일 읍사무소 운영시간 내 방문 권장)',
+    fee:'무료', feeNum:0, feeShort:'무료', phone:'055-749-3001',
+    official:'https://www.jinju.go.kr/town/main/?sk_id=munsan', officialLabel:'진주시 문산읍사무소',
+    park:'문산읍사무소 주차장 (약 35대)', access:'차로 약 20분 · 시내버스·택시', walkOK:false,
+    stay:15, indoor:true, night:false,
+    why:'국내 최초 NLT(못 접합 구조용 집성판) 공법을 적용한 목조 공공건축(볼드아키텍츠 신성진·손경민 설계, 2021년 완공). 2021 대한민국 목조건축대전 최우수상, 캐나다우드 목구조 재료·시공기술 지원 사례.',
+    tip:'외부에서도 목구조 지붕선을 볼 수 있어요. 주민 소통 카페·주민자치 프로그램이 열리는 공간이라 내부 관람은 평일 문산읍사무소(055-749-3001)에 먼저 문의하세요. 문산성당·진주실크박물관과 같은 문산읍 권역이에요.'
+  },
+  jinyangho_woodland: {
+    name:'진양호 우드랜드', kind:'목재문화관', theme:['arch'], zone:'panmun',
+    addr:'경상남도 진주시 판문오동길 99-7 (판문동)',
+    hours:'10:00~17:00 (목공체험 오전 10:00~12:00 · 오후 14:00~17:00, 접수 마감 16:00)',
+    closed:[2], closedText:'매주 화요일(공휴일이면 다음날) · 1월 1일 · 설·추석 연휴',
+    fee:'관람 무료 (목공·숲체험 300~4,000원)', feeNum:0, feeShort:'무료', phone:'055-755-4560',
+    official:'https://www.jinju.go.kr/park/00413/00414/00416.web', officialLabel:'진양호공원 · 진양호 우드랜드',
+    park:'진양호 우드랜드 보조주차장·소싸움경기장 주차장 무료', access:'하모콜 「진양호공원」 · 차로 약 10분', walkOK:true,
+    stay:60, indoor:true, night:false,
+    why:'2022년 1월 운영을 시작한 연면적 1,513.5㎡(지상 2층) 목재문화체험장. 2020년 산림청 공공분야 목조건축 우수사례로 꼽힌 공공 목조건축. 진주성 수호목(600년 수령 느티나무)으로 만든 가구 전시와 목공체험·기획전시실·상설전시실.',
+    tip:'관람 10:00~17:00, 매주 화요일 휴관(공휴일이면 다음날). 목공체험은 네이버 사전예약·현장예약. 진양호공원·진양호동물원과 함께 묶어 걷거나 자전거로 오기 좋아요.'
+  },
+
   /* ── 백년가게 · 지역 먹거리 (휴무·영업시간은 지정현황에 없어 확인 권장) ── */
   hadong_bok: {
     name:'하동복집', kind:'백년가게 · 1965년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 중앙시장길 29-5 (중앙시장 내 1층)',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -808,6 +889,7 @@ var P = {
   },
   jungang_jip: {
     name:'중앙집', kind:'백년가게 · 1986년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 남강로673번길 6 1층',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -820,6 +902,7 @@ var P = {
   },
   songgiwon: {
     name:'송기원 진주냉면본점', kind:'백년가게 · 1992년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 모덕로47번길 1-2 (상대동)',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -832,6 +915,7 @@ var P = {
   },
   odongnamu: {
     name:'오동나무집', kind:'백년가게 · 1993년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 비봉로62번길 11-1 (계동)',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -844,6 +928,7 @@ var P = {
   },
   hoechorang: {
     name:'회초랑', kind:'백년가게 · 2000년', theme:['food'], zone:'chilam',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 강남로 163-1 (칠암동)',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -856,6 +941,7 @@ var P = {
   },
   sanghai: {
     name:'상하이', kind:'백년가게 · 2005년', theme:['food'], zone:'chilam',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 동진로 28 (칠암동) 1층',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -868,6 +954,7 @@ var P = {
   },
   songhwa: {
     name:'송화한정식', kind:'백년가게 · 2016년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 도동천로 82 1층',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
@@ -880,27 +967,29 @@ var P = {
   },
   yaraehyang: {
     name:'야래향', kind:'백년가게 · 2000년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 평거로26번길 9, 1층 (평거동)',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
-    fee:'대표 메뉴: 중식 (가격 미확인)', feeNum:0, feeShort:'', phone:'055-745-1100',
+    fee:'대표 메뉴: 중식 (가격 미확인)', feeNum:0, feeShort:'', phone:'',
     official:null, officialLabel:'공식 홈페이지 미확인',
     park:'주변 주차 확인 권장', access:'차로 약 10분', walkOK:true,
     stay:55, indoor:true, night:false,
     why:'평거동의 중식 백년가게.',
-    tip:'방문 전 전화로 영업시간·휴무를 확인해 보세요.'
+    tip:'등록된 전화번호가 없어 방문 전 현장 확인이 필요해요.'
   },
   sancheong: {
     name:'산청흑돼지', kind:'백년가게 · 1995년', theme:['food'], zone:'center',
+    badges:[{t:'🏅 백년가게', c:'biz'}],
     addr:'경상남도 진주시 진주대로 1194 (봉곡동)',
     hours:'운영시간·휴무 미확인 — 방문 전 전화 확인 권장',
     closed:[], closedText:'방문 전 확인 권장',
-    fee:'대표 메뉴: 흑돼지 (가격 미확인)', feeNum:0, feeShort:'', phone:'055-747-0199',
+    fee:'대표 메뉴: 흑돼지 (가격 미확인)', feeNum:0, feeShort:'', phone:'',
     official:null, officialLabel:'공식 홈페이지 미확인',
     park:'주변 주차 확인 권장', access:'차로 약 10분', walkOK:true,
     stay:60, indoor:true, night:false,
     why:'봉곡동의 흑돼지 구이 백년가게.',
-    tip:'방문 전 전화로 영업시간·휴무를 확인해 보세요.'
+    tip:'등록된 전화번호가 없어 방문 전 현장 확인이 필요해요.'
   },
 
   /* ── 오래된 노포 (공공데이터포털 행정안전부 인허가 30년 이상 · 영업/정상 · 백년가게 제외) ── */
@@ -914,7 +1003,7 @@ var P = {
     park:'중앙시장 공영주차장 이용 (식당 전용 주차장 없음)', access:'진주성·중앙시장 도보 약 10분 · 하모콜 「진주중앙·논개시장」', walkOK:true,
     stay:60, indoor:true, night:false,
     why:'1927년 문을 연 3대째 진주비빔밥 노포 — 육회비빔밥과 석쇠불고기.',
-    tip:'인허가일 1965-10-15(공공데이터 기준). 진주시·한국관광공사는 1927년 개업·3대째로 소개해요. 모범음식점 지정 이력(2002 지정, 2015 취소). 방문 전 영업 확인 권장.'
+    tip:'인허가일 1965-10-15(공공데이터 기준). 진주시·한국관광공사는 1927년 개업·3대째로 소개해요. 방문 전 영업 확인 권장.'
   },
   bukgyeongjang: {
     name:'북경장', kind:'노포 · 1965년 인허가', theme:['food'], zone:'center',
@@ -926,7 +1015,7 @@ var P = {
     park:'식당 주차 가능(약 50대) · 주변 공영주차장', access:'진주성 도보 약 12분 · 중앙시장 도보 약 8분', walkOK:true,
     stay:55, indoor:true, night:false,
     why:'화교 주방장이 1960년대부터 이어 온 진주 대표 중식 노포 — 삼선짜장면·딤섬.',
-    tip:'인허가일 1965-11-19(공공데이터 기준). 모범음식점 지정 이력(2002 지정, 2018 취소). 방문 전 영업 확인 권장.'
+    tip:'인허가일 1965-11-19(공공데이터 기준). 방문 전 영업 확인 권장.'
   },
   hanwoodon: {
     name:'한우돈', kind:'노포 · 1971년 인허가', theme:['food'], zone:'munsan',
@@ -938,7 +1027,7 @@ var P = {
     park:'주차 확인 권장 (문산읍)', access:'차로 약 20분 · 시내버스·택시', walkOK:false,
     stay:60, indoor:true, night:false,
     why:'문산읍에서 1971년 인허가로 이어 온 삼겹살·등심 노포.',
-    tip:'인허가일 1971-07-23(공공데이터 기준). 모범음식점 지정 이력(2005 지정, 2015 취소). 자차 이동 때 문산성당·실크박물관과 묶기 좋아요. 방문 전 확인 권장.'
+    tip:'인허가일 1971-07-23(공공데이터 기준). 자차 이동 때 문산성당·실크박물관과 묶기 좋아요. 방문 전 확인 권장.'
   },
   yukgeori: {
     name:'육거리곰탕', kind:'노포 · 1976년 인허가', theme:['food'], zone:'center',
@@ -962,7 +1051,7 @@ var P = {
     park:'주차 확인 권장', access:'차로 약 10분 · 하모콜 「평거동」권', walkOK:true,
     stay:60, indoor:true, night:false,
     why:'1973년부터 이어 온 닭요리 전문 노포 — 매콤한 닭찜과 후라이드·백숙.',
-    tip:'인허가일 1976-04-15(공공데이터 기준). 한국관광공사는 1973년부터 영업으로 소개해요. 모범음식점 지정 이력(2004 지정, 2022 취소).'
+    tip:'인허가일 1976-04-15(공공데이터 기준). 한국관광공사는 1973년부터 영업으로 소개해요.'
   },
   subok_bakery: {
     name:'수복빵집', kind:'노포 · 1979년 인허가', theme:['food'], zone:'center',
@@ -1046,7 +1135,7 @@ var P = {
     park:'주변 주차 확인 권장', access:'고속버스터미널 도보권 · 하모콜 「고속버스터미널」', walkOK:true,
     stay:45, indoor:true, night:false,
     why:'칠암동에서 1989년 인허가로 이어 온 냉면 노포 — 물냉면·비빔냉면·수육.',
-    tip:'인허가일 1989-01-25(공공데이터 기준). 모범음식점 지정 이력(2002 지정, 2019 취소). 방문 전 확인 권장.'
+    tip:'인허가일 1989-01-25(공공데이터 기준). 방문 전 확인 권장.'
   },
   baekdu: {
     name:'백두숯불갈비', kind:'노포 · 1989년 인허가', theme:['food'], zone:'center',
@@ -1197,18 +1286,18 @@ var GOLF_ALL = [
 
 /* 진주 오래된 노포 16곳 — 공공데이터포털 행정안전부 인허가(2026-12-23 내려받음) 영업/정상·인허가일 1996년 이전, 백년가게 9곳 제외 */
 var NOPO_ALL = [
-  ['천황식당','1965-10-15','한식','육회비빔밥·석쇠불고기·선지해장국','055-741-2646','촉석로207번길 3 (대안동)','1927년 개업·3대째(관광공사) · 모범 2002(2015 취소)'],
-  ['북경장','1965-11-19','중국식','삼선짜장면·양장피·팔보채·딤섬','055-741-2757','남강로 661 (동성동)','화교 중식 1960년대~ · 모범 2002(2018 취소)'],
-  ['한우돈','1971-07-23','한식','삼겹살·등심','055-761-4086','문산읍 월아산로 999-8','모범 2005(2015 취소) · 문산(자차)'],
+  ['천황식당','1965-10-15','한식','육회비빔밥·석쇠불고기·선지해장국','055-741-2646','촉석로207번길 3 (대안동)','1927년 개업·3대째(관광공사)'],
+  ['북경장','1965-11-19','중국식','삼선짜장면·양장피·팔보채·딤섬','055-741-2757','남강로 661 (동성동)','화교 중식 1960년대~'],
+  ['한우돈','1971-07-23','한식','삼겹살·등심','055-761-4086','문산읍 월아산로 999-8','문산(자차)'],
   ['육거리곰탕','1976-07-29','탕류','곰탕·수육','055-757-6969','망경로 303 (강남동)','모범 지정 2002-04-30 · 재지정 2018-11-29(현행)'],
-  ['진주통닭','1976-04-15','한식','닭찜·튀김·백숙·닭도리탕','055-746-3771','남강로29번길 15-20 (평거동)','1973년~ (관광공사) · 모범 2004(2022 취소)'],
+  ['진주통닭','1976-04-15','한식','닭찜·튀김·백숙·닭도리탕','055-746-3771','남강로29번길 15-20 (평거동)','1973년~ (관광공사)'],
   ['수복빵집','1979-10-10','한식·제과','찐빵·꿀빵·단팥죽·팥빙수','055-741-0520','진주대로1088번길 8 (평안동)','1947년~ (진주시·언론)'],
   ['대성돼지국밥','1980-10-15','한식','돼지국밥','-','촉석로157번길 4 (중안동)','전화번호 공공데이터 미등록'],
   ['노가네충무김밥','1982-05-25','분식','충무김밥','055-741-1116','남강로659번길 6-5 (동성동)','본점'],
   ['일월정복집','1983-05-28','복어취급','복국·복지리·복수육','055-745-2120','북장대로 25 (인사동)','-'],
   ['진미추어탕','1985-05-13','탕류','추어탕','055-741-4633','촉석로180번길 1 (중안동)','-'],
   ['정동근과자점','1985-07-05','제과점영업','천연발효종 빵·감자바게트·소보로빵','055-755-2947','동진로 218 (상대동)','제과점영업 인허가'],
-  ['사천냉면','1989-01-25','냉면집','물냉면·비빔냉면·수육','055-753-3075','강남로177번길 17 (칠암동)','모범 2002(2019 취소)'],
+  ['사천냉면','1989-01-25','냉면집','물냉면·비빔냉면·수육','055-753-3075','강남로177번길 17 (칠암동)','-'],
   ['백두숯불갈비','1989-08-29','식육(숯불구이)','숯불갈비','055-762-6653','돗골로 139 (상대동)','모범 지정 2002-09-12 · 재지정 2018-11-29(현행)'],
   ['중앙국수','1990-11-08','분식','물국수·비빔국수·김밥','055-743-5600','중앙시장길 3-20 (대안동)','중앙시장 안'],
   ['덕인당 꿀빵(덕인당분식)','1991-04-02','분식','진주식 꿀빵 (1팩/선물용 박스)','055-741-5092','장대로43번길 12-1 (장대동)','진주 대표 꿀빵 노포 · 월~토 09:00~17:00(일요일 휴무, 방문 전 확인)'],
@@ -1292,6 +1381,21 @@ var LINKS = {
     ['cheonhwang','대안동 · 진주성·중앙시장 도보 약 10분'],
     ['subok_bakery','평안동 · 진주성·중앙시장 도보 약 8분'],
     ['deokindang','장대동 · 논개·중앙시장 도보권']
+  ],
+  gn_artcenter: [
+    ['hoechorang','칠암동 · 같은 칠암동 권역'],
+    ['sanghai','칠암동 · 같은 칠암동 권역'],
+    ['sacheon_naengmyeon','칠암동 · 같은 칠암동 권역']
+  ],
+  mulbit_naru: [
+    ['deokindang','장대동 · 논개·중앙시장 도보권'],
+    ['jungang_guksu','중앙시장 안 · 진주성 도보 약 10분']
+  ],
+  munsan_eoulmadang: [
+    ['hanwoodon','문산읍 · 같은 문산읍 권역']
+  ],
+  jinyangho_woodland: [
+    ['jinjutongdak','평거동 · 진양호공원 권역']
   ],
   jungang_market: [
     ['subok_bakery','평안동 · 중앙시장 도보 약 8분'],
@@ -1436,7 +1540,7 @@ var MARKET_ALL = [
 /* 슬롯별 후보 (am=오전 / pm=오후) */
 var POOLS = {
   hist:    { am:['jinjuseong','jinju_hyanggyo','sungsan'], pm:['jinju_hyanggyo','sungsan','jinjuseong'] },
-  arch:    { am:['cheonggoksa','munsan','jinju_hyanggyo'],  pm:['munsan','cheonggoksa','jinju_hyanggyo'] },
+  arch:    { am:['national_museum','gn_artcenter','mulbit_naru','munsan','cheonggoksa','munsan_eoulmadang','jinyangho_woodland','jinju_hyanggyo'], pm:['munsan','cheonggoksa','gn_artcenter','mulbit_naru','munsan_eoulmadang','jinyangho_woodland','national_museum','jinju_hyanggyo'] },
   nature:  { am:['wolasan','arboretum','jinyangho_zoo','jinyangho','railbike'], pm:['jinyangho','namgaram','railbike','arboretum','wolasan','jinyangho_zoo'] },
   culture: { am:['national_museum','namgaram_museum','namgang_yudeung','isungja','pterosaur','bronze','silk'], pm:['namgang_yudeung','namgaram_museum','national_museum','isungja','pterosaur','bronze','silk','sungsan'] },
   food:    { am:['jungang_market','nongae_market','jayu_market','cheonggwa_market'], pm:['jungang_market','nongae_market','jayu_market','cheonggwa_market'] }
@@ -1480,25 +1584,76 @@ var CAR_MIN = {
   'daepyeong|naedong':20
 };
 function carMin(a,b){ if(a===b) return 4; var k=[a,b].sort().join('|'); return CAR_MIN[k]||15; }
+function bikeMin(a,b){ if(a===b) return 5; var cm = carMin(a,b); return Math.max(8, Math.round(cm*1.5/5)*5); }
 
-/* 「문화가 있는 날」(2026-04-01~ 매주 수요일) 무료 시설 + 진주성 명승 지정 기념 전면 무료 개방(2026-12-01~2027-02-09) */
-function isJinjuseongFreeNow(){
-  var d = new Date();
-  var ymd = d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
-  return ymd >= '2026-12-01' && ymd <= '2027-02-09';
-}
+/* 날짜 도우미 — 'YYYY-MM-DD' 문자열과 로컬 Date */
+function isoToDate(iso){ var a = String(iso).split('-'); return new Date(Number(a[0]), Number(a[1])-1, Number(a[2])); }
+function isoDate(dt){ var m = dt.getMonth()+1, d = dt.getDate(); return dt.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (d<10?'0':'') + d; }
+function addDaysIso(iso, n){ var d = isoToDate(iso); return isoDate(new Date(d.getFullYear(), d.getMonth(), d.getDate()+n)); }
+function fmtMD(iso){ if(!iso) return ''; var d = isoToDate(iso); return (d.getMonth()+1) + '/' + d.getDate(); }
+function nextDateWithWd(wd){ var b = isoToDate(CHECKED); var d = new Date(b.getFullYear(), b.getMonth(), b.getDate()); for(var i=0;i<14;i++){ if(d.getDay() === Number(wd)) return isoDate(d); d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1); } return null; }
+
+/* 진주성 명승 지정 기념 특별 무료 개방: 2026-12-01 ~ 2027-02-09 전 관람객 무료 */
+var JINJUSEONG_FREE = { from:'2026-12-01', to:'2027-02-09' };
+function isJinjuFree(iso){ return !!iso && iso >= JINJUSEONG_FREE.from && iso <= JINJUSEONG_FREE.to; }
+
+/* 「문화가 있는 날」(2026-04-01~ 매주 수요일) 무료 시설: 청동기·이성자·익룡·실크·남강유등전시관 */
 function isFreeWed(id, wd){ var p = P[id]; return !!(p && p.freeWed && wd === 3); }
-function dayFeeNum(id, wd){
-  var p = P[id]; if(!p) return 0;
-  if(id === 'jinjuseong' && isJinjuseongFreeNow()) return 0;
-  return isFreeWed(id, wd) ? 0 : (p.feeNum || 0);
-}
-function feeTextForDay(id, wd){
+function dayFeeNum(id, wd, iso){ var p = P[id]; if(!p) return 0; if(id === 'jinjuseong' && isJinjuFree(iso)) return 0; return isFreeWed(id, wd) ? 0 : (p.feeNum || 0); }
+function feeTextForDay(id, wd, iso){
   var p = P[id]; if(!p) return '';
-  if(id === 'jinjuseong' && isJinjuseongFreeNow()) return '무료 (~2027.2.9 특별개방)';
+  if(id === 'jinjuseong' && isJinjuFree(iso)) return '무료 (~2027.2.9 특별개방)';
   if(isFreeWed(id, wd)) return p.feeNum > 0 ? '수요일 무료' : (p.feeShort || '무료');
   return p.feeShort || won(p.feeNum);
 }
+function modeLabel(mode){ return mode === 'walk' ? '🚶 뚜벅이' : (mode === 'bike' ? '🚲 자전거' : '🚗 자차'); }
+
+/* 자전거 이동 시 장소별 접근 메모 */
+var BIKE_SPOT = {
+  jinjuseong:'남강 둔치 자전거도로변 — 촉석문 입구에서 자전거 내려 도보 관람',
+  jinjuseong_night:'남강 둔치 자전거도로변 — 촉석문 입구 자전거 거치 후 도보',
+  national_museum:'진주성 안 — 자전거는 성 밖에 세우고 도보',
+  jinju_hyanggyo:'진주성 북쪽 도심 길 — 차도 공유 구간 서행',
+  sungsan:'지수면 원거리 — 자전거 코스에 없어 차량·하모콜 권장',
+  munsan:'수목원 코스(진주역 출발 42.4km) 권역 — 차도 공유 구간 주의',
+  cheonggoksa:'월아산 자락 — 오르막·차도 구간 있음',
+  arboretum:'수목원 코스 42.4km(진주역 출발) 종점 — 폐철도 참 이야기길',
+  wolasan:'진성면 원거리 — 차도 공유 구간 주의',
+  jinyangho:'진양호 순환 자전거도로 — 일부 차도 공유, 우측 통행',
+  jinyangho_zoo:'진양호 순환 자전거도로변',
+  jinyangho_woodland:'진양호 순환 자전거도로 — 진양호공원 옆',
+  namgaram:'남강 남쪽 둔치 자전거길 — 진주교·천수교 경사로',
+  somang:'남강 둔치 자전거길 — 소망진산 아래',
+  mulbit_naru:'남강 둔치 자전거길변(물빛나루쉼터 앞) — 남강순환 코스 경유',
+  namgang_yudeung:'남강 둔치 자전거길변 — 소망진산 아래',
+  railbike:'남강변 자전거길 인근(내동면)',
+  isungja:'충무공동 자전거도로 — 하모타고 대여소 권역',
+  pterosaur:'충무공동 자전거도로 — 하모타고 대여소 권역',
+  bronze:'대평면 진양호 순환 자전거도로 — 차도 공유 구간',
+  silk:'문산읍 — 수목원 코스(42.4km) 권역, 차도 공유 주의',
+  namgaram_museum:'내동면 — 남강 남쪽 자전거길·참 이야기길 인근',
+  gn_artcenter:'남강 둔치 자전거길변(칠암동) — 남강순환 코스 경유',
+  munsan_eoulmadang:'문산읍사무소 — 수목원 코스 권역, 차도 공유 구간 주의',
+  jonghap_golf:'진주종합경기장 — 자전거 거치 후 도보',
+  chojeon_golf:'초전공원 옆 — 자전거 거치 후 도보'
+};
+var BIKE_ZONE = { center:'남강 둔치 자전거도로 연결', chilam:'남강 둔치 자전거도로(칠암 대여소 인근)', chungmu:'충무공동 자전거도로', panmun:'진양호 순환 자전거도로', munsan:'문산읍 — 차도 공유 구간 주의', geumsan:'금산면 — 남강하천 자전거도로', jinseong:'진성면 — 차도 공유 주의', iban:'이반성면 — 수목원 코스(42.4km)', jisu:'지수면 — 원거리', daepyeong:'대평면 — 진양호 순환 자전거도로', naedong:'내동면 — 참 이야기길·남강 자전거길' };
+function bikeAccess(id){ if(BIKE_SPOT[id]) return BIKE_SPOT[id]; var p = P[id]; if(!p) return '남강 둔치 자전거도로 연결'; if(p.theme.indexOf('food') >= 0) return '도심 — 자전거 거치 후 도보 (남강 둔치 대여소에서 가까움)'; return BIKE_ZONE[p.zone] || '남강 둔치 자전거도로 연결'; }
+
+/* 진주 자전거 코스 5선 (진주시 공공자전거 안내) */
+var BIKE_COURSES = [
+  ['남강순환', '평거 공영 대여소', '31.5km · 2시간 30분', '초급', '진주성, 남가람공원, 경남문화예술회관, 남강음악분수공원 — 한국관광공사 자전거 자유여행 대표코스 60선(2024, 평거동~대곡면 32.8km)'],
+  ['용호정원', '평거 공영 대여소', '19.3km · 1시간 20분', '중급', '소힘겨루기경기장, 용호정원, 용산사'],
+  ['강주연못', '상대 공영 대여소', '24.8km · 2시간', '중급', '강주연못 수변데크·산책로'],
+  ['진양호', '평거 공영 대여소', '41.4km · 4시간', '상급', '남강댐노을공원, 청동기문화박물관, 진양호공원 — 일부 차도 공유 구간'],
+  ['수목원', '진주역', '42.4km · 4시간', '상급', '폐철도 참 이야기길, 문산성당, 반성시장, 경상남도수목원 — 일부 차도 공유 구간']
+];
+var BIKE_STATIONS = [
+  ['평거 공영 무료자전거 대여소', '진주시 남강로373번길 3 (평거동 794-2)', '055-743-5066'],
+  ['상대 공영 무료자전거 대여소', '진주시 상대로72번길 6 (상대동 329-1)', '055-758-5066'],
+  ['칠암 공영 무료자전거 대여소', '진주시 강남로 188 (칠암동 478-9)', '055-762-5066'],
+  ['충무공 공영 무료자전거 대여소', '진주시 충무공동 44', '055-763-5066']
+];
 
 /* ════════════════════════════════════════════════════════════
    계획 짜기
@@ -1533,7 +1688,7 @@ function pickFallback(wd, mode, used){
 }
 
 function pickGolf(wd, mode, used){
-  var order = (mode==='walk' ? GOLF_WALK_BY_DAY : GOLF_CAR_BY_DAY)[wd] || [];
+  var order = (mode==='car' ? GOLF_CAR_BY_DAY : GOLF_WALK_BY_DAY)[wd] || [];
   for(var i=0;i<order.length;i++){
     var id = order[i];
     if(used[id]) continue;
@@ -1575,16 +1730,26 @@ function buildPlan(opts){
   var days = Number(opts.days) || 1;
   var startWd = Number(opts.startWd);
   if(isNaN(startWd)) startWd = 1;
-  var mode = opts.mode === 'walk' ? 'walk' : 'car';
+  var mode = opts.mode === 'walk' ? 'walk' : (opts.mode === 'bike' ? 'bike' : 'car');
   var sel = (opts.themes || []).filter(function(t){ return THEME_NAME[t]; });
   var notes = [];
+  var startIso = (typeof opts.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opts.startDate)) ? opts.startDate : null;
+  var dates = [];
+  if(startIso){ startWd = isoToDate(startIso).getDay(); }
   if(!sel.length){ sel = ['hist','culture','nature']; notes.push('테마를 고르지 않아 진주 대표 균형 코스(역사·전시·자연)로 구성했어요.'); }
   if(sel.indexOf('food') >= 0){
     notes.push('🍜 먹거리 테마: 일정에 맞는 진주 오래된 노포(인허가 30년 이상)와 전통시장 먹거리를 넣었어요. 일정 블록의 「🔗 이 구역 연계 노포·간식」에서 시장별로 이어서 들를 노포·간식을, 3번 섹션 표에서 오래된 노포 16곳·진주 백년가게 9곳을 함께 볼 수 있어요.');
   }
 
+  if(mode === 'bike'){
+    notes.push('🚲 자전거 이동: 남강 둔치 자전거도로를 축으로 일정을 짰어요. 공영 무료자전거 대여소 4곳(평거·상대·칠암·충무공, 하절기 08:00~19:00 / 동절기 09:00~17:00 · 1회 4시간 · 무료 · 신분증 지참)과 공유형 공영자전거 「하모타고」(07:00~20:00 · 기본 120분 · 무료)를 이용할 수 있어요. 보행자·차도 공유 구간에서는 서행하고 안전모를 쓰세요.');
+  }
+
   var wds = [];
-  for(var d=0; d<days; d++) wds.push((startWd + d) % 7);
+  for(var d=0; d<days; d++){
+    if(startIso){ var dtD = isoToDate(addDaysIso(startIso, d)); dates.push(isoDate(dtD)); wds.push(dtD.getDay()); }
+    else { dates.push(null); wds.push((startWd + d) % 7); }
+  }
 
   // 탐방 테마 순서 (먹거리는 시장 슬롯, 파크골프는 별도 슬롯으로 처리)
   var coreThemes = ['hist','arch','nature','culture'];
@@ -1669,7 +1834,7 @@ function buildPlan(opts){
       }
       // 4) 그래도 못 골랐으면 남은 아무 곳
       if(!picked){
-        var any = Object.keys(P).filter(function(k){ return P[k].kind !== undefined && ['명소','역사 명소','국가등록문화유산','전통사찰','수목원','숲·체험','호수·산책','동물원','공원·야경','레포츠','전시관','미술관','박물관','마을·전시','전시'].indexOf(P[k].kind) >= 0 && !used[k] && usable(k,mode) && !isClosed(k,wd); });
+        var any = Object.keys(P).filter(function(k){ return P[k].kind !== undefined && ['명소','역사 명소','국가등록문화유산','전통사찰','수목원','숲·체험','호수·산책','동물원','공원·야경','레포츠','전시관','미술관','박물관','마을·전시','전시','문화예술회관','건축 명소','목재문화관'].indexOf(P[k].kind) >= 0 && !used[k] && usable(k,mode) && !isClosed(k,wd); });
         picked = any[0] || null;
       }
 
@@ -1764,19 +1929,20 @@ function buildPlan(opts){
   // 중복 제거한 장소 목록 (상세 카드용) · 첫 배치 요일 기록(수요일 무료 계산용)
   var detail = [];
   var detailWd = {};
+  var detailDate = {};
   planDays.forEach(function(pd){
     pd.blocks.forEach(function(b){
       var id = b.place === 'jinjuseong_night' ? 'jinjuseong' : b.place;
-      if(id && detail.indexOf(id) < 0){ detail.push(id); detailWd[id] = pd.wd; }
+      if(id && detail.indexOf(id) < 0){ detail.push(id); detailWd[id] = pd.wd; detailDate[id] = dates[pd.day-1] || null; }
     });
   });
 
   // 관람료 합계 (어른 1인, 명소·전시만) — 「문화가 있는 날」 수요일 무료 반영
   var feeSum = 0; var feeCount = 0;
-  detail.forEach(function(id){ if(P[id].theme.indexOf('food')<0){ feeSum += dayFeeNum(id, detailWd[id]); feeCount++; } });
+  detail.forEach(function(id){ if(P[id].theme.indexOf('food')<0){ feeSum += dayFeeNum(id, detailWd[id], detailDate[id]); feeCount++; } });
 
   // 우천 실내 후보 — 여행 기간 중 하루라도 열고, 여행 내내 여는 곳을 앞에
-  var indoor = ['jungang_market','national_museum','namgang_yudeung','isungja','pterosaur','silk','bronze','namgaram_museum'].filter(function(id){
+  var indoor = ['jungang_market','national_museum','namgang_yudeung','isungja','pterosaur','silk','bronze','namgaram_museum','gn_artcenter','mulbit_naru','jinyangho_woodland'].filter(function(id){
     return P[id].indoor && wds.some(function(w){ return !isClosed(id, w); });
   }).sort(function(a,b){
     var ca = wds.filter(function(w){ return isClosed(a,w); }).length;
@@ -1786,7 +1952,7 @@ function buildPlan(opts){
 
   // 요일별 휴관 요약
   var closedByWd = [[],[],[],[],[],[],[]];
-  var mainIds = ['national_museum','namgang_yudeung','isungja','pterosaur','bronze','silk','namgaram_museum','arboretum','wolasan','jinyangho_zoo','jinju_hyanggyo','sungsan','munsan','cheonggoksa','jinyangho','namgaram','somang','railbike','jinjuseong'];
+  var mainIds = ['national_museum','gn_artcenter','mulbit_naru','munsan_eoulmadang','jinyangho_woodland','namgang_yudeung','isungja','pterosaur','bronze','silk','namgaram_museum','arboretum','wolasan','jinyangho_zoo','jinju_hyanggyo','sungsan','munsan','cheonggoksa','jinyangho','namgaram','somang','railbike','jinjuseong'];
   mainIds.forEach(function(id){
     P[id].closed.forEach(function(w){ closedByWd[w].push(id); });
   });
@@ -1800,8 +1966,16 @@ function buildPlan(opts){
     notes.push('올빰토요야시장은 4~10월 매주 토요일 18:00~23:00 운영(11~3월 동절기 휴장)이에요. 동절기에는 논개시장 누들로드·진주중앙시장 뉴-먹자골목에서 먹거리를 즐겨 보세요.');
   }
 
+  var jinjuFree = !!(detail.indexOf('jinjuseong') >= 0 && isJinjuFree(detailDate['jinjuseong']));
+  if(jinjuFree){
+    notes.push('🏞️ 「진주 남강 촉석루 일원」 국가지정 명승 지정(2026.11.20) 기념으로 2026.12.1~2027.2.9 진주성은 전 관람객 무료 개방(0원)이에요. 이번 일정 진주성 관람일(' + fmtMD(detailDate['jinjuseong']) + ')이 무료 개방 기간에 들어 관람료를 0원으로 계산했어요.');
+  } else if(detail.indexOf('jinjuseong') >= 0 && dates.length && dates.some(function(x){ return isJinjuFree(x); })){
+    notes.push('🏞️ 2026.12.1~2027.2.9 진주성은 전 관람객 무료 개방(0원)이에요. 이 일정의 진주성 관람일(' + fmtMD(detailDate['jinjuseong']) + ')은 무료 기간 밖이라 평시 요금(어른 2,000원)으로 계산했어요.');
+  }
   return {
-    opts:{days:days, startWd:startWd, mode:mode, themes:sel},
+    opts:{days:days, startWd:startWd, mode:mode, themes:sel, startDate:startIso},
+    dates:dates,
+    startDate:startIso,
     wds:wds,
     days:planDays,
     used:used,
@@ -1809,17 +1983,19 @@ function buildPlan(opts){
     notes:notes,
     detail:detail,
     detailWd:detailWd,
+    detailDate:detailDate,
     feeSum:feeSum,
     indoor:indoor,
     closedByWd:closedByWd,
-    hasGolf:hasGolf
+    hasGolf:hasGolf,
+    jinjuFree:jinjuFree
   };
 }
 
 /* ════════════════════════════════════════════════════════════
    그리기
    ════════════════════════════════════════════════════════════ */
-var state = {days:3, startWd:1, mode:'car', themes:['hist','nature','culture']};
+var state = {days:3, startWd:1, mode:'car', themes:['hist','nature','culture'], startDate:'2026-12-28'};
 var currentPlan = null;
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1880,6 +2056,10 @@ function travelText(prevId, curId, mode){
   var a = P[prevId], b = P[curId];
   if(!a || !b) return '';
   if(prevId === curId) return '';
+  if(mode === 'bike'){
+    if(a.zone === b.zone) return a.zone === 'center' ? '자전거 약 5~10분' : ('자전거 약 ' + bikeMin(a.zone, b.zone) + '분');
+    return '자전거 약 ' + bikeMin(a.zone, b.zone) + '분';
+  }
   if(a.zone === b.zone){
     if(a.zone === 'center') return '도보 약 5~15분';
     return mode === 'car' ? '차로 약 4분' : '짧게 이동';
@@ -1912,15 +2092,26 @@ function iconFor(slot, id){
   var p = P[id] || {};
   var k = p.kind || '';
   if(k.indexOf('파크골프')>=0) return '⛳';
+  if(k.indexOf('예술')>=0 || k.indexOf('공연')>=0) return '🎭';
   if(k.indexOf('박물관')>=0 || k.indexOf('미술관')>=0 || k.indexOf('전시')>=0) return '🏛️';
   if(k.indexOf('수목원')>=0 || k.indexOf('숲')>=0 || k.indexOf('호수')>=0 || k.indexOf('공원')>=0 || k.indexOf('동물원')>=0) return '🌳';
   if(k.indexOf('사찰')>=0) return '⛩️';
   if(k.indexOf('국가등록')>=0) return '⛪';
+  if(k.indexOf('건축')>=0 || k.indexOf('목재')>=0) return '🏛️';
   if(k.indexOf('시장')>=0 || k.indexOf('야시장')>=0) return '🍜';
   if(k.indexOf('레포츠')>=0) return '🚲';
   if(k.indexOf('마을')>=0) return '🏘️';
   if(k.indexOf('야경')>=0) return '🌙';
   return '🏯';
+}
+
+function planBadgeTags(plan){
+  var cnt = {}, order = [];
+  plan.detail.forEach(function(id){
+    var p = P[id]; if(!p || !p.badges) return;
+    p.badges.forEach(function(b){ if(cnt[b.t] === undefined){ cnt[b.t] = 0; order.push(b.t); } cnt[b.t]++; });
+  });
+  return order.map(function(t){ return '<span class="tag gold">' + esc(t) + (cnt[t] > 1 ? ' ' + cnt[t] + '곳' : '') + '</span>'; }).join('');
 }
 
 function renderPlan(plan){
@@ -1935,18 +2126,21 @@ function renderPlan(plan){
   /* 결과 머리 */
   html += '<div class="trip-card" id="tripTop">'
        +  '<div class="trip-kicker">내 진주 여행 계획서</div>'
-       +  '<div class="trip-title">' + WK[o.startWd] + '요일 출발 · ' + daysWord(o.days) + ' · ' + (o.mode==='car' ? '🚗 자차' : '🚶 뚜벅이') + '</div>'
-       +  '<p class="trip-sub">' + plan.wds.map(function(w,i){ return (i+1)+'일차 '+WK[w]+'요일'; }).join(' → ') + ' · 정보 확인일 ' + CHECKED + '</p>'
+       +  '<div class="trip-title">' + WK[o.startWd] + '요일 출발 · ' + daysWord(o.days) + ' · ' + modeLabel(o.mode) + '</div>'
+       +  '<p class="trip-sub">' + plan.wds.map(function(w,i){ return (i+1)+'일차 ' + (plan.dates[i] ? fmtMD(plan.dates[i]) + ' ' : '') + WK[w]+'요일'; }).join(' → ') + ' · 정보 확인일 ' + CHECKED + '</p>'
        +  '<div class="trip-tags">'
        +    o.themes.map(function(t){ return '<span class="tag brown">' + THEME_NAME[t].icon + ' ' + esc(THEME_NAME[t].label) + '</span>'; }).join('')
-       +    '<span class="tag green">관람료 합계(어른 1인) 약 ' + won(plan.feeSum) + '</span>'
-       +    '<span class="tag blue">' + (o.mode==='car' ? '주차 안내 포함' : '도보 · 하모콜버스 동선') + '</span>'
+       +    '<span class="tag green">관람료 합계(어른 1인) ' + (plan.feeSum > 0 ? '약 ' + won(plan.feeSum) : '무료') + '</span>'
+       +    '<span class="tag blue">' + (o.mode==='car' ? '주차 안내 포함' : (o.mode==='bike' ? '자전거 코스 · 대여소 안내' : '도보 · 하모콜버스 동선')) + '</span>'
+       +    planBadgeTags(plan)
        +  '</div>'
        +  plan.notes.map(function(n){ return '<div class="notice">' + esc(n) + '</div>'; }).join('')
        +  '<div class="mode-note">'
        +    (o.mode==='car'
              ? '<b>🚗 자차 메모</b> · 진주성 주차 소형 30분 500원(10분당 200원) · 중앙시장 공영주차장 114면 · 경상남도수목원 무료 372대. 진주시 공영주차장 주요 거점: 중안지구 공영주차타워 155면(중안동, 08:00~22:00), 장대동 공영주차타워 44면(09:00~20:00), 평거동 공영주차타워 107면(09:00~20:00) — 모두 30분 500원·10분당 200원.'
-             : '<b>🚶 뚜벅이 메모</b> · <b>하모콜버스(관광형)</b> 09:00~22:00(월요일 2대 운행), 지정 정류장 24곳, 1,650원(청소년·어린이 100원), 교통카드만 — 티머니GO 앱 또는 1866-1241. K기업가정신센터·경상남도수목원·과학교육원은 09~18시, 월요일 미운행.<ul><li>진주시외버스터미널 → 진주성 도보 약 12분</li><li>진주고속버스터미널 → 진주성 도보 약 20분 / 버스·택시 5~10분</li><li>진주역 → 진주성 시내버스 20~30분 / 택시 약 15분</li></ul>')
+             : (o.mode==='bike'
+               ? '<b>🚲 자전거 메모</b> · <b>공영 무료자전거 대여소 4곳</b>(평거·상대·칠암·충무공, 대여소마다 70대) — 하절기 08:00~19:00 / 동절기 09:00~17:00, 1회 4시간·1인 1대, <b>무료</b>, 신분증 지참(진주시민은 확인, 타 지역은 신분증 맡김), 신정·설·추석 연휴 휴무. 평거 055-743-5066 · 상대 055-758-5066 · 칠암 055-762-5066 · 충무공 055-763-5066.<br><b>공유형 공영자전거 「하모타고」</b> 07:00~20:00(운영시간 내 대여분은 운영시간 외 반납 가능), 기본 120분(반납 후 재대여), <b>무료</b>(시범운영), 만 15세 이상 — jinju.go.kr/hamotago 회원가입 후 자전거 번호 입력 또는 대여카드, 남강변·충무공동·가좌동 37개 대여소 350대, 문의 055-755-3549.<ul><li>남강 둔치 자전거도로는 보행자 공유 구간 — 벨 알림·서행</li><li>진양호 순환·수목원 코스는 일부 차도 공유 구간 — 안전모·우측 통행·야간 라이트</li><li>동절기 17:00까지 반납(해가 짧아 16시 전후 복귀 권장)</li></ul>'
+               : '<b>🚶 뚜벅이 메모</b> · <b>하모콜버스(관광형)</b> 09:00~22:00(월요일 2대 운행), 지정 정류장 24곳, 1,650원(청소년·어린이 100원), 교통카드만 — 티머니GO 앱 또는 1866-1241. K기업가정신센터·경상남도수목원·과학교육원은 09~18시, 월요일 미운행.<ul><li>진주시외버스터미널 → 진주성 도보 약 12분</li><li>진주고속버스터미널 → 진주성 도보 약 20분 / 버스·택시 5~10분</li><li>진주역 → 진주성 시내버스 20~30분 / 택시 약 15분</li></ul>'))
        +  '</div>'
        +  '<div class="trip-actions no-print">'
        +    '<button type="button" class="btn btn-primary" id="btnCopy">📋 카톡으로 일정 복사하기</button>'
@@ -1969,16 +2163,16 @@ function renderPlan(plan){
       if(names.indexOf(nm) < 0) names.push(nm);
     });
     var allCenter = pd.blocks.filter(function(b){return b.place;}).every(function(b){ return P[b.place].zone === 'center'; });
-    var maxMove = 0;
+    var maxMove = 0, maxBike = 0;
     for(var i=1;i<pd.blocks.length;i++){
       var a=pd.blocks[i-1].place, b2=pd.blocks[i].place;
-      if(a && b2 && P[a].zone !== P[b2].zone) maxMove = Math.max(maxMove, carMin(P[a].zone, P[b2].zone));
+      if(a && b2 && P[a].zone !== P[b2].zone){ maxMove = Math.max(maxMove, carMin(P[a].zone, P[b2].zone)); maxBike = Math.max(maxBike, bikeMin(P[a].zone, P[b2].zone)); }
     }
-    var moveTxt = allCenter ? '도보 중심' : (o.mode==='car' ? '자차 · 최대 이동 약 ' + maxMove + '분' : '하모콜버스 · 시내버스 중심');
+    var moveTxt = allCenter ? (o.mode==='bike' ? '자전거 · 도심 구간' : '도보 중심') : (o.mode==='car' ? '자차 · 최대 이동 약 ' + maxMove + '분' : (o.mode==='bike' ? '자전거 · 최대 이동 약 ' + maxBike + '분' : '하모콜버스 · 시내버스 중심'));
     var daySubs = plan.subs.filter(function(s){ return s.day === pd.day - 1; }).length;
     if(daySubs) moveTxt += ' · 휴관일 대체 ' + daySubs + '곳';
     html += '<div class="sum-row">'
-         +   '<div class="sum-day">' + (pd.day) + '일차<small>' + WK[pd.wd] + '요일</small></div>'
+         +   '<div class="sum-day">' + (pd.day) + '일차<small>' + WK[pd.wd] + '요일' + (plan.dates[pd.day-1] ? '<br>' + fmtMD(plan.dates[pd.day-1]) : '') + '</small></div>'
          +   '<div class="sum-body">'
          +     '<div class="sum-theme">' + esc(pd.themeLabel) + '</div>'
          +     '<div class="sum-route">' + names.map(esc).join(' → ') + '</div>'
@@ -1987,6 +2181,7 @@ function renderPlan(plan){
          + '</div>';
   });
   html +=  '<div class="sum-foot"><span>입장료 합계(성인 1인) <b>' + won(plan.feeSum) + '</b> · 식비·숙박·교통 제외</span>'
+        +   (plan.jinjuFree ? '<span>진주성 명승 지정 기념 무료 개방(2026.12.1~2027.2.9) 적용</span>' : '')
         +   '<span>진주시민은 진주성·유등전시관·미술관 등 무료·50% 감면(신분증 지참)</span></div>'
         +  '</div></section>';
 
@@ -1995,8 +2190,9 @@ function renderPlan(plan){
        +  '<h2 class="sec-h"><span class="num">2</span> 일차별 타임라인</h2>'
        +  '<p class="sec-note">오전 → 점심 → 오후 → 저녁 → 야경 순. 이동 시간은 구역 간 어림값이며, 주차·예약 팁을 함께 적었어요.</p>';
   plan.days.forEach(function(pd){
+    var dayDate = plan.dates[pd.day-1] || null;
     html += '<article class="day">'
-         +   '<div class="day-h"><span class="dnum">' + pd.day + '일차</span><span class="wd">' + WK[pd.wd] + '요일</span><span class="dtheme">' + esc(pd.themeLabel) + '</span></div>'
+         +   '<div class="day-h"><span class="dnum">' + pd.day + '일차</span><span class="wd">' + WK[pd.wd] + '요일' + (dayDate ? ' · ' + fmtMD(dayDate) : '') + '</span><span class="dtheme">' + esc(pd.themeLabel) + '</span></div>'
          +   '<ol class="blocks">';
     pd.blocks.forEach(function(b, bi){
       if(!b.place){ return; }
@@ -2005,9 +2201,18 @@ function renderPlan(plan){
       var trans = prev && prev.place ? travelText(prev.place, b.place, o.mode) : '';
       var slotName = {am:'오전', lunch:'점심', pm:'오후', dinner:'저녁', night:'야경'}[b.slot];
       var meta = blockMetaLine(b.place, o.mode);
+      var dateStr = plan.dates[pd.day-1] || null;
+      var jFree = (b.place === 'jinjuseong' && isJinjuFree(dateStr));
+      var freeCls = (isFreeWed(b.place, pd.wd) || jFree);
       var chips = '';
-      if(b.slot !== 'lunch' && b.slot !== 'dinner' && p.feeNum > 0){ chips += '<span class="cost' + (isFreeWed(b.place, pd.wd) ? ' wfree' : '') + '">' + esc(feeTextForDay(b.place, pd.wd)) + '</span>'; }
-      if(b.slot !== 'lunch' && b.slot !== 'dinner' && p.feeNum === 0 && p.kind.indexOf('백년가게')<0 && p.kind.indexOf('노포')<0 && p.kind.indexOf('시장')<0 && p.kind.indexOf('야시장')<0){ chips += '<span class="cost">무료</span>'; }
+      if(b.slot !== 'lunch' && b.slot !== 'dinner' && p.feeNum > 0){ chips += '<span class="cost' + (freeCls ? ' wfree' : '') + (jFree ? ' freespec' : '') + '">' + esc(feeTextForDay(b.place, pd.wd, dateStr)) + '</span>'; }
+      if(b.slot !== 'lunch' && b.slot !== 'dinner' && p.feeNum === 0 && p.kind.indexOf('백년가게')<0 && p.kind.indexOf('노포')<0 && p.kind.indexOf('시장')<0 && p.kind.indexOf('야시장')<0){ chips += '<span class="cost">' + esc(p.feeShort || '무료') + '</span>'; }
+      var transHtml;
+      if(o.mode === 'bike'){
+        transHtml = trans ? ('↳ <b>' + esc(trans) + '</b> <span class="dot">·</span> 🚲 ' + esc(bikeAccess(b.place))) : ('🚲 ' + esc(bikeAccess(b.place)));
+      } else {
+        transHtml = trans ? ('↳ <b>' + esc(trans) + '</b>' + (o.mode==='car' && p.park ? ' <span class="dot">·</span> 🅿 ' + esc(p.park) : (o.mode==='walk' && p.access ? ' <span class="dot">·</span> 🚌 ' + esc(p.access) : ''))) : (o.mode==='car' && p.park ? '🅿 ' + esc(p.park) : (o.mode==='walk' && p.access ? '🚌 ' + esc(p.access) : ''));
+      }
       if(p.indoor){ chips += '<span class="badge-i">실내</span>'; }
       if(p.closed.indexOf(pd.wd) >= 0){ chips += '<span class="warnchip">휴관일</span>'; }
       var lks = linkTargets(b.place, usedMap, pd.wd);
@@ -2017,8 +2222,7 @@ function renderPlan(plan){
            +    '<div>'
            +      '<div class="nm">' + esc(slotName) + ' · ' + esc(p.name) + chips + '</div>'
            +      '<div class="meta">' + meta.map(esc).join(' <span class="dot">·</span> ') + (placeRefAnchor(b.place, 'blk-ref') ? ' <span class="dot">·</span> ' + placeRefAnchor(b.place, 'blk-ref') : '') + '</div>'
-           +      (trans ? '<div class="trans">↳ <b>' + esc(trans) + '</b>' + (o.mode==='car' && p.park ? ' <span class="dot">·</span> 🅿 ' + esc(p.park) : (o.mode==='walk' && p.access ? ' <span class="dot">·</span> 🚌 ' + esc(p.access) : '')) + '</div>'
-                          : '<div class="trans">' + (o.mode==='car' && p.park ? '🅿 ' + esc(p.park) : (o.mode==='walk' && p.access ? '🚌 ' + esc(p.access) : '')) + '</div>')
+           +      '<div class="trans">' + transHtml + '</div>'
            +      linkBoxHtml(lks, '이 구역 연계 노포·간식')
            +    '</div>'
            +  '</li>';
@@ -2038,15 +2242,17 @@ function renderPlan(plan){
     var badges = '<span class="kind">' + esc(p.kind) + '</span>';
     if(p.indoor) badges += '<span class="kind">실내</span>';
     if(p.night) badges += '<span class="kind">야경</span>';
+    (p.badges || []).forEach(function(b){ badges += '<span class="badge ' + esc(b.c) + '">' + esc(b.t) + '</span>'; });
     var plks = linkTargets(id, usedMap, plan.detailWd[id]);
     html += '<article class="pcard" data-place="' + esc(id) + '">'
          +   '<div class="pcard-h"><h3>' + esc(p.name) + '</h3>' + badges + '</div>'
          +   '<p class="addr">📍 ' + esc(p.addr) + '</p>'
+         +   '<p class="why">' + esc(p.why || '') + '</p>'
          +   '<dl>'
          +     '<dt>운영</dt><dd>' + esc(p.hours) + '</dd>'
          +     '<dt>휴무</dt><dd>' + esc(p.closedText) + '</dd>'
-         +     '<dt>요금</dt><dd>' + esc(p.fee) + '</dd>'
-         +     '<dt>' + (o.mode==='car' ? '주차' : '찾아가기') + '</dt><dd>' + esc(o.mode==='car' ? p.park : p.access) + '</dd>'
+         +     '<dt>요금</dt><dd>' + esc(p.fee) + (id === 'jinjuseong' && plan.jinjuFree ? '<br><b class="freeglow">→ 이 일정 ' + esc(fmtMD(plan.detailDate[id])) + ' 관람일 무료 적용(0원)</b>' : '') + '</dd>'
+         +     (o.mode==='car' ? '<dt>주차</dt><dd>' + esc(p.park) + '</dd>' : (o.mode==='bike' ? '<dt>자전거</dt><dd>' + esc(bikeAccess(id)) + '</dd>' : '<dt>찾아가기</dt><dd>' + esc(p.access) + '</dd>'))
          +   '</dl>'
          +   '<p class="tip"><b>💡 팁</b> ' + esc(p.tip) + '</p>'
          +   (plks.length ? '<div class="plink"><span class="lk-h">🔗 이 구역 연계 노포·간식 — 같이 들르기 좋은 곳</span>' + linkListHtml(plks) + '</div>' : '')
@@ -2059,6 +2265,23 @@ function renderPlan(plan){
          + '</article>';
   });
   html += '</div>';
+
+  if(o.mode === 'bike'){
+    html += '<div class="golfcard" id="bikeGuide">'
+         +  '<h3>🚲 진주 자전거 코스 5선 · 공영 무료자전거 대여소 · 하모타고</h3>'
+         +  '<p class="mini-note">진주시 공공자전거 안내(대여소·자전거 코스, 2026-11 확인) · 진주시 공영자전거 하모타고(jinju.go.kr/hamotago) · 진주시 보도자료(2026-12-23 ‘자전거 친화도시’) · 한국관광공사 대한민국 구석구석(자전거 자유여행 대표코스 60선). 진주시 자전거도로 총연장 249.82km.</p>'
+         +  '<div class="wdwrap"><table class="wd stack bike"><thead><tr><th>코스</th><th>출발</th><th>거리 · 시간</th><th>난이도</th><th>볼거리</th></tr></thead><tbody>'
+         +  BIKE_COURSES.map(function(c){ return '<tr><td class="d" data-label="코스">' + esc(c[0]) + '</td><td class="nw" data-label="출발">' + esc(c[1]) + '</td><td class="nw" data-label="거리 · 시간">' + esc(c[2]) + '</td><td class="nw c" data-label="난이도">' + esc(c[3]) + '</td><td data-label="볼거리">' + esc(c[4]) + '</td></tr>'; }).join('')
+         +  '</tbody></table></div>'
+         +  '<h3 style="margin-top:12px">📍 공영 무료자전거 대여소 4곳</h3>'
+         +  '<div class="wdwrap"><table class="wd stack bike"><thead><tr><th>대여소</th><th>주소</th><th>전화</th></tr></thead><tbody>'
+         +  BIKE_STATIONS.map(function(st){ return '<tr><td class="d" data-label="대여소">' + esc(st[0]) + '</td><td data-label="주소">' + esc(st[1]) + '</td><td class="nw" data-label="전화">' + esc(st[2]) + '</td></tr>'; }).join('')
+         +  '</tbody></table></div>'
+         +  '<p class="mini-note">공통: 대여소마다 70대 · <b>무료</b>(1인 1대, 1회 4시간) · 하절기 08:00~19:00 / <b>동절기 09:00~17:00</b> · 휴무 신정·설날·추석 명절 연휴 · <b>신분증 지참</b>(진주시민은 확인, 타 지역은 맡김) · 휴대폰 문자 인증으로 대여·반납.</p>'
+         +  '<p class="mini-note"><b>하모타고</b>(공유형 공영자전거): 07:00~20:00 · 기본 120분(반납 후 재대여) · 무료 · 만 15세 이상 · 남강변·충무공동·가좌동 37개 대여소 350대(신진주역·경상국립대 가좌캠퍼스 거점) · 홈페이지 회원가입 후 자전거 번호 입력 또는 대여카드 · 문의 055-755-3549.</p>'
+         +  '<div class="notice"><b>🚲 주의</b> · 남강 둔치 자전거도로는 <b>보행자 공유 구간</b>이 있어 벨 알림·서행, 진양호 순환·수목원 코스는 <b>차도 공유 구간</b>이 있어 안전모·우측 통행·야간 라이트가 필요해요. 동절기에는 17:00까지 반납해야 하고 해가 짧아요. 유람선 김시민호는 동절기(12~2월) 미운항. 하천변 집중호우 시 자동 차단 시설이 작동해요.</div>'
+         + '</div>';
+  }
 
   if(plan.hasGolf){
     html += '<div class="golfcard">'
@@ -2079,9 +2302,9 @@ function renderPlan(plan){
              ['중앙집','1986','초밥·오뎅백반','055-741-5496','남강로673번길 6 1층'],
              ['송기원 진주냉면본점','1992','진주냉면','055-758-2210','모덕로47번길 1-2 (상대동)'],
              ['오동나무집','1993','한정식','055-741-2387','비봉로62번길 11-1 (계동)'],
-             ['산청흑돼지','1995','흑돼지','055-747-0199','진주대로 1194 (봉곡동)'],
+             ['산청흑돼지','1995','흑돼지','-','진주대로 1194 (봉곡동)'],
              ['회초랑','2000','회·도미찜','0507-1471-0250','강남로 163-1 (칠암동)'],
-             ['야래향','2000','중식','055-745-1100','평거로26번길 9 (평거동)'],
+             ['야래향','2000','중식','-','평거로26번길 9 (평거동)'],
              ['상하이','2005','중식','055-755-8784','동진로 28 (칠암동)'],
              ['송화한정식','2016','한식 한정식','010-6222-3199','도동천로 82 1층']].map(function(r){ return '<tr><td class="d" data-label="상호">' + esc(r[0]) + '</td><td class="nw c" data-label="시작">' + esc(r[1]) + '</td><td data-label="대표 메뉴">' + esc(r[2]) + '</td><td data-label="전화 · 주소"><span class="tc-main">' + esc(r[3] === '-' ? '전화 미확인' : r[3]) + '</span><span class="tc-sub">' + esc(r[4]) + '</span></td></tr>'; }).join('')
          +  '</tbody></table></div>'
@@ -2119,7 +2342,7 @@ function renderPlan(plan){
 
     html += '<div class="golfcard" id="foodNopo">'
          +  '<h3>🕰️ 진주 오래된 노포 16곳 — 인허가 30년 이상(공공데이터)</h3>'
-         +  '<p class="mini-note">공공데이터포털 행정안전부 지방행정 인허가(식품_일반음식점·휴게음식점·제과점영업, 2026-12-23 내려받음)에서 <b>영업/정상</b> + <b>인허가일 1996년 이전</b>으로 거른 뒤 여행자가 들르기 좋은 <b>16곳</b>을 골랐어요(백년가게 9곳과 중복 없음). <b>가까운 시장·권역별로 묶어</b> 그룹 안은 인허가일 순이에요(주소의 동·읍과 도보 안내 기준). 인증 열의 ‘모범’은 행정안전부 전국모범음식점표준데이터(2026-12-23) 기준이에요. 상호 아래 <b>블로그·정보 ↗</b> 단추를 누르면 네이버 검색이 새 창으로 열려 플레이스 영업시간·휴무·위치와 블로그 후기를 바로 볼 수 있어요.</p>'
+         +  '<p class="mini-note">공공데이터포털 행정안전부 지방행정 인허가(식품_일반음식점·휴게음식점·제과점영업, 2026-12-23 내려받음)에서 <b>영업/정상</b> + <b>인허가일 1996년 이전</b>으로 거른 뒤 여행자가 들르기 좋은 <b>16곳</b>을 골랐어요(백년가게 9곳과 중복 없음). <b>가까운 시장·권역별로 묶어</b> 그룹 안은 인허가일 순이에요(주소의 동·읍과 도보 안내 기준). 인증 열의 ‘모범’은 행정안전부 전국모범음식점표준데이터(2026-12-23) 기준으로 현재 지정 중인 곳만 표기했어요. 상호 아래 <b>블로그·정보 ↗</b> 단추를 누르면 네이버 검색이 새 창으로 열려 플레이스 영업시간·휴무·위치와 블로그 후기를 바로 볼 수 있어요.</p>'
          +  '<div class="zone-sum">'
          +  NOPO_ZONES.map(function(z){ return '<span><b>' + esc(z.label) + '</b> ' + z.items.length + '곳</span>'; }).join('')
          +  '</div>'
@@ -2216,7 +2439,7 @@ function renderPlan(plan){
 
   // 인쇄용 조건
   var pc = document.getElementById('printCond');
-  if(pc) pc.textContent = WK[o.startWd] + '요일 출발 · ' + daysWord(o.days) + ' · ' + (o.mode==='car' ? '자차' : '뚜벅이') + ' · 테마: ' + o.themes.map(themeLabel).join(', ') + ' · 확인일 ' + CHECKED;
+  if(pc) pc.textContent = WK[o.startWd] + '요일 출발 · ' + daysWord(o.days) + ' · ' + (o.mode==='car' ? '자차' : (o.mode==='bike' ? '자전거' : '뚜벅이')) + ' · 테마: ' + o.themes.map(themeLabel).join(', ') + ' · 확인일 ' + CHECKED + (plan.startDate ? ' · 시작일 ' + plan.startDate : '');
 
   // 버튼 연결
   var bc = document.getElementById('btnCopy'); if(bc) bc.addEventListener('click', copyPlanText);
@@ -2233,20 +2456,20 @@ function planText(plan){
   var L = [];
   var usedMap = {};
   (plan.detail || []).forEach(function(id){ usedMap[id] = true; });
-  L.push('🗺️ 진주 여행 계획서 — ' + WK[o.startWd] + '요일 출발 · ' + daysWord(o.days) + ' · ' + (o.mode==='car' ? '자차' : '뚜벅이'));
+  L.push('🗺️ 진주 여행 계획서 — ' + (plan.startDate ? plan.startDate + ' ' : '') + WK[o.startWd] + '요일 출발 · ' + daysWord(o.days) + ' · ' + (o.mode==='car' ? '자차' : (o.mode==='bike' ? '자전거' : '뚜벅이')));
   L.push('테마: ' + o.themes.map(themeLabel).join(', '));
-  L.push('관람료 합계(어른 1인): ' + won(plan.feeSum) + ' (식비·숙박·교통 제외)');
+  L.push('관람료 합계(어른 1인): ' + won(plan.feeSum) + ' (식비·숙박·교통 제외)' + (plan.jinjuFree ? ' · 진주성 무료 개방(2026.12.1~2027.2.9) 적용' : ''));
   L.push('정보 확인일 ' + CHECKED + ' · 운영시간·요금은 방문 전 공식 안내 확인');
   L.push('');
   plan.days.forEach(function(pd){
-    L.push('■ ' + pd.day + '일차 · ' + WK[pd.wd] + '요일 (' + pd.themeLabel + ')');
+    L.push('■ ' + pd.day + '일차 · ' + (plan.dates[pd.day-1] ? plan.dates[pd.day-1] + ' ' : '') + WK[pd.wd] + '요일 (' + pd.themeLabel + ')');
     pd.blocks.forEach(function(b){
       if(!b.place) return;
       var p = P[b.place];
       var slotName = {am:'오전', lunch:'점심', pm:'오후', dinner:'저녁', night:'야경'}[b.slot];
       var extra = '';
       if(b.slot==='lunch' || b.slot==='dinner'){ extra = p.fee && p.fee.indexOf('대표')>=0 ? ' — ' + p.fee.replace('대표 메뉴: ','').replace(/ \(가격.*$/,'') : ''; }
-      else { extra = ' (' + feeTextForDay(b.place, pd.wd) + ')'; }
+      else { extra = ' (' + feeTextForDay(b.place, pd.wd, plan.dates[pd.day-1] || null) + ')'; }
       L.push(b.time + ' ' + slotName + ' · ' + p.name + extra);
       L.push('   📍 ' + p.addr);
       if(b.slot!=='lunch' && b.slot!=='dinner') L.push('   🕘 ' + p.hours + (p.closed.length ? ' / 휴무 ' + p.closedText : ''));
@@ -2257,6 +2480,7 @@ function planText(plan){
       }
       if(o.mode==='car' && p.park) L.push('   🅿 ' + p.park);
       if(o.mode==='walk' && p.access) L.push('   🚌 ' + p.access);
+      if(o.mode==='bike') L.push('   🚲 ' + bikeAccess(b.place));
       var lks = linkTargets(b.place, usedMap, pd.wd);
       if(lks.length){
         L.push('   🔗 연계: ' + lks.map(function(l){
@@ -2274,6 +2498,10 @@ function planText(plan){
   });
   if(plan.subs.length){
     L.push('※ 바꾼 곳: ' + plan.subs.map(function(s){ return (s.day+1)+'일차 ' + subFromName(s.from) + ' → ' + (s.to?shortName(s.to):'-') + ' (' + s.reason + ')'; }).join(' / '));
+  }
+  if(plan.opts.mode === 'bike'){
+    L.push('🚲 공영 무료자전거 대여소 4곳(무료·1회 4시간·신분증 지참): 평거 055-743-5066 · 상대 055-758-5066 · 칠암 055-762-5066 · 충무공 055-763-5066 — 하절기 08:00~19:00 / 동절기 09:00~17:00');
+    L.push('🚲 하모타고(공유형 공영자전거): 07:00~20:00 · 기본 120분 · 무료 · 만 15세 이상 · 문의 055-755-3549 · 진주시 자전거 코스 5선(남강순환 31.5km·진양호 41.4km·수목원 42.4km 등)');
   }
   L.push('※ 정보 기준일 ' + CHECKED + ' · 진주시·국가유산청·한국관광공사 공식 안내 · 방문 전 확인 권장');
   return L.join('\n');
@@ -2321,6 +2549,8 @@ function syncChips(){
   document.querySelectorAll('#grpWeek .chip').forEach(function(b){ b.setAttribute('aria-pressed', String(Number(b.dataset.wd) === state.startWd)); });
   document.querySelectorAll('#grpMode .chip').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)); });
   document.querySelectorAll('#grpTheme .chip').forEach(function(b){ b.setAttribute('aria-pressed', String(state.themes.indexOf(b.dataset.theme) >= 0)); });
+  var di = document.getElementById('startDate');
+  if(di && state.startDate && di.value !== state.startDate) di.value = state.startDate;
 }
 
 function update(){
@@ -2334,8 +2564,22 @@ function bindUI(){
     b.addEventListener('click', function(){ state.days = Number(b.dataset.days); update(); });
   });
   document.querySelectorAll('#grpWeek .chip').forEach(function(b){
-    b.addEventListener('click', function(){ state.startWd = Number(b.dataset.wd); update(); });
+    b.addEventListener('click', function(){
+      state.startWd = Number(b.dataset.wd);
+      var nd = nextDateWithWd(state.startWd);
+      if(nd) state.startDate = nd;
+      update();
+    });
   });
+  var di = document.getElementById('startDate');
+  if(di){
+    di.value = state.startDate || '';
+    di.addEventListener('change', function(){
+      if(di.value && /^\d{4}-\d{2}-\d{2}$/.test(di.value)){ state.startDate = di.value; state.startWd = isoToDate(di.value).getDay(); }
+      else { state.startDate = null; }
+      update();
+    });
+  }
   document.querySelectorAll('#grpMode .chip').forEach(function(b){
     b.addEventListener('click', function(){ state.mode = b.dataset.mode; update(); });
   });
@@ -2374,7 +2618,16 @@ window.__JINJU__ = {
   marketAll: MARKET_ALL,
   state: state,
   setState: function(s){ Object.assign(state, s); update(); },
-  rerender: update
+  rerender: update,
+  feeTextForDay: feeTextForDay,
+  dayFeeNum: dayFeeNum,
+  isJinjuFree: isJinjuFree,
+  bikeAccess: bikeAccess,
+  bikeMin: bikeMin,
+  bikeCourses: BIKE_COURSES,
+  bikeStations: BIKE_STATIONS,
+  nextDateWithWd: nextDateWithWd,
+  checked: CHECKED
 };
 })();
 </script>
