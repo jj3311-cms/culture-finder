@@ -3666,7 +3666,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     ["qA","qB"].forEach(function(id){ var i = $(id); if(i && i.parentNode) i.parentNode.classList.remove("has-q"); });
   }
   function pressStat(key){
-    // v1.16 ① 상단 지표 카드 3칸 클릭 — 같은 카드를 다시 누르면 필터 해제(토글). 누른 뒤 목록으로 부드럽게 이동.
+    // v1.16 ① 상단 지표 카드 3칸 클릭 — 같은 카드를 다시 누르면 필터 해제(토글). 필터를 켤 때만 목록으로 부드럽게 이동(해제할 땐 제자리).
     var same = (key === "free" && S.cond === "free" && !S.favOnly) ||
                (key === "night" && S.cond === "tonight" && !S.favOnly) ||
                (key === "cur" && S.cond === "all" && !S.favOnly && S.type === "전체" && !(S.q && S.q.trim()));
@@ -3681,11 +3681,12 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     if(nb){ try{ nb.focus({preventScroll:true}); }catch(e){} }
     var target = $("resultlineA") || $("gridA");
     var scrollTo = (target && target.closest) ? (target.closest(".layout") || target) : target;   // ‘시설로 찾기’ 칸 머리(필터 + 결과)로
-    if(scrollTo){
+    // 2026-12-25 — 켜진 필터를 다시 눌러 해제할 때(same)는 제자리에 머문다. 필터를 켤 때·다른 조건에서 cur로 초기화할 때만 목록으로 이동
+    if(!same && scrollTo){
       try{ scrollTo.scrollIntoView({behavior:"smooth", block:"start"}); }
       catch(e){ scrollTo.scrollIntoView(); }
     }
-    if(key === "cur") toast(same ? "큐레이션 " + CUR.filter(isRevealed).length + "곳 목록으로 이동했어요" : "모든 조건을 풀고 큐레이션 목록을 보여 드려요");
+    if(key === "cur") toast(same ? "이미 큐레이션 " + CUR.filter(isRevealed).length + "곳 전체 목록을 보고 있어요" : "모든 조건을 풀고 큐레이션 목록을 보여 드려요");
     else {
       var nm = key === "free" ? "무료 관람 있음" : "오늘 야간·공연";
       toast(same ? "‘" + nm + "’ 필터를 풀었어요 · 큐레이션 전체" : "‘" + nm + "’ 조건만 골라 보여 드려요");
