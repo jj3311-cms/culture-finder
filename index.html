@@ -1814,7 +1814,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   position:relative;display:block;width:100%;min-width:0;min-height:44px;
   transition:border-color .15s ease,box-shadow .15s ease,background .15s ease,transform .1s ease;
   -webkit-tap-highlight-color:transparent}
-.stats .stat:hover{border-color:#C9AE86;box-shadow:0 2px 6px rgba(83,62,38,.10)}
+/* 터치 기기에서는 누른 뒤 :hover 테두리가 남아 선택된 것처럼 보이므로, 마우스가 있는 기기에서만 hover */
+@media(hover:hover){.stats .stat:hover{border-color:#C9AE86;box-shadow:0 2px 6px rgba(83,62,38,.10)}}
 .stats .stat:active{transform:scale(.97)}
 .stats .stat:focus-visible{outline:2px solid #C9AE86;outline-offset:2px}
 .stats .stat .stat-ck{position:absolute;top:5px;right:6px;display:none;font-style:normal;font-weight:800;
@@ -3636,21 +3637,25 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var box = $("stats"); box.textContent = "";
     var rev = CUR.filter(isRevealed);
     var ton = rev.filter(eveningOpen);
-    var hasQ = !!(S.q && S.q.trim());
-    var curOn = (S.cond === "all" && !S.favOnly && S.type === "전체" && !hasQ);   // 기본 상태 = 큐레이션 전체
-    function stat(n, label, cls, key, on, hint){
-      var b = el("button", "stat " + (cls||""));            // v1.16 ① — 3칸을 눌러 조건 필터로 쓴다
+    function stat(n, label, cls, key, on, hint, isReset){
+      // v1.16 ① — 3칸을 눌러 조건 필터로 쓴다. 단, '큐레이션' 칸은 선택 필터가 아니라 전체 초기화 버튼
+      // (2026-12-25) — 체크 표시와 aria-pressed를 두지 않아 기본 상태에서도 선택된 것처럼 보이지 않는다.
+      var b = el("button", "stat " + (cls||""));
       b.type = "button"; b.dataset.stat = key;
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.setAttribute("aria-label", n + "곳 " + label + (on ? " — 누르면 필터 해제" : " — 눌러서 이 조건만 보기"));
+      if(isReset){
+        b.setAttribute("aria-label", n + "곳 " + label + " — 눌러서 전체 보기(필터 초기화)");
+      } else {
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.setAttribute("aria-label", n + "곳 " + label + (on ? " — 누르면 필터 해제" : " — 눌러서 이 조건만 보기"));
+      }
       b.title = hint;
       b.appendChild(el("b", null, String(n) + "곳"));      // 장소 기준임을 단위로 밝혀 전시·공연 건수(건)와 구분
       b.appendChild(el("span", null, label));
-      b.appendChild(el("i", "stat-ck", "✓"));
+      if(!isReset) b.appendChild(el("i", "stat-ck", "✓"));
       b.addEventListener("click", function(){ pressStat(key); });
       return b;
     }
-    box.appendChild(stat(rev.length, "큐레이션", "now", "cur", curOn, "모든 조건을 풀고 큐레이션 목록 보기"));
+    box.appendChild(stat(rev.length, "큐레이션", "now", "cur", false, "모든 조건을 풀고 큐레이션 목록 보기(필터 초기화)", true));
     box.appendChild(stat(rev.filter(freeish).length, "무료 관람 있음", "planned", "free", (S.cond === "free" && !S.favOnly), "무료 관람이 있는 곳만 보기 · 다시 누르면 해제"));
     box.appendChild(stat(ton.length, "오늘 야간·공연", "night", "night", (S.cond === "tonight" && !S.favOnly), "오늘 야간·공연이 있는 곳만 보기 · 다시 누르면 해제"));
   }
