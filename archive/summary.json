@@ -1,0 +1,301 @@
+{
+ "schema_version": "1.0",
+ "kind": "events_archive_summary",
+ "updated_at": "2026-12-26T09:56:17+09:00",
+ "collection": {
+  "snapshots_merged": 35,
+  "first_snapshot_date": "2026-12-10",
+  "last_snapshot_date": "2026-12-25",
+  "latest_cache_generated_at": "2026-12-25T09:15:28+09:00"
+ },
+ "totals": {
+  "events": 5223,
+  "exhibitions": 711,
+  "performances": 4512,
+  "first_seen_min": "2026-12-10",
+  "first_seen_max": "2026-12-25",
+  "last_seen_max": "2026-12-25",
+  "sido_missing": 13,
+  "sources": 41,
+  "seen_once": 314,
+  "seen_2_to_9": 969,
+  "seen_10plus": 3940
+ },
+ "by_end_year": {
+  "2026": {
+   "events": 3421,
+   "exhibitions": 347,
+   "performances": 3074
+  },
+  "2027": {
+   "events": 1788,
+   "exhibitions": 350,
+   "performances": 1438
+  },
+  "2028": {
+   "events": 11,
+   "exhibitions": 11,
+   "performances": 0
+  },
+  "2029": {
+   "events": 2,
+   "exhibitions": 2,
+   "performances": 0
+  },
+  "2030": {
+   "events": 1,
+   "exhibitions": 1,
+   "performances": 0
+  }
+ },
+ "by_start_year": {
+  "2014": {
+   "events": 1,
+   "exhibitions": 0,
+   "performances": 1
+  },
+  "2015": {
+   "events": 1,
+   "exhibitions": 0,
+   "performances": 1
+  },
+  "2016": {
+   "events": 2,
+   "exhibitions": 0,
+   "performances": 2
+  },
+  "2017": {
+   "events": 1,
+   "exhibitions": 0,
+   "performances": 1
+  },
+  "2018": {
+   "events": 2,
+   "exhibitions": 0,
+   "performances": 2
+  },
+  "2019": {
+   "events": 2,
+   "exhibitions": 0,
+   "performances": 2
+  },
+  "2020": {
+   "events": 3,
+   "exhibitions": 2,
+   "performances": 1
+  },
+  "2021": {
+   "events": 6,
+   "exhibitions": 1,
+   "performances": 5
+  },
+  "2022": {
+   "events": 4,
+   "exhibitions": 1,
+   "performances": 3
+  },
+  "2023": {
+   "events": 10,
+   "exhibitions": 1,
+   "performances": 9
+  },
+  "2024": {
+   "events": 30,
+   "exhibitions": 2,
+   "performances": 28
+  },
+  "2025": {
+   "events": 50,
+   "exhibitions": 26,
+   "performances": 24
+  },
+  "2026": {
+   "events": 3885,
+   "exhibitions": 656,
+   "performances": 3229
+  },
+  "2027": {
+   "events": 1226,
+   "exhibitions": 22,
+   "performances": 1204
+  }
+ },
+ "by_sido": {
+  "서울특별시": 2589,
+  "경기도": 619,
+  "부산광역시": 303,
+  "대구광역시": 255,
+  "전남광주통합특별시": 239,
+  "인천광역시": 171,
+  "경상남도": 151,
+  "대전광역시": 145,
+  "강원특별자치도": 133,
+  "경상북도": 119,
+  "충청북도": 115,
+  "전북특별자치도": 108,
+  "충청남도": 96,
+  "울산광역시": 80,
+  "제주특별자치도": 54,
+  "세종특별자치시": 26,
+  "(미표기)": 13,
+  "해외": 4,
+  "서울": 2,
+  "광주광역시": 1
+ },
+ "by_source": {
+  "kopis": 3474,
+  "cultureinfo": 1065,
+  "seoul": 361,
+  "culture": 82,
+  "sejong": 72,
+  "acc": 32,
+  "mmca": 17,
+  "sema": 14,
+  "gwangju": 9,
+  "sac": 9,
+  "busanart": 7,
+  "kansong": 6,
+  "nmk": 6,
+  "craft": 5,
+  "daegu": 5,
+  "leeum": 5,
+  "bmoca": 4,
+  "bnue": 4,
+  "daejeon": 4,
+  "jeonbuk": 4,
+  "nfm": 4,
+  "artsonje": 3,
+  "daelim": 3,
+  "njp": 3,
+  "soma": 3,
+  "arko": 2,
+  "hoam": 2,
+  "jeju": 2,
+  "kookmin": 2,
+  "mow": 2,
+  "whanki": 2,
+  "apma": 1,
+  "aviation": 1,
+  "chungbuk": 1,
+  "gmoma": 1,
+  "i815": 1,
+  "ilmin": 1,
+  "kansong-seoul": 1,
+  "kunsan": 1,
+  "ulsan": 1,
+  "yonsei": 1
+ },
+ "by_kind": {
+  "공연": 4512,
+  "전시": 711
+ },
+ "top_venues": [
+  {
+   "place": "예술의전당 [서울]",
+   "events": 140
+  },
+  {
+   "place": "종로구",
+   "events": 98
+  },
+  {
+   "place": "금호아트홀 연세",
+   "events": 63
+  },
+  {
+   "place": "세종문화회관",
+   "events": 59
+  },
+  {
+   "place": "중구",
+   "events": 47
+  },
+  {
+   "place": "롯데콘서트홀",
+   "events": 46
+  },
+  {
+   "place": "성남아트센터",
+   "events": 43
+  },
+  {
+   "place": "서초구",
+   "events": 38
+  },
+  {
+   "place": "마포구",
+   "events": 34
+  },
+  {
+   "place": "대구콘서트하우스",
+   "events": 33
+  },
+  {
+   "place": "대전예술의전당",
+   "events": 29
+  },
+  {
+   "place": "올림픽공원",
+   "events": 29
+  },
+  {
+   "place": "강남구",
+   "events": 28
+  },
+  {
+   "place": "세종체임버홀",
+   "events": 26
+  },
+  {
+   "place": "국립극장",
+   "events": 25
+  },
+  {
+   "place": "부천아트센터",
+   "events": 25
+  },
+  {
+   "place": "고양아람누리",
+   "events": 24
+  },
+  {
+   "place": "통영국제음악당",
+   "events": 24
+  },
+  {
+   "place": "국립국악원",
+   "events": 23
+  },
+  {
+   "place": "아트센터 인천",
+   "events": 23
+  }
+ ],
+ "year_files": {
+  "events_2026.json": {
+   "events": 3421,
+   "exhibitions": 347,
+   "performances": 3074
+  },
+  "events_2027.json": {
+   "events": 1788,
+   "exhibitions": 350,
+   "performances": 1438
+  },
+  "events_2028.json": {
+   "events": 11,
+   "exhibitions": 11,
+   "performances": 0
+  },
+  "events_2029.json": {
+   "events": 2,
+   "exhibitions": 2,
+   "performances": 0
+  },
+  "events_2030.json": {
+   "events": 1,
+   "exhibitions": 1,
+   "performances": 0
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "schema_version": "1.0",
+ "kind": "events_archive_year",
+ "year": "2029",
+ "year_field": "end_date(없으면 start_date)",
+ "updated_at": "2026-12-26T09:56:17+09:00",
+ "source": {
+  "snapshots_merged": 35,
+  "first_snapshot_date": "2026-12-10",
+  "last_snapshot_date": "2026-12-25",
+  "latest_cache_generated_at": "2026-12-25T09:15:28+09:00"
+ },
+ "totals": {
+  "events": 2,
+  "exhibitions": 2,
+  "performances": 0
+ },
+ "events": [
+  {
+   "id": "culture:국립중앙박물관:3460498",
+   "kind": "전시",
+   "title": "안녕, 마한! 우리 마을 이야기",
+   "venue_name": "국립나주박물관",
+   "facility_id": "MB-0645",
+   "sido": "전남광주통합특별시",
+   "place": "",
+   "start_date": "2026-03-27",
+   "end_date": "2029-12-31",
+   "time_text": "",
+   "fee": "",
+   "url": "https://naju.museum.go.kr/prog/spclexht/A/kor/sub02_02_01/view.do?spclExhtId=SPCLEXHT_00000000045",
+   "source": "culture",
+   "source_label": "문화공공데이터광장 전시정보(12개 기관)",
+   "verified": true,
+   "fetched_at": "2026-12-25T09:06:42+09:00",
+   "first_seen": "2026-12-10",
+   "last_seen": "2026-12-25",
+   "seen_count": 35
+  },
+  {
+   "id": "seoul:서울기록원예술가들이기록한도시2026-10-20",
+   "kind": "전시",
+   "title": "[서울기록원] 예술가들이 기록한 도시",
+   "venue_name": "서울기록원 2층 제2전시실",
+   "facility_id": null,
+   "sido": "서울특별시",
+   "place": "은평구",
+   "start_date": "2026-10-20",
+   "end_date": "2029-08-31",
+   "time_text": "",
+   "fee": "무료",
+   "url": "https://archives.seoul.go.kr/exhibitions-programs/exhibitions/5980",
+   "source": "seoul",
+   "source_label": "서울 열린데이터광장 문화행사 정보",
+   "verified": true,
+   "fetched_at": "2026-12-25T09:10:42+09:00",
+   "note": "전시/미술",
+   "poster": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=ca99afeb8a1e471abee1088b2583b9aa&thumb=Y",
+   "gps_x": "126.93482332974094",
+   "gps_y": "37.6075510290657",
+   "first_seen": "2026-12-10",
+   "last_seen": "2026-12-25",
+   "seen_count": 26
+  }
+ ]
+}

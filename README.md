@@ -15,9 +15,26 @@ https://jj3311-cms.github.io/culture-finder/
 
 1. `scripts/fetch_culture_events.py` — 48개 출처(KOPIS · 문화공공데이터광장 · 공공데이터포털 ‘한눈에 보는 문화정보’ · 서울 열린데이터광장 문화행사 · 국립현대미술관 · 국립중앙박물관 · 국립아시아문화전당 · 세종문화회관 · 서울시립미술관 · 예술의전당 · 리움 · 아모레퍼시픽 · 대구미술관 · 부산시립미술관 · 부산현대미술관 · 제주도립미술관 · 대전시립미술관 · 광주시립미술관 · 전북도립미술관 · 대구간송미술관 · 서울 간송미술관 · **호암미술관 · 대림미술관/디뮤지엄/D PUBLIC PROJECT · 뮤지엄산** · **일민·아트선재·아르코·국립세계문자·국립항공·국립민속(본관+파주)·소마·백남준·경기도·환기** · **서울공예·울산·독립기념관 · 대학박물관 11곳**)를 새로 수집해 `events_cache.json` 생성
    수집 직후 `scripts/dedup_national_museums.py`로 지방 국립박물관 13곳의 `(가제)` 사본·날짜를 보정하고, `scripts/fetch_extra_museums_tier2.py`의 `merge_tier2_duplicates()`로 2순위 전시관의 API 사본 중복을, `scripts/fetch_extra_museums_tier3.py`의 `merge_tier3_duplicates()`로 3순위(국공립·대학박물관) 사본 중복을 정리한다(아래 항목).
-2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심음
+2. `scripts/update_events.py` — 위 수집을 불러 포스터를 보강(`scripts/poster_fallback.json`)하고 `index.html` 에 심은 뒤, `scripts/archive_events.py` 로 `archive/` 누적 아카이브에 합침
 3. `scripts/embed.py` — `index.html` 의 `EVENTS_EMB`·`EVENTS_META`·`HOT_TOPICS_EMB` 세 줄만 교체(화면·스크립트·스타일은 그대로)
-4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영)
+4. `index.html`·`events_cache.json` 이 바뀌었을 때만 커밋·푸시 (GitHub Pages 자동 반영) — `archive/`도 함께 커밋되려면 `git add`에 `archive`를 더해야 함(아래 ‘누적 아카이브’ 절)
+
+### 📊 누적 아카이브 (`archive/` · `scripts/archive_events.py`)
+
+매일 수집한 `events_cache.json`은 그날부터 120일 앞까지의 일정만 담고 지난 일정은 빠진다. 한 번이라도 잡힌 일정을 버리지 않도록 `archive/`에 중복 없이 쌓는다. **검색기 화면(`index.html`)에는 심지 않는다** — 화면 용량·속도를 그대로 두기 위해서다.
+
+- `archive/events_archive_all.json` — 지금까지 수집된 모든 일정(1건당 1개). `schema_version` `updated_at` `source`(합친 스냅샷 수·첫/마지막 수집일) `totals` `events`
+- `archive/events_YYYY.json` — 끝나는 해(마감 연도, 없으면 시작 연도) 기준 연도별 파일. 연도별 건수 합 = 전체 건수
+- `archive/summary.json` — 마감 연도·시작 연도·유형·시·도·출처·많은 장소(상위 20)·`seen_count` 분포 요약
+
+일정 한 건에는 원래 필드(제목·유형·기간·지역·장소·출처·포스터·주소 등)와 함께 `first_seen`(처음 수집된 날, 한국 날짜 `YYYY-MM-DD`), `last_seen`(마지막으로 수집된 날), `seen_count`(수집 스냅샷에 잡힌 횟수)가 붙는다.
+고유 키는 `id` 우선, `id`가 없으면 `title + place + start_date + end_date`. 같은 키는 한 건으로 합치고 필드는 가장 최근 스냅샷 값으로 갱신한다.
+
+- **매일 자동** — `scripts/update_events.py`가 임베드 뒤에 `archive_events.accumulate()`를 부른다. 같은 `generated_at` 스냅샷을 다시 돌리면 건너뛴다(횟수 부풀림 방지). 아카이브가 실패해도 수집·화면 갱신은 그대로 두고 경고만 남긴다.
+- **처음 복원** — `python3 scripts/rebuild_archive_from_git.py [--verbose]`: `git log --all --format=%H %ct -- events_cache.json`의 모든 스냅샷을 과거→현재로 합쳐 아카이브를 다시 만든다.
+- **손으로 한 번** — `python3 scripts/archive_events.py` (현재 `events_cache.json`을 합침)
+- **테스트** — `python3 -m unittest scripts/test_archive_events.py -v`
+- 워크플로(`.github/workflows/update-culture.yml`)는 아직 `git add index.html events_cache.json`만 한다. `archive/`가 함께 커밋되려면 커밋 단계에 `archive`를 더하고(변경 확인도 `git status --porcelain -- index.html events_cache.json archive`), 푸시 전에 `git pull --rebase origin main`을 넣는다.
 
 ### 수집 데이터 정규화 규칙 (`scripts/culture_normalize.py`)
 

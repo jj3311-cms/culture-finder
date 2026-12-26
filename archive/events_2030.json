@@ -1,0 +1,41 @@
+{
+ "schema_version": "1.0",
+ "kind": "events_archive_year",
+ "year": "2030",
+ "year_field": "end_date(없으면 start_date)",
+ "updated_at": "2026-12-26T09:56:17+09:00",
+ "source": {
+  "snapshots_merged": 35,
+  "first_snapshot_date": "2026-12-10",
+  "last_snapshot_date": "2026-12-25",
+  "latest_cache_generated_at": "2026-12-25T09:15:28+09:00"
+ },
+ "totals": {
+  "events": 1,
+  "exhibitions": 1,
+  "performances": 0
+ },
+ "events": [
+  {
+   "id": "culture:국립박물관문화재단:E20251023144657622100",
+   "kind": "전시",
+   "title": "국립중앙박물관 디지털 실감 영상관",
+   "venue_name": "국립박물관문화재단",
+   "facility_id": null,
+   "sido": "서울특별시",
+   "place": "디지털실감영상관",
+   "start_date": "2025-01-01",
+   "end_date": "2030-12-31",
+   "time_text": "",
+   "fee": "",
+   "url": "https://www.museum.go.kr/MUSEUM/contents/M0203010000.do",
+   "source": "culture",
+   "source_label": "문화공공데이터광장 전시정보(12개 기관)",
+   "verified": true,
+   "fetched_at": "2026-12-25T09:06:42+09:00",
+   "first_seen": "2026-12-10",
+   "last_seen": "2026-12-25",
+   "seen_count": 35
+  }
+ ]
+}

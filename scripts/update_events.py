@@ -14,12 +14,17 @@
   3) scripts/embed.py 로 index.html 의 EVENTS_EMB·EVENTS_META 두 줄만 바꿔 심는다.
      화면(기간 `오늘/이번 주말/전체`·유형 `전체/전시/공연` 버튼, 포스터, 설명, 마감 D-n, 전남광주 통합,
      PC 반응형 등)은 그대로 둔다.
+  4) scripts/archive_events.py 로 archive/ 누적 아카이브에 합친다(events_archive_all.json·events_YYYY.json·summary.json).
+     한 번이라도 수집된 일정을 id 기준으로 중복 없이 쌓고 first_seen·last_seen 을 남긴다.
+     아카이브는 검색기 화면(index.html)에는 심지 않는다. 실패해도 수집·임베드 결과는 그대로 두고 경고만 남긴다
+     (아카이브는 git 이력에서 scripts/rebuild_archive_from_git.py 로 언제든 다시 만들 수 있다).
 
 필요한 환경변수(없으면 그 출처만 건너뛰고 나머지로 계속한다)
   KOPIS_API_KEY     공연예술통합전산망 인증키
   CULTURE_API_KEY   문화공공데이터광장 전시정보 서비스키
 
 사용: python3 scripts/update_events.py [--days 120] [--cache events_cache.json] [--html index.html]
+                                  [--archive-dir archive] [--no-archive]
 """
 import argparse
 import json
@@ -30,6 +35,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 MIN_EVENTS = 100          # 이보다 적으면 수집이 망가진 것으로 보고 실패한다
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 
 def load_dotenv():
@@ -87,6 +94,9 @@ def main():
                     help="일부 출처만 수집(mmca,nmk,acc,sejong,kopis,culture,hoam,daelim,museumsan…) — 손으로 확인할 때")
     ap.add_argument("--cache", default=os.path.join(ROOT, "events_cache.json"))
     ap.add_argument("--html", default=os.path.join(ROOT, "index.html"))
+    ap.add_argument("--archive-dir", default=os.path.join(ROOT, "archive"),
+                    help="누적 아카이브 폴더 (기본: 저장소의 archive/)")
+    ap.add_argument("--no-archive", action="store_true", help="누적 아카이브 갱신을 건너뛴다")
     args = ap.parse_args()
 
     load_dotenv()
@@ -127,6 +137,16 @@ def main():
     if rc2 != 0:
         print("::error::index.html 임베드 실패")
         return 1
+
+    # 4) 누적 아카이브 — 오늘 수집분을 archive/ 에 합친다(화면에는 심지 않는다).
+    if not args.no_archive:
+        try:
+            import archive_events
+            res = archive_events.accumulate(args.cache, args.archive_dir)
+            if res.get("skipped"):
+                print("· 누적 아카이브: 이미 반영한 스냅샷이라 건너뜀 (전체 %d건)" % res.get("total", 0))
+        except Exception as exc:              # 아카이브 실패가 오늘의 수집·화면 갱신을 막지 않게
+            print("::warning::누적 아카이브 갱신 실패(화면 갱신은 그대로 반영): %s" % exc)
     return 0
 
 
