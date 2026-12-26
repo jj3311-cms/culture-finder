@@ -350,58 +350,6 @@
   "voucher": null
  },
  {
-  "name": "안양천 파크골프장 (금천)",
-  "sido": "서울특별시",
-  "sigungu": "금천구",
-  "addr": "서울특별시 금천구 금천교 ~ 철산교 사이",
-  "road": "",
-  "jibun": "금천교 ~ 철산교 사이",
-  "lat": 37.465417,
-  "lon": 126.885412,
-  "holes": 18,
-  "courses": null,
-  "area": 14000,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "02-2627-2114",
-  "mgr": "금천구",
-  "facilities": "",
-  "note": "",
-  "built": "2019-12-31",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 서울특별시_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15113672/fileData.do"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "서울",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_eb4e4a50c2",
-  "legacy_id": "pg2008",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_landmark",
-  "coord_matched_name": "금천교 부근(안양천 둔치 구간)",
-  "coord_note": "금천교 부근(안양천 둔치 구간)",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "한내천 파크골프장",
   "sido": "서울특별시",
   "sigungu": "금천구",
@@ -423,7 +371,7 @@
   "phone": "02-2627-2114",
   "mgr": "운영협약(금천구파크골프협회)",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2008(안양천 파크골프장 (금천), 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 금천구 명칭은 금천 한내 파크골프장(가산동 557-3·금천교~철산교 사이 안양천·18홀·2019.12 준공).",
   "built": "2020",
   "certified": false,
   "cert_no": "",
@@ -436,6 +384,14 @@
    {
     "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
     "u": "https://www.data.go.kr/data/3075606/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 서울특별시_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15113672/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -446,7 +402,10 @@
   "id": "pgk_41c0278a3e",
   "legacy_id": "pg2009",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2008"
+  ]
  },
  {
   "name": "중랑천 파크골프장",
@@ -1645,53 +1604,6 @@
   "lon": 126.752679,
   "holes": 36,
   "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "062-960-8114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": true,
-  "cert_no": "제 020호 (2023년)",
-  "base": "2026-02-19",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   },
-   {
-    "n": "대한파크골프협회 · 공인 파크골프장",
-    "u": "https://www.kpga7330.com/certification/certified-courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "전남광주",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_b96ce45ec6",
-  "legacy_id": "pg2034",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "서봉지구 파크골프장",
-  "sido": "전남광주통합특별시",
-  "sigungu": "광산구",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
   "area": 58986,
   "fee": "",
   "fee_local": "",
@@ -1703,26 +1615,37 @@
   "phone": "062-960-8114",
   "mgr": "광산구",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2035(서봉지구 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 광산구 서봉파크골프장(서봉동 205-6·36홀)과 같은 구장(서봉지구).",
   "built": "2019",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
+  "certified": true,
+  "cert_no": "제 020호 (2023년)",
+  "base": "2026-02-19",
   "srcs": [
+   {
+    "n": "대한파크골프협회 · 전국 파크골프장",
+    "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "대한파크골프협회 · 공인 파크골프장",
+    "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
    {
     "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
     "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "전남광주",
   "free": false,
   "reservable": false,
-  "id": "pgk_f18e86b91b",
-  "legacy_id": "pg2035",
+  "id": "pgk_b96ce45ec6",
+  "legacy_id": "pg2034",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2035"
+  ]
  },
  {
   "name": "임곡파크골프장",
@@ -1883,10 +1806,10 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "061-797-2114",
-  "mgr": "",
+  "mgr": "광양시",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "2026.9.2 광양시 발표 — 기존 A·B구장 맞은편 목성리 1030-1에 C·D구장 18홀(2만㎡) 추가, 총 36홀. 총사업비 10억원, 2025.7~2026.3 공사. 중복 등록된 2021 문체부 레코드 pg2040(동천 파크골프장, 36홀)를 이 레코드로 병합(v3.13, 2026-12-26). 광양시 명칭은 동천파크골프장(목성리 123-1·강변동길 216) — 2026.3 C·D구장 18홀을 더해 36홀(협회 등록은 18홀).",
+  "built": "2017",
   "certified": false,
   "cert_no": "",
   "base": "2026-05-22",
@@ -1894,46 +1817,7 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "전남광주",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_b8d2a75e74",
-  "legacy_id": "pg2039",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "동천 파크골프장",
-  "sido": "전남광주통합특별시",
-  "sigungu": "광양시",
-  "addr": "전라남도 광양시 광양읍 목성리 123-1 일원",
-  "road": "",
-  "jibun": "전라남도 광양시 광양읍 목성리 123-1 일원",
-  "lat": 34.964029,
-  "lon": 127.598707,
-  "holes": 36,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "061-797-2114",
-  "mgr": "광양시",
-  "facilities": "",
-  "note": "2026.9.2 광양시 발표 — 기존 A·B구장 맞은편 목성리 1030-1에 C·D구장 18홀(2만㎡) 추가, 총 36홀. 총사업비 10억원, 2025.7~2026.3 공사",
-  "built": "2017",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-12-17",
-  "srcs": [
+   },
    {
     "n": "공공데이터포털 · 전남광주통합특별시_파크골프장현황",
     "u": "https://www.data.go.kr/data/15142153/fileData.do"
@@ -1947,17 +1831,18 @@
     "u": "https://gwangyang.go.kr/board.es?act=view&bid=0057&list_no=205722"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "전남광주",
   "free": false,
   "reservable": false,
-  "id": "pgk_fadbe6a76c",
-  "legacy_id": "pg2040",
+  "id": "pgk_b8d2a75e74",
+  "legacy_id": "pg2039",
   "opening_state": "운영 중",
   "voucher": null,
-  "coord_precision": "지번",
-  "coord_src": "주소 지오코딩(ArcGIS World Geocoder, 2026-12-17) — 광양읍 목성리 123-1"
+  "merged_from": [
+   "pg2040"
+  ]
  },
  {
   "name": "선샤인 파크골프장",
@@ -5876,7 +5761,7 @@
   "lon": 129.1203591,
   "holes": 9,
   "courses": null,
-  "area": null,
+  "area": 5977,
   "fee": "무료",
   "fee_local": "무료",
   "fee_out": "무료",
@@ -5886,8 +5771,8 @@
   "reserve_url": "",
   "phone": "051-749-4000",
   "mgr": "해운대구 홍보협력과",
-  "facilities": "",
-  "note": "",
+  "facilities": "파크골프장 9홀, 야외파라솔 2대, 흙먼지털이기",
+  "note": "중복 등록된 2021 문체부 레코드 pg2122(수영강파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 부산시 명칭은 반여파크골프장 — 해운대구 현황은 수영강파크골프장(반여동 690-8·9홀·5,977㎡).",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -5900,6 +5785,10 @@
    {
     "n": "부산광역시 파크골프 — 기타 파크골프장",
     "u": "https://www.busan.go.kr/parkgolf/parkgolf05"
+   },
+   {
+    "n": "공공데이터포털 · 부산광역시 해운대구_공공체육시설 현황",
+    "u": "https://www.data.go.kr/data/3075743/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -5910,55 +5799,10 @@
   "id": "pgk_284503961d",
   "legacy_id": "pg2121",
   "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "수영강파크골프장",
-  "sido": "부산광역시",
-  "sigungu": "해운대구",
-  "addr": "부산광역시 반여동 690-8",
-  "road": "",
-  "jibun": "부산광역시 반여동 690-8",
-  "lat": 35.204244,
-  "lon": 129.1318139,
-  "holes": 9,
-  "courses": null,
-  "area": 5977,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "051-749-4000",
-  "mgr": "구직영(파크골프 협회)",
-  "facilities": "파크골프장 9홀, 야외파라솔 2대, 흙먼지털이기",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-09-18",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 부산광역시 해운대구_공공체육시설 현황",
-    "u": "https://www.data.go.kr/data/3075743/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "부산",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_13815f8402",
-  "legacy_id": "pg2122",
-  "opening_state": "운영 중",
   "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "반여동",
-  "coord_note": "반여동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "merged_from": [
+   "pg2122"
+  ]
  },
  {
   "name": "좌동파크골프장",
@@ -6427,49 +6271,6 @@
   "voucher": null
  },
  {
-  "name": "강당골 파크골프장",
-  "sido": "대구광역시",
-  "sigungu": "남구",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
-  "area": 4900,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "053-664-2000",
-  "mgr": "남구",
-  "facilities": "",
-  "note": "",
-  "built": "2018",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "대구",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_216a2f5cb8",
-  "legacy_id": "pg2133",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "남구파크골프장",
   "sido": "대구광역시",
   "sigungu": "남구",
@@ -6491,7 +6292,7 @@
   "phone": "053-664-2000",
   "mgr": "남구",
   "facilities": "",
-  "note": "남구종합스포츠 타운 내",
+  "note": "남구종합스포츠 타운 내. 중복 등록된 2021 문체부 레코드 pg2133(강당골 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 대구 남구 파크골프장(봉덕동 산128-1·9홀·4,900㎡·2018) — 강당골은 봉덕동 앞산 자락, 면적·준공 일치.",
   "built": "2018",
   "certified": false,
   "cert_no": "",
@@ -6504,6 +6305,10 @@
    {
     "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
     "u": "https://www.data.go.kr/data/3075606/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -6514,7 +6319,10 @@
   "id": "pgk_5a409c2488",
   "legacy_id": "pg2134",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2133"
+  ]
  },
  {
   "name": "달서 강창파크골프장",
@@ -7093,7 +6901,7 @@
   "lon": 128.5093226,
   "holes": 18,
   "courses": null,
-  "area": null,
+  "area": 23400,
   "fee": "",
   "fee_local": "",
   "fee_out": "",
@@ -7102,10 +6910,10 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "053-668-2000",
-  "mgr": "",
+  "mgr": "환경자원사업소",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2157(환경자원사업소 파크골프장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 달성군 서재파크골프장(다사읍 다사로 822·방천리 환경자원사업소·18홀) — 주소에 환경자원사업소가 명시.",
+  "built": "2013",
   "certified": false,
   "cert_no": "",
   "base": "2026-05-22",
@@ -7113,6 +6921,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -7123,7 +6935,10 @@
   "id": "pgk_aff000d8bb",
   "legacy_id": "pg2146",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2157"
+  ]
  },
  {
   "name": "성서5차산업단지파크골프장",
@@ -7234,7 +7049,7 @@
   "lon": 128.4186837,
   "holes": 18,
   "courses": null,
-  "area": null,
+  "area": 23077,
   "fee": "",
   "fee_local": "",
   "fee_out": "",
@@ -7243,10 +7058,10 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "053-668-2000",
-  "mgr": "",
+  "mgr": "달성군 (위탁:달성군시설관리공단)",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2154(현풍 원오 파크골프장, 27홀)를 이 레코드로 병합(v3.13, 2026-12-26). 달성군시설관리공단 현황은 원오교파크골프장(원교리 908-1·27홀) — 협회 등록은 18홀.",
+  "built": "2018",
   "certified": false,
   "cert_no": "",
   "base": "2026-05-22",
@@ -7254,6 +7069,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 달성군시설관리공단_파크골프장현황",
+    "u": "https://www.data.go.kr/data/15160487/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -7264,7 +7087,10 @@
   "id": "pgk_444284cf41",
   "legacy_id": "pg2149",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2154"
+  ]
  },
  {
   "name": "유가한정파크골프장",
@@ -7447,53 +7273,6 @@
   "voucher": null
  },
  {
-  "name": "현풍 원오 파크골프장",
-  "sido": "대구광역시",
-  "sigungu": "달성군",
-  "addr": "대구 달성군 현풍읍 원교리 908-1",
-  "road": "대구 달성군 현풍읍 원교리 908-1",
-  "jibun": "대구 달성군 현풍읍 원교리 908-1",
-  "lat": 35.690912,
-  "lon": 128.419745,
-  "holes": 27,
-  "courses": null,
-  "area": 23077,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "053-668-2000",
-  "mgr": "달성군 (위탁:달성군시설관리공단)",
-  "facilities": "",
-  "note": "",
-  "built": "2018",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-15",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 달성군시설관리공단_파크골프장현황",
-    "u": "https://www.data.go.kr/data/15160487/fileData.do"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "대구",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_2de2c4381c",
-  "legacy_id": "pg2154",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "화원 진천파크골프장",
   "sido": "대구광역시",
   "sigungu": "달성군",
@@ -7515,7 +7294,7 @@
   "phone": "053-668-2000",
   "mgr": "달성군 (위탁:달성군시설관리공단)",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2156(화원파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 달성군시설관리공단 명칭은 화원 진천천 파크골프장(구라리 1400·18홀·20,190㎡·2012).",
   "built": "2012",
   "certified": false,
   "cert_no": "",
@@ -7532,6 +7311,10 @@
    {
     "n": "공공데이터포털 · 달성군시설관리공단_파크골프장현황",
     "u": "https://www.data.go.kr/data/15160487/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -7542,93 +7325,10 @@
   "id": "pgk_3f49c47075",
   "legacy_id": "pg2155",
   "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "화원파크골프장",
-  "sido": "대구광역시",
-  "sigungu": "달성군",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
-  "area": 22500,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "053-668-2000",
-  "mgr": "달성군 (위탁:달성군시설관리공단)",
-  "facilities": "",
-  "note": "",
-  "built": "2012",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "대구",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_238154a509",
-  "legacy_id": "pg2156",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "환경자원사업소 파크골프장",
-  "sido": "대구광역시",
-  "sigungu": "달성군",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": 18,
-  "courses": null,
-  "area": 23400,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "053-668-2000",
-  "mgr": "환경자원사업소",
-  "facilities": "",
-  "note": "",
-  "built": "2013",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "대구",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_f7f42b4b80",
-  "legacy_id": "pg2157",
-  "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2156"
+  ]
  },
  {
   "name": "동구 봉무동 파크골프장",
@@ -8923,110 +8623,6 @@
   "voucher": null
  },
  {
-  "name": "갑천 파크골프장 1구장",
-  "sido": "대전광역시",
-  "sigungu": "유성구",
-  "addr": "대전광역시 유성구 탑립동 184-4번지 일원",
-  "road": "",
-  "jibun": "",
-  "lat": 36.4162285,
-  "lon": 127.4111826,
-  "holes": 18,
-  "courses": null,
-  "area": 33912,
-  "fee": "무료",
-  "fee_local": "무료",
-  "fee_out": "무료",
-  "hours": "09:00 ~ 18:00 (그 밖의 시간은 자율 이용)",
-  "closed": "매주 월요일 · 3~4월 잔디생육기 · 우천(강설) 시",
-  "reserve": "대전시민 선착순 / 관외 사전예약(이용일 4주 전~2일 전, 1일 40명)",
-  "reserve_url": "https://www.djsiseol.or.kr/res",
-  "phone": "042-611-2114",
-  "mgr": "대전광역시시설관리공단 체육시설관리팀",
-  "facilities": "",
-  "note": "관외는 오전 09:00~13:00 / 오후 14:00~18:00 2부제.",
-  "built": "2010",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-12-12",
-  "srcs": [
-   {
-    "n": "대전광역시시설관리공단 — 파크골프장 개요",
-    "u": "https://www.djsiseol.or.kr/portal/sub020716.asp"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "official",
-  "sido_s": "대전",
-  "free": true,
-  "reservable": true,
-  "id": "pgk_67fcf4461c",
-  "legacy_id": "pg2184",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "탑립동",
-  "coord_note": "탑립동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "갑천 파크골프장 2구장",
-  "sido": "대전광역시",
-  "sigungu": "유성구",
-  "addr": "대전광역시 유성구 용산동 51-2 (용신교 상류)",
-  "road": "",
-  "jibun": "",
-  "lat": 36.4218084,
-  "lon": 127.401033,
-  "holes": 18,
-  "courses": null,
-  "area": 38095,
-  "fee": "무료",
-  "fee_local": "무료",
-  "fee_out": "무료",
-  "hours": "09:00 ~ 18:00 (그 밖의 시간은 자율 이용)",
-  "closed": "매주 월요일 · 3~4월 잔디생육기 · 우천(강설) 시",
-  "reserve": "대전시민 선착순 / 관외 사전예약(이용일 4주 전~2일 전, 1일 40명)",
-  "reserve_url": "https://www.djsiseol.or.kr/res",
-  "phone": "042-611-2114",
-  "mgr": "대전광역시시설관리공단 체육시설관리팀",
-  "facilities": "",
-  "note": "",
-  "built": "2013",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-12-12",
-  "srcs": [
-   {
-    "n": "대전광역시시설관리공단 — 파크골프장 개요",
-    "u": "https://www.djsiseol.or.kr/portal/sub020716.asp"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "official",
-  "sido_s": "대전",
-  "free": true,
-  "reservable": true,
-  "id": "pgk_15cd54a5b5",
-  "legacy_id": "pg2185",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "용산동",
-  "coord_note": "용산동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "그라운드 파크골프장",
   "sido": "대전광역시",
   "sigungu": "유성구",
@@ -9085,19 +8681,19 @@
   "lon": 127.4111826,
   "holes": 36,
   "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "area": 33912,
+  "fee": "무료",
+  "fee_local": "무료",
+  "fee_out": "무료",
+  "hours": "09:00 ~ 18:00 (그 밖의 시간은 자율 이용)",
+  "closed": "매주 월요일 · 3~4월 잔디생육기 · 우천(강설) 시",
+  "reserve": "대전시민 선착순 / 관외 사전예약(이용일 4주 전~2일 전, 1일 40명)",
+  "reserve_url": "https://www.djsiseol.or.kr/res",
   "phone": "042-611-2114",
-  "mgr": "",
+  "mgr": "대전광역시시설관리공단 체육시설관리팀",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "관외는 오전 09:00~13:00 / 오후 14:00~18:00 2부제. 중복 등록된 2021 문체부 레코드 pg2184(갑천 파크골프장 1구장, 18홀), pg2185(갑천 파크골프장 2구장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 갑천 파크골프장 1구장(탑립동 184-4·18홀·33,912㎡·2010) — 대전시설관리공단은 1·2구장 합 36홀을 협회가 유성구 갑천파크골프장 1건으로 등재. 갑천 파크골프장 2구장(용산동 51-2·18홀·38,097㎡·2013) — 1구장과 합 36홀이 협회 36홀과 일치.",
+  "built": "2010",
   "certified": false,
   "cert_no": "",
   "base": "2026-02-19",
@@ -9105,6 +8701,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "대전광역시시설관리공단 — 파크골프장 개요",
+    "u": "https://www.djsiseol.or.kr/portal/sub020716.asp"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -9115,7 +8719,11 @@
   "id": "pgk_d4f10cc32e",
   "legacy_id": "pg2187",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2184",
+   "pg2185"
+  ]
  },
  {
   "name": "태평-버드내파크골프장",
@@ -9176,17 +8784,17 @@
   "holes": 18,
   "courses": null,
   "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "fee": "성인·청소년 4,000원 / 어린이 3,000원 (클럽·볼 대여 1,000원)",
+  "fee_local": "4,000원",
+  "fee_out": "4,000원",
+  "hours": "09:30 ~ 17:30 (입장 마감 16:30)",
+  "closed": "매주 월요일",
+  "reserve": "울산시설공단 예약시스템 온라인 예약 (이용일 7일 전부터)",
+  "reserve_url": "https://irs.uic.or.kr/portal/main.do",
   "phone": "052-275-7541",
-  "mgr": "",
+  "mgr": "울산시설공단 울산대공원",
   "facilities": "",
-  "note": "",
+  "note": "65세 이상·장애인·국가유공자 50% 감면(증빙 지참), 카드결제만 가능. 중복 등록된 2021 문체부 레코드 pg2191(울산대공원 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 울산시설공단 명칭은 울산대공원 파크골프장 — 같은 주소(대공원로 94), 18홀.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -9195,6 +8803,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "울산대공원 — 이용시간 및 요금",
+    "u": "https://www.uic.or.kr/ulsanpark/introduction/intro02_2.do"
    }
   ],
   "origin": "kpga",
@@ -9205,7 +8817,10 @@
   "id": "pgk_189a164e05",
   "legacy_id": "pg2189",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2191"
+  ]
  },
  {
   "name": "남구 태화강 파크골프장",
@@ -9257,54 +8872,6 @@
   "legacy_id": "pg2190",
   "opening_state": "운영 중",
   "voucher": null
- },
- {
-  "name": "울산대공원 파크골프장",
-  "sido": "울산광역시",
-  "sigungu": "남구",
-  "addr": "울산광역시 남구 대공원로 94 (울산대공원 내)",
-  "road": "",
-  "jibun": "",
-  "lat": 35.5337157,
-  "lon": 129.2884148,
-  "holes": null,
-  "courses": null,
-  "area": null,
-  "fee": "성인·청소년 4,000원 / 어린이 3,000원 (클럽·볼 대여 1,000원)",
-  "fee_local": "4,000원",
-  "fee_out": "4,000원",
-  "hours": "09:30 ~ 17:30 (입장 마감 16:30)",
-  "closed": "매주 월요일",
-  "reserve": "울산시설공단 예약시스템 온라인 예약 (이용일 7일 전부터)",
-  "reserve_url": "https://irs.uic.or.kr/portal/main.do",
-  "phone": "052-275-7541",
-  "mgr": "울산시설공단 울산대공원",
-  "facilities": "",
-  "note": "65세 이상·장애인·국가유공자 50% 감면(증빙 지참), 카드결제만 가능.",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-12-12",
-  "srcs": [
-   {
-    "n": "울산대공원 — 이용시간 및 요금",
-    "u": "https://www.uic.or.kr/ulsanpark/introduction/intro02_2.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "official",
-  "sido_s": "울산",
-  "free": false,
-  "reservable": true,
-  "id": "pgk_9a7599adae",
-  "legacy_id": "pg2191",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "address",
-  "coord_src": "same_site:pg2189",
-  "coord_matched_name": "남구 대공원 파크골프장",
-  "coord_note": "울산대공원 내 같은 주소(대공원로 94) 구장 좌표",
-  "coord_restored": "v3.6_20261217"
  },
  {
   "name": "동구 화정 파크골프장",
@@ -9565,49 +9132,6 @@
   "lon": 129.3017491,
   "holes": 18,
   "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "052-204-1000",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-05-22",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "울산",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_450f1d2496",
-  "legacy_id": "pg2197",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "청량 파크골프장",
-  "sido": "울산광역시",
-  "sigungu": "울주군",
-  "addr": "울산광역시 울주군 청량읍 덕하리 478",
-  "road": "",
-  "jibun": "",
-  "lat": 35.48196,
-  "lon": 129.28584,
-  "holes": 9,
-  "courses": null,
   "area": 6552,
   "fee": "3,000원",
   "fee_local": "3,000원",
@@ -9619,12 +9143,16 @@
   "phone": "052-204-1000",
   "mgr": "울주군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2198(청량 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 울주군 현황은 울주군 청량 파크골프장(덕하리 979-63·18홀) — 2021 문체부는 9홀.",
   "built": "2013",
   "certified": false,
   "cert_no": "",
-  "base": "2021-12-31",
+  "base": "2026-05-22",
   "srcs": [
+   {
+    "n": "대한파크골프협회 · 전국 파크골프장",
+    "u": "https://www.kpga7330.com/park-golf/courses"
+   },
    {
     "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
     "u": "https://www.data.go.kr/data/15119078/fileData.do"
@@ -9634,20 +9162,18 @@
     "u": "https://www.uic.or.kr/ulsanpark/introduction/intro02_2.do"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "울산",
   "free": false,
   "reservable": false,
-  "id": "pgk_b226d3f9e2",
-  "legacy_id": "pg2198",
+  "id": "pgk_450f1d2496",
+  "legacy_id": "pg2197",
   "opening_state": "운영 중",
   "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "덕하리",
-  "coord_note": "덕하리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "merged_from": [
+   "pg2198"
+  ]
  },
  {
   "name": "동천 파크골프장",
@@ -9819,18 +9345,18 @@
   "lon": 127.2788381,
   "holes": 9,
   "courses": null,
-  "area": null,
-  "fee": "",
+  "area": 11000,
+  "fee": "무료",
   "fee_local": "",
   "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "hours": "동절기(10~2월) 07:00~18:00 하절기(3월~9월) 06:00~19:00",
+  "closed": "매주 월요일 정기휴장, 명절 당일, 일기 상황(상황판단회의), 잔디 생육기간(3~4월)",
+  "reserve": "시민 선착순/관외 예약",
+  "reserve_url": "https://onestop.sejong.go.kr/Usr/etc/revInfo.do?infoType=use",
   "phone": "044-120",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
+  "mgr": "세종특별자치시시설공단(생활체육팀)",
+  "facilities": "휴게실1(컨테이너), 에어건1",
+  "note": "중복 등록된 2021 문체부 레코드 pg2210(수질복원센터B 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 세종시설관리공단 명칭은 수질복원센터B 파크골프장(대평동 646·9홀) — 협회 등록명은 대평파크골프장(대평동 578-12).",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -9839,6 +9365,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
+    "u": "https://www.data.go.kr/data/15160528/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142438/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -9849,7 +9383,10 @@
   "id": "pgk_c7eb14c791",
   "legacy_id": "pg2202",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2210"
+  ]
  },
  {
   "name": "부강파크골프장",
@@ -9862,18 +9399,18 @@
   "lon": 127.3696397,
   "holes": 16,
   "courses": null,
-  "area": null,
-  "fee": "",
+  "area": 21799,
+  "fee": "무료",
   "fee_local": "",
   "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "hours": "동절기(10~2월) 07:00~18:00 하절기(3월~9월) 06:00~19:00",
+  "closed": "매주 월요일 정기휴장, 명절 당일, 일기 상황(상황판단회의), 잔디 생육기간(3~4월)",
+  "reserve": "시민 선착순/관외 예약",
+  "reserve_url": "https://onestop.sejong.go.kr/Usr/etc/revInfo.do?infoType=use",
   "phone": "044-120",
-  "mgr": "",
+  "mgr": "세종특별자치시시설공단(생활체육팀)",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2207(부강생활체육공원, 16홀)를 이 레코드로 병합(v3.13, 2026-12-26). 협회 주소(금호리 82 부강생활체육공원 내)가 같음 — 세종시설관리공단은 부강생활체육공원 파크골프장(금호리 823-3) 18홀로 안내(협회 16홀).",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -9882,6 +9419,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
+    "u": "https://www.data.go.kr/data/15160528/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142438/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -9892,7 +9437,10 @@
   "id": "pgk_4b7b06a7cd",
   "legacy_id": "pg2203",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2207"
+  ]
  },
  {
   "name": "오가낭파크골프장",
@@ -9905,19 +9453,19 @@
   "lon": 127.2587476,
   "holes": 9,
   "courses": null,
-  "area": null,
-  "fee": "",
+  "area": 11760,
+  "fee": "무료",
   "fee_local": "",
   "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
+  "hours": "동절기(10~2월) 07:00~18:00 하절기(3월~9월) 06:00~19:00",
+  "closed": "매주 월요일 정기휴장, 명절 당일, 일기 상황(상황판단회의), 잔디 생육기간(3~4월)",
+  "reserve": "선착순",
   "reserve_url": "",
   "phone": "044-120",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
+  "mgr": "세종특별자치시시설공단(생활체육팀)",
+  "facilities": "컨테이너(휴게용)1",
+  "note": "중복 등록된 2021 문체부 레코드 pg2211(오가낭뜰근린공원 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 세종시설관리공단 명칭은 오가낭뜰근린공원 파크골프장(아름동 804).",
+  "built": "2014",
   "certified": false,
   "cert_no": "",
   "base": "2026-05-22",
@@ -9925,6 +9473,18 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
+    "u": "https://www.data.go.kr/data/15160528/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142438/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -9935,7 +9495,10 @@
   "id": "pgk_c9f5fa75fb",
   "legacy_id": "pg2204",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2211"
+  ]
  },
  {
   "name": "조천파크골프장",
@@ -9948,7 +9511,7 @@
   "lon": 127.301757,
   "holes": 9,
   "courses": null,
-  "area": null,
+  "area": 7814,
   "fee": "",
   "fee_local": "",
   "fee_out": "",
@@ -9957,9 +9520,9 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "044-120",
-  "mgr": "",
+  "mgr": "세종특별자치시",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2212(조천변 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 세종시 명칭은 조천변 파크골프장(조치원읍 평리 120) — 조천파크골프장과 같은 구장.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -9968,6 +9531,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142438/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -9983,7 +9550,10 @@
   "coord_src": "osm_poi",
   "coord_matched_name": "조천파크골프장",
   "coord_note": "OSM 시설(leisure=miniature_golf) 이름 일치",
-  "coord_restored": "v3.6_20261217"
+  "coord_restored": "v3.6_20261217",
+  "merged_from": [
+   "pg2212"
+  ]
  },
  {
   "name": "중앙공원파크골프장",
@@ -9996,18 +9566,18 @@
   "lon": 127.28933,
   "holes": 9,
   "courses": null,
-  "area": null,
-  "fee": "",
+  "area": 12910,
+  "fee": "무료",
   "fee_local": "",
   "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
+  "hours": "06:00 ~ 21:00",
+  "closed": "매주 월요일",
+  "reserve": "선착순",
   "reserve_url": "",
   "phone": "044-120",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
+  "mgr": "세종특별자치시시설공단(호수공원팀)",
+  "facilities": "파고라, 파라솔, 먼지털이기",
+  "note": "중복 등록된 2021 문체부 레코드 pg2209(세종중앙공원 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 주소 세종동 1204가 같은 세종중앙공원 파크골프장.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -10016,6 +9586,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
+    "u": "https://www.data.go.kr/data/15160528/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142438/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -10031,295 +9609,10 @@
   "coord_src": "osm_village",
   "coord_matched_name": "세종동",
   "coord_note": "세종동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "부강생활체육공원",
-  "sido": "세종특별자치시",
-  "sigungu": "",
-  "addr": "세종특별자치시 부강면 부강금호로 170",
-  "road": "세종특별자치시 부강면 부강금호로 170",
-  "jibun": "세종특별자치시 부강면 금호리 823-3",
-  "lat": 36.51455276,
-  "lon": 127.3672999,
-  "holes": 16,
-  "courses": null,
-  "area": 21799,
-  "fee": "무료",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "동절기(10~2월) 07:00~18:00 하절기(3월~9월) 06:00~19:00",
-  "closed": "매주 월요일 정기휴장, 명절 당일, 일기 상황(상황판단회의), 잔디 생육기간(3~4월)",
-  "reserve": "시민 선착순/관외 예약",
-  "reserve_url": "https://onestop.sejong.go.kr/Usr/etc/revInfo.do?infoType=use",
-  "phone": "044-120",
-  "mgr": "세종특별자치시시설공단(생활체육팀)",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-20",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
-    "u": "https://www.data.go.kr/data/15160528/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142438/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "세종",
-  "free": true,
-  "reservable": true,
-  "id": "pgk_a5af0285d8",
-  "legacy_id": "pg2207",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "부엉뜰근린공원 파크골프장",
-  "sido": "세종특별자치시",
-  "sigungu": "",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": 36.477446,
-  "lon": 127.242276,
-  "holes": null,
-  "courses": null,
-  "area": 5395,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "044-120",
-  "mgr": "시설관리사업소 시설관리과",
-  "facilities": "",
-  "note": "",
-  "built": "2016",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "세종",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_59b9bca393",
-  "legacy_id": "pg2208",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "address",
-  "coord_src": "osm_site",
-  "coord_matched_name": "부엉뜰근린공원",
-  "coord_note": "근린공원 부지 중심(구장이 공원 안)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "세종중앙공원 파크골프장",
-  "sido": "세종특별자치시",
-  "sigungu": "",
-  "addr": "세종특별자치시 중앙공원로 60",
-  "road": "세종특별자치시 중앙공원로 60",
-  "jibun": "세종특별자치시 세종동 1204",
-  "lat": 36.4914387,
-  "lon": 127.2717834,
-  "holes": 9,
-  "courses": null,
-  "area": 12910,
-  "fee": "무료",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "06:00 ~ 21:00",
-  "closed": "매주 월요일",
-  "reserve": "선착순",
-  "reserve_url": "",
-  "phone": "044-120",
-  "mgr": "세종특별자치시시설공단(호수공원팀)",
-  "facilities": "파고라, 파라솔, 먼지털이기",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-20",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
-    "u": "https://www.data.go.kr/data/15160528/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142438/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "세종",
-  "free": true,
-  "reservable": false,
-  "id": "pgk_3f859b00c0",
-  "legacy_id": "pg2209",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "수질복원센터B 파크골프장",
-  "sido": "세종특별자치시",
-  "sigungu": "",
-  "addr": "세종특별자치시 종합운동장4로 11",
-  "road": "세종특별자치시 종합운동장4로 11",
-  "jibun": "세종특별자치시 대평동 646",
-  "lat": 36.46819004,
-  "lon": 127.2658013,
-  "holes": 9,
-  "courses": null,
-  "area": 11000,
-  "fee": "무료",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "동절기(10~2월) 07:00~18:00 하절기(3월~9월) 06:00~19:00",
-  "closed": "매주 월요일 정기휴장, 명절 당일, 일기 상황(상황판단회의), 잔디 생육기간(3~4월)",
-  "reserve": "시민 선착순/관외 예약",
-  "reserve_url": "https://onestop.sejong.go.kr/Usr/etc/revInfo.do?infoType=use",
-  "phone": "044-120",
-  "mgr": "세종특별자치시시설공단(생활체육팀)",
-  "facilities": "휴게실1(컨테이너), 에어건1",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-20",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
-    "u": "https://www.data.go.kr/data/15160528/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142438/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "세종",
-  "free": true,
-  "reservable": true,
-  "id": "pgk_47c098fae2",
-  "legacy_id": "pg2210",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "오가낭뜰근린공원 파크골프장",
-  "sido": "세종특별자치시",
-  "sigungu": "",
-  "addr": "세종특별자치시 한누리대로 651",
-  "road": "세종특별자치시 한누리대로 651",
-  "jibun": "세종특별자치시 아름동 804(충남대학병원쪽)",
-  "lat": 36.52215315,
-  "lon": 127.2588403,
-  "holes": 9,
-  "courses": null,
-  "area": 11760,
-  "fee": "무료",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "동절기(10~2월) 07:00~18:00 하절기(3월~9월) 06:00~19:00",
-  "closed": "매주 월요일 정기휴장, 명절 당일, 일기 상황(상황판단회의), 잔디 생육기간(3~4월)",
-  "reserve": "선착순",
-  "reserve_url": "",
-  "phone": "044-120",
-  "mgr": "세종특별자치시시설공단(생활체육팀)",
-  "facilities": "컨테이너(휴게용)1",
-  "note": "",
-  "built": "2014",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-20",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 세종특별자치시시설관리공단_파크골프장표준데이터",
-    "u": "https://www.data.go.kr/data/15160528/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142438/fileData.do"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "세종",
-  "free": true,
-  "reservable": false,
-  "id": "pgk_52f9f960a4",
-  "legacy_id": "pg2211",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "조천변 파크골프장",
-  "sido": "세종특별자치시",
-  "sigungu": "",
-  "addr": "세종특별자치시 조치원읍 평리 120",
-  "road": "",
-  "jibun": "세종특별자치시 조치원읍 평리 120",
-  "lat": 36.6051791,
-  "lon": 127.3023509,
-  "holes": 9,
-  "courses": null,
-  "area": 7814,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "044-120",
-  "mgr": "세종특별자치시",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142438/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "세종",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_5b73185652",
-  "legacy_id": "pg2212",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "평리",
-  "coord_note": "평리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "coord_restored": "v3.6_20261217",
+  "merged_from": [
+   "pg2209"
+  ]
  },
  {
   "name": "한솔파크골프장",
@@ -10343,7 +9636,7 @@
   "phone": "044-120",
   "mgr": "시설관리사업소",
   "facilities": "초소1(이용객휴식용)",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2208(부엉뜰근린공원 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 세종시설관리공단 명칭은 부엉뜰근린공원(한솔파크골프장)(가람동 765·9홀·2016).",
   "built": "2016",
   "certified": false,
   "cert_no": "",
@@ -10364,6 +9657,10 @@
    {
     "n": "공공데이터포털 · 세종특별자치시_파크골프장 현황",
     "u": "https://www.data.go.kr/data/15142438/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -10374,7 +9671,10 @@
   "id": "pgk_ae04972219",
   "legacy_id": "pg2213",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2208"
+  ]
  },
  {
   "name": "가평파크골프장",
@@ -10673,49 +9973,6 @@
   "lon": 127.1566451,
   "holes": 9,
   "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "031-557-1010",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-30",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "경기",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_7e7823ebe2",
-  "legacy_id": "pg2220",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "왕숙천 파크골프 연습장",
-  "sido": "경기도",
-  "sigungu": "구리시",
-  "addr": "경기 구리시 수택동 145-1 일원",
-  "road": "",
-  "jibun": "경기 구리시 수택동 145-1 일원",
-  "lat": 37.5962736,
-  "lon": 127.1419836,
-  "holes": null,
-  "courses": null,
   "area": 3000,
   "fee": "",
   "fee_local": "",
@@ -10727,31 +9984,33 @@
   "phone": "031-557-1010",
   "mgr": "구리시",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2221(왕숙천 파크골프 연습장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 구리시 명칭은 왕숙천 파크골프장(수택동 145-1·3,000㎡·2017 개소) — 협회 등록명은 구리시파크골프장(검배로 200·9홀).",
   "built": "2017",
   "certified": false,
   "cert_no": "",
-  "base": "2021-12-31",
+  "base": "2026-07-30",
   "srcs": [
+   {
+    "n": "대한파크골프협회 · 전국 파크골프장",
+    "u": "https://www.kpga7330.com/park-golf/courses"
+   },
    {
     "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
     "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "경기",
   "free": false,
   "reservable": false,
-  "id": "pgk_5aa48bf09e",
-  "legacy_id": "pg2221",
+  "id": "pgk_7e7823ebe2",
+  "legacy_id": "pg2220",
   "opening_state": "운영 중",
   "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "수택동",
-  "coord_note": "수택동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "merged_from": [
+   "pg2221"
+  ]
  },
  {
   "name": "군포시파크골프장",
@@ -11256,54 +10515,6 @@
   "voucher": null
  },
  {
-  "name": "다니체육공원 파크골프장",
-  "sido": "경기도",
-  "sigungu": "시흥시",
-  "addr": "경기 시흥시 조남동 689번지",
-  "road": "",
-  "jibun": "경기 시흥시 조남동 689번지",
-  "lat": 37.378215,
-  "lon": 126.8621854,
-  "holes": null,
-  "courses": null,
-  "area": 3204,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "031-310-2114",
-  "mgr": "시흥시",
-  "facilities": "",
-  "note": "",
-  "built": "2015",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경기",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_3883687162",
-  "legacy_id": "pg2234",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "조남동",
-  "coord_note": "조남동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "시흥시청파크골프장",
   "sido": "경기도",
   "sigungu": "시흥시",
@@ -11366,7 +10577,7 @@
   "lon": 126.8564711,
   "holes": 9,
   "courses": null,
-  "area": null,
+  "area": 3204,
   "fee": "",
   "fee_local": "",
   "fee_out": "",
@@ -11375,10 +10586,10 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "031-310-2114",
-  "mgr": "",
+  "mgr": "시흥시",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2234(다니체육공원 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 시흥시 명칭은 다니체육공원 파크골프장(다니파크골프장·조남동 689) — 같은 주소(마산로 43).",
+  "built": "2015",
   "certified": false,
   "cert_no": "",
   "base": "2026-07-30",
@@ -11386,6 +10597,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -11396,7 +10611,10 @@
   "id": "pgk_16de8aef2f",
   "legacy_id": "pg2236",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2234"
+  ]
  },
  {
   "name": "대부도 파크골프리조트",
@@ -11819,19 +11037,19 @@
   "lon": 127.1294658,
   "holes": 18,
   "courses": null,
-  "area": null,
-  "fee": "",
+  "area": 27655,
+  "fee": "8,000원",
   "fee_local": "",
   "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "hours": "12월, 1월: 08:00~17:00/4, 5, 11월: 08:00~18:00/6, 9, 10월: 07:00~18:00/7, 8월: 07:00~19:00",
+  "closed": "화요일",
+  "reserve": "온라인 예약(카카오톡)",
+  "reserve_url": "채널명: 재인폭포파크골프장",
   "phone": "031-839-2114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
+  "mgr": "연천군시설관리공단",
+  "facilities": "쉼터, 화장실, 주차장",
+  "note": "중복 등록된 2021 문체부 레코드 pg2247(재인폭포파크골프장, 27홀)를 이 레코드로 병합(v3.13, 2026-12-26). 연천군 명칭은 재인폭포파크골프장(연천읍 고문리 127-1) — 2025.4 27홀로 확장(협회 등록 18홀·공인 제053호).",
+  "built": "2016",
   "certified": true,
   "cert_no": "제 053호 (2025년)",
   "base": "2026-05-22",
@@ -11843,6 +11061,14 @@
    {
     "n": "대한파크골프협회 · 공인 파크골프장",
     "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "공공데이터포털 · 연천군시설관리공단_재인폭포 파크골프장 표준데이터",
+    "u": "https://www.data.go.kr/data/15160352/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 경기도 연천군_체육시설 현황",
+    "u": "https://www.data.go.kr/data/15006272/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -11853,7 +11079,10 @@
   "id": "pgk_f61b959fe6",
   "legacy_id": "pg2245",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2247"
+  ]
  },
  {
   "name": "연천파크골프장",
@@ -11914,53 +11143,6 @@
   "coord_matched_name": "진상리",
   "coord_note": "진상리 행정구역 중심(마을 단위 근사)",
   "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "재인폭포파크골프장",
-  "sido": "경기도",
-  "sigungu": "연천군",
-  "addr": "경기도 연천군 연천읍 고문리 127-1",
-  "road": "",
-  "jibun": "경기도 연천군 연천읍 고문리 127-1",
-  "lat": 38.06,
-  "lon": 127.12,
-  "holes": 27,
-  "courses": null,
-  "area": 27655,
-  "fee": "8,000원",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "12월, 1월: 08:00~17:00/4, 5, 11월: 08:00~18:00/6, 9, 10월: 07:00~18:00/7, 8월: 07:00~19:00",
-  "closed": "화요일",
-  "reserve": "온라인 예약(카카오톡)",
-  "reserve_url": "채널명: 재인폭포파크골프장",
-  "phone": "031-839-2114",
-  "mgr": "연천군시설관리공단",
-  "facilities": "쉼터, 화장실, 주차장",
-  "note": "",
-  "built": "2016",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-14",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 연천군시설관리공단_재인폭포 파크골프장 표준데이터",
-    "u": "https://www.data.go.kr/data/15160352/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 경기도 연천군_체육시설 현황",
-    "u": "https://www.data.go.kr/data/15006272/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경기",
-  "free": false,
-  "reservable": true,
-  "id": "pgk_8de10c75a6",
-  "legacy_id": "pg2247",
-  "opening_state": "운영 중",
-  "voucher": null
  },
  {
   "name": "양지파인리조트파크골프장",
@@ -12657,15 +11839,15 @@
   "voucher": null
  },
  {
-  "name": "동탄 파크골프장",
+  "name": "동탄제2신도시파크골프장",
   "sido": "경기도",
   "sigungu": "화성시",
-  "addr": "경기 화성시 방교동 795",
+  "addr": "경기도 화성시 동탄면 방교동789",
   "road": "",
-  "jibun": "경기 화성시 방교동 795",
-  "lat": 37.1755136,
-  "lon": 127.0927868,
-  "holes": null,
+  "jibun": "",
+  "lat": 37.175514,
+  "lon": 127.092787,
+  "holes": 18,
   "courses": null,
   "area": 15547,
   "fee": "",
@@ -12678,56 +11860,8 @@
   "phone": "031-370-3900",
   "mgr": "화성도시공사",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2263(동탄 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 화성시 명칭은 동탄 파크골프장(방교동 795) — 같은 부지(방교동).",
   "built": "2017",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경기",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_2e5ed83fcd",
-  "legacy_id": "pg2263",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "방교동",
-  "coord_note": "방교동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "동탄제2신도시파크골프장",
-  "sido": "경기도",
-  "sigungu": "화성시",
-  "addr": "경기도 화성시 동탄면 방교동789",
-  "road": "",
-  "jibun": "",
-  "lat": 37.175514,
-  "lon": 127.092787,
-  "holes": 18,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "031-370-3900",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
   "certified": false,
   "cert_no": "",
   "base": "2026-02-19",
@@ -12735,6 +11869,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -12750,7 +11888,10 @@
   "coord_src": "osm_village",
   "coord_matched_name": "방교동",
   "coord_note": "방교동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "coord_restored": "v3.6_20261217",
+  "merged_from": [
+   "pg2263"
+  ]
  },
  {
   "name": "향남2 파크골프장",
@@ -13261,7 +12402,7 @@
   "phone": "033-572-2011",
   "mgr": "삼척시파크골프협회",
   "facilities": "",
-  "note": "2024 18홀 확장. 중복 등록된 pg2277(미로면 사둔리 20번지, 9홀)을 이 레코드로 병합 — 같은 관리기관 대표전화(033-572-2011)",
+  "note": "2024 18홀 확장. 미로면 무사리 산62-10(미로 둔치) 단일 구장 — 중복 등록된 pg2277(삼척시미로파크골프장, 미로면 사둔리 20번지·9홀)을 이 레코드로 병합(최모석 님 측 v3.8 확정, 2026-12-18)",
   "built": "2020",
   "certified": true,
   "cert_no": "제 052호 (2025년)",
@@ -13439,49 +12580,6 @@
   "voucher": null
  },
  {
-  "name": "동수리파크골프장",
-  "sido": "강원특별자치도",
-  "sigungu": "양구군",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
-  "area": 29000,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "033-481-2191",
-  "mgr": "양구군 시설관리사업단",
-  "facilities": "",
-  "note": "",
-  "built": "2021",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "강원",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_e2b1d9dcd1",
-  "legacy_id": "pg2280",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "방산면 파크골프장",
   "sido": "강원특별자치도",
   "sigungu": "양구군",
@@ -13551,7 +12649,7 @@
   "phone": "033-481-2191",
   "mgr": "양구군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2280(동수리파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 양구군 한반도섬 파크골프장(양구읍 동수리 315·27홀·29,000㎡·2021) — 면적·준공 일치.",
   "built": "2021",
   "certified": false,
   "cert_no": "",
@@ -13568,6 +12666,10 @@
    {
     "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
     "u": "https://www.data.go.kr/data/15142244/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -13578,50 +12680,10 @@
   "id": "pgk_bbf5e14d9b",
   "legacy_id": "pg2282",
   "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "양양군 파크골프장",
-  "sido": "강원특별자치도",
-  "sigungu": "양양군",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
-  "area": 28000,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "033-670-2114",
-  "mgr": "양양군",
-  "facilities": "",
-  "note": "",
-  "built": "2020",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "강원",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_10e5b8aae4",
-  "legacy_id": "pg2283",
-  "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2280"
+  ]
  },
  {
   "name": "양양남대천파크골프장",
@@ -13645,7 +12707,7 @@
   "phone": "033-670-2114",
   "mgr": "양양군",
   "facilities": "",
-  "note": "9홀 추가 확장",
+  "note": "9홀 추가 확장. 중복 등록된 2021 문체부 레코드 pg2283(양양군 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 양양남대천파크골프장(양양읍 송암리 540·54홀·74,063㎡·2020) — 양양군 유일 파크골프장.",
   "built": "2020",
   "certified": true,
   "cert_no": "제 031호 (2024년)",
@@ -13666,6 +12728,10 @@
    {
     "n": "대한파크골프협회 · 공인 파크골프장",
     "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -13676,7 +12742,10 @@
   "id": "pgk_c46c0d05cb",
   "legacy_id": "pg2284",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2283"
+  ]
  },
  {
   "name": "영월파크골프장",
@@ -14641,12 +13710,12 @@
   "voucher": null
  },
  {
-  "name": "스포츠파크 파크골프장",
+  "name": "태백파크골프장",
   "sido": "강원특별자치도",
   "sigungu": "태백시",
-  "addr": "강원특별자치도 태백시 백두대간로 179 (태백스포츠파크 내)",
+  "addr": "강원특별자치도 태백시 백두대간로 179 태백스포츠파크 내",
   "road": "",
-  "jibun": "강원특별자치도 태백시 백두대간로 179 (태백스포츠파크 내)",
+  "jibun": "",
   "lat": 37.2011088,
   "lon": 128.9740256,
   "holes": 18,
@@ -14662,55 +13731,7 @@
   "phone": "033-552-1360",
   "mgr": "",
   "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142244/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "강원",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_d3c436536b",
-  "legacy_id": "pg2305",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "address",
-  "coord_src": "same_site:pg2306",
-  "coord_matched_name": "태백파크골프장",
-  "coord_note": "태백스포츠파크 내 같은 주소(백두대간로 179) 구장 좌표",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "태백파크골프장",
-  "sido": "강원특별자치도",
-  "sigungu": "태백시",
-  "addr": "강원특별자치도 태백시 백두대간로 179 태백스포츠파크 내",
-  "road": "",
-  "jibun": "",
-  "lat": 37.2011088,
-  "lon": 128.9740256,
-  "holes": 18,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "033-552-1360",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2305(스포츠파크 파크골프장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 태백시 명칭은 스포츠파크 파크골프장 — 같은 주소(백두대간로 179·태백스포츠파크 내).",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -14719,6 +13740,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142244/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -14729,7 +13754,10 @@
   "id": "pgk_106b2cbf8e",
   "legacy_id": "pg2306",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2305"
+  ]
  },
  {
   "name": "대화 파크골프장",
@@ -15368,14 +14396,14 @@
   }
  },
  {
-  "name": "둔내(우용) 파크골프장",
+  "name": "둔내우용파크골프장",
   "sido": "강원특별자치도",
   "sigungu": "횡성군",
-  "addr": "강원특별자치도 횡성군 둔내면 우용리 649-25",
+  "addr": "강원특별자치도 횡성군 둔내면 우용리 395-1",
   "road": "",
-  "jibun": "강원특별자치도 횡성군 둔내면 우용리 649-25",
-  "lat": 37.49145,
-  "lon": 128.22137,
+  "jibun": "",
+  "lat": 37.5003616,
+  "lon": 128.2105831,
   "holes": 9,
   "courses": null,
   "area": 8910,
@@ -15389,55 +14417,7 @@
   "phone": "033-340-2114",
   "mgr": "",
   "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142244/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "강원",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_82f9d67096",
-  "legacy_id": "pg2319",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "우용리",
-  "coord_note": "우용리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "둔내우용파크골프장",
-  "sido": "강원특별자치도",
-  "sigungu": "횡성군",
-  "addr": "강원특별자치도 횡성군 둔내면 우용리 395-1",
-  "road": "",
-  "jibun": "",
-  "lat": 37.5003616,
-  "lon": 128.2105831,
-  "holes": 9,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "033-340-2114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2319(둔내(우용) 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 횡성군 현황은 둔내(우용)파크골프장(우용리 649-25·9홀)으로 안내(협회 주소 우용리 395-1). 같은 면의 둔내(둔방)파크골프장(pg2321)과는 다른 구장.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -15446,6 +14426,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142244/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -15456,7 +14440,10 @@
   "id": "pgk_f46809ea56",
   "legacy_id": "pg2320",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2319"
+  ]
  },
  {
   "name": "둔내파크골프장",
@@ -15512,54 +14499,6 @@
   "legacy_id": "pg2321",
   "opening_state": "운영 중",
   "voucher": null
- },
- {
-  "name": "전천 파크골프장 (횡성군)",
-  "sido": "강원특별자치도",
-  "sigungu": "횡성군",
-  "addr": "강원특별자치도 횡성군 횡성읍 읍상리 577-1",
-  "road": "",
-  "jibun": "강원특별자치도 횡성군 횡성읍 읍상리 577-1",
-  "lat": 37.4896668,
-  "lon": 127.9918352,
-  "holes": 18,
-  "courses": null,
-  "area": 14259,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "033-340-2114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142244/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "강원",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_c13aeaa10e",
-  "legacy_id": "pg2322",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "읍상리",
-  "coord_note": "읍상리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
  },
  {
   "name": "청일파크골프장",
@@ -15685,7 +14624,7 @@
   "phone": "033-340-2114",
   "mgr": "횡성군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2322(전천 파크골프장 (횡성군), 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 횡성군 현 명칭은 전천파크골프장(횡성읍 읍상리 577-1·9홀 2코스=18홀·14,259㎡) — 협회 등록명은 옛 명칭 횡성파크골프장.",
   "built": "2017",
   "certified": false,
   "cert_no": "",
@@ -15702,6 +14641,10 @@
    {
     "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
     "u": "https://www.data.go.kr/data/15119078/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 강원특별자치도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142244/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -15712,7 +14655,10 @@
   "id": "pgk_393afd095f",
   "legacy_id": "pg2325",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2322"
+  ]
  },
  {
   "name": "괴산파크골프장",
@@ -16652,58 +15598,6 @@
   "voucher": null
  },
  {
-  "name": "미호천 파크골프장",
-  "sido": "충청북도",
-  "sigungu": "청주시",
-  "addr": "충청북도 청주시 흥덕구 미호로 99 (원평동 262-1)",
-  "road": "",
-  "jibun": "",
-  "lat": 36.6679826,
-  "lon": 127.3935444,
-  "holes": null,
-  "courses": null,
-  "area": 60000,
-  "fee": "청주시민 3,000원 (경로 2,000원) / 타지역 5,000원",
-  "fee_local": "3,000원",
-  "fee_out": "5,000원",
-  "hours": "7~9월 07:00~12:00·13:00~18:00 / 10~6월 08:00~12:00·13:00~17:00",
-  "closed": "매주 월요일 · 기상에 따라 휴장",
-  "reserve": "청주시파크골프협회 온라인 사전예약(이용일 19일 전부터) 후 현장 카드결제",
-  "reserve_url": "https://pgc.kr/regions/%EC%B6%A9%EB%B6%81/%EC%B2%AD%EC%A3%BC%EC%8B%9C",
-  "phone": "043-201-0001",
-  "mgr": "청주시",
-  "facilities": "",
-  "note": "자료마다 홀 수가 달라(36~63홀) 확장 공사 여부 확인 필요.",
-  "built": "2011",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   },
-   {
-    "n": "청주시파크골프협회 이용안내(2차 정리)",
-    "u": "https://pgc.kr/regions/%EC%B6%A9%EB%B6%81/%EC%B2%AD%EC%A3%BC%EC%8B%9C"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "충북",
-  "free": false,
-  "reservable": true,
-  "id": "pgk_5a1e2d82c4",
-  "legacy_id": "pg2346",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "address",
-  "coord_src": "same_site:pg2349",
-  "coord_matched_name": "청주 미호강 파크골프장",
-  "coord_note": "미호로 99 같은 주소 구장 좌표",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "오송KTX파크골프장",
   "sido": "충청북도",
   "sigungu": "청주시",
@@ -16808,19 +15702,19 @@
   "lon": 127.3935444,
   "holes": 36,
   "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "area": 60000,
+  "fee": "청주시민 3,000원 (경로 2,000원) / 타지역 5,000원",
+  "fee_local": "3,000원",
+  "fee_out": "5,000원",
+  "hours": "7~9월 07:00~12:00·13:00~18:00 / 10~6월 08:00~12:00·13:00~17:00",
+  "closed": "매주 월요일 · 기상에 따라 휴장",
+  "reserve": "청주시파크골프협회 온라인 사전예약(이용일 19일 전부터) 후 현장 카드결제",
+  "reserve_url": "https://pgc.kr/regions/%EC%B6%A9%EB%B6%81/%EC%B2%AD%EC%A3%BC%EC%8B%9C",
   "phone": "043-201-0001",
-  "mgr": "",
+  "mgr": "청주시",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "자료마다 홀 수가 달라(36~63홀) 확장 공사 여부 확인 필요. 중복 등록된 2021 문체부 레코드 pg2346(미호천 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 청주시파크골프협회 명칭은 미호천 파크골프장 — 같은 주소(미호로 99). 청주 장애인 파크골프장(pg2351)은 별도 코스.",
+  "built": "2011",
   "certified": true,
   "cert_no": "제 049호 (2025년)",
   "base": "2026-02-19",
@@ -16832,6 +15726,14 @@
    {
     "n": "대한파크골프협회 · 공인 파크골프장",
     "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
+   },
+   {
+    "n": "청주시파크골프협회 이용안내(2차 정리)",
+    "u": "https://pgc.kr/regions/%EC%B6%A9%EB%B6%81/%EC%B2%AD%EC%A3%BC%EC%8B%9C"
    }
   ],
   "origin": "kpga",
@@ -16842,7 +15744,10 @@
   "id": "pgk_81fefac0d7",
   "legacy_id": "pg2349",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2346"
+  ]
  },
  {
   "name": "청주 오송 파크골프장",
@@ -17474,53 +16379,6 @@
   "lon": 127.2436909,
   "holes": 36,
   "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "042-840-2114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": true,
-  "cert_no": "제 047호 (2025년)",
-  "base": "2026-02-19",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   },
-   {
-    "n": "대한파크골프협회 · 공인 파크골프장",
-    "u": "https://www.kpga7330.com/certification/certified-courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "충남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_27c67038fa",
-  "legacy_id": "pg2363",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "신도안면 파크골프장",
-  "sido": "충청남도",
-  "sigungu": "계룡시",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
   "area": 148808,
   "fee": "",
   "fee_local": "",
@@ -17532,26 +16390,37 @@
   "phone": "042-840-2114",
   "mgr": "계룡시 (문화체육과)",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2364(신도안면 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 계룡시파크골프장(신도안면 정장리 6·36홀·2018·공인 제47호) — 계룡시 유일 파크골프장.",
   "built": "2018",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
+  "certified": true,
+  "cert_no": "제 047호 (2025년)",
+  "base": "2026-02-19",
   "srcs": [
+   {
+    "n": "대한파크골프협회 · 전국 파크골프장",
+    "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "대한파크골프협회 · 공인 파크골프장",
+    "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
    {
     "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
     "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "충남",
   "free": false,
   "reservable": false,
-  "id": "pgk_a67184356d",
-  "legacy_id": "pg2364",
+  "id": "pgk_27c67038fa",
+  "legacy_id": "pg2363",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2364"
+  ]
  },
  {
   "name": "곰나루파크골프장",
@@ -18974,10 +17843,6 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "kpga",
@@ -19021,10 +17886,6 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "kpga",
@@ -19072,10 +17933,6 @@
    {
     "n": "공공데이터포털 · 천안도시공사_시설현황",
     "u": "https://www.data.go.kr/data/15063299/fileData.do"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "kpga",
@@ -19119,10 +17976,6 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "kpga",
@@ -19170,10 +18023,6 @@
    {
     "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
     "u": "https://www.data.go.kr/data/3075606/fileData.do"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "kpga",
@@ -19225,10 +18074,6 @@
    {
     "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
     "u": "https://www.data.go.kr/data/3075606/fileData.do"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "v1",
@@ -19891,7 +18736,7 @@
   "lon": 127.402201,
   "holes": 18,
   "courses": null,
-  "area": null,
+  "area": 20000,
   "fee": "",
   "fee_local": "",
   "fee_out": "",
@@ -19902,7 +18747,7 @@
   "phone": "063-620-6114",
   "mgr": "",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2416(춘향골 파크골프장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 남원시 명칭은 춘향골 파크골프장 — 같은 위치(춘향골 체육공원 내).",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -19911,6 +18756,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 전북특별자치도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142226/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -19926,55 +18775,10 @@
   "coord_src": "osm_landmark",
   "coord_matched_name": "춘향골 체육관(춘향골 체육공원 내)",
   "coord_note": "춘향골 체육관(춘향골 체육공원 내)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "춘향골 파크골프장",
-  "sido": "전북특별자치도",
-  "sigungu": "남원시",
-  "addr": "전북특별자치도 남원시 춘향골 체육공원내",
-  "road": "",
-  "jibun": "전북특별자치도 남원시 춘향골 체육공원내",
-  "lat": 35.430566,
-  "lon": 127.402201,
-  "holes": 18,
-  "courses": null,
-  "area": 20000,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "063-620-6114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 전북특별자치도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142226/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "전북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_ba079f4481",
-  "legacy_id": "pg2416",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "address",
-  "coord_src": "osm_landmark",
-  "coord_matched_name": "춘향골 체육관(춘향골 체육공원 내)",
-  "coord_note": "춘향골 체육관(춘향골 체육공원 내)",
-  "coord_restored": "v3.6_20261217"
+  "coord_restored": "v3.6_20261217",
+  "merged_from": [
+   "pg2416"
+  ]
  },
  {
   "name": "무주파크골프장",
@@ -20018,54 +18822,6 @@
   "legacy_id": "pg2417",
   "opening_state": "운영 중",
   "voucher": null
- },
- {
-  "name": "부안 파크골프장",
-  "sido": "전북특별자치도",
-  "sigungu": "부안군",
-  "addr": "전북특별자치도 부안군 줄포면 우포리 516-1",
-  "road": "",
-  "jibun": "전북특별자치도 부안군 줄포면 우포리 516-1",
-  "lat": 35.57802,
-  "lon": 126.67992,
-  "holes": 9,
-  "courses": null,
-  "area": 6000,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "063-580-4191",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 전북특별자치도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142226/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "전북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_80eb8b991e",
-  "legacy_id": "pg2418",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "우포리",
-  "coord_note": "우포리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
  },
  {
   "name": "줄포노을파크골프장",
@@ -20121,7 +18877,7 @@
   "lon": 126.6669899,
   "holes": 18,
   "courses": null,
-  "area": null,
+  "area": 6000,
   "fee": "",
   "fee_local": "",
   "fee_out": "",
@@ -20132,7 +18888,7 @@
   "phone": "063-580-4191",
   "mgr": "",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2418(부안 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 부안군 명칭은 줄포파크골프장(줄포면 생태공원로 170·줄포만 노을빛 정원 내 기존 구장) — 같은 주소의 줄포노을파크골프장(pg2419)은 2025년 신구장.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -20141,6 +18897,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 전북특별자치도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142226/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -20151,7 +18911,10 @@
   "id": "pgk_3a41cf6ae8",
   "legacy_id": "pg2420",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2418"
+  ]
  },
  {
   "name": "순창군파크골프장",
@@ -20473,7 +19236,7 @@
   "phone": "063-290-4114",
   "mgr": "",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2428(삼례 수도산 공원 파크골프장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 완주군 명칭은 삼례 수도산 공원 파크골프장(삼례읍 후정리 112·18홀·7,389㎡) — 비비정파크골프장으로도 불림.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -20496,55 +19259,10 @@
   "id": "pgk_6a68419d9d",
   "legacy_id": "pg2427",
   "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "삼례 수도산 공원 파크골프장",
-  "sido": "전북특별자치도",
-  "sigungu": "완주군",
-  "addr": "전북특별자치도 완주군 삼례읍 후정리 112 내",
-  "road": "",
-  "jibun": "전북특별자치도 완주군 삼례읍 후정리 112 내",
-  "lat": 35.908966,
-  "lon": 127.062323,
-  "holes": 18,
-  "courses": null,
-  "area": 7389,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "063-290-4114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 전북특별자치도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142226/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "전북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_33c2c0f94e",
-  "legacy_id": "pg2428",
-  "opening_state": "운영 중",
   "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "후정리",
-  "coord_note": "후정리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "merged_from": [
+   "pg2428"
+  ]
  },
  {
   "name": "상관파크골프장",
@@ -20830,49 +19548,6 @@
   "voucher": null
  },
  {
-  "name": "익산시파크골프장",
-  "sido": "전북특별자치도",
-  "sigungu": "익산시",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "1577-0072",
-  "mgr": "익산시 (건설과)",
-  "facilities": "",
-  "note": "",
-  "built": "2021",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "전북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_ad0166b6f5",
-  "legacy_id": "pg2435",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "익산이리로파크골프장",
   "sido": "전북특별자치도",
   "sigungu": "익산시",
@@ -20935,10 +19610,10 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "1577-0072",
-  "mgr": "",
+  "mgr": "익산시 (건설과)",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2435(익산시파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 익산시 명칭은 만경강 목천지구 파크골프장(오산면 목천리 967-1·18홀·50,000㎡·2021).",
+  "built": "2021",
   "certified": false,
   "cert_no": "",
   "base": "2026-02-19",
@@ -20950,6 +19625,10 @@
    {
     "n": "공공데이터포털 · 전북특별자치도_파크골프장 현황",
     "u": "https://www.data.go.kr/data/15142226/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -20960,7 +19639,10 @@
   "id": "pgk_88dd934042",
   "legacy_id": "pg2437",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2435"
+  ]
  },
  {
   "name": "오수파크골프장",
@@ -21765,9 +20447,9 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "054-779-8585",
-  "mgr": "",
+  "mgr": "건천읍행정복지센터",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2461(서경주파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 경주시 명칭은 건천파크골프장(서경주체육공원·건천읍 천포리 1112·9홀·2023.11 개장) — 서경주파크골프장으로도 불림.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -21776,6 +20458,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142265/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -21786,7 +20472,10 @@
   "id": "pgk_661eb8d8d4",
   "legacy_id": "pg2454",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2461"
+  ]
  },
  {
   "name": "경주쉐르빌파크골프장",
@@ -21832,104 +20521,6 @@
   "voucher": null
  },
  {
-  "name": "경주제1파크골프장",
-  "sido": "경상북도",
-  "sigungu": "경주시",
-  "addr": "석장동 1175-11",
-  "road": "",
-  "jibun": "석장동 1175-11",
-  "lat": 35.84928536,
-  "lon": 129.1982367,
-  "holes": 18,
-  "courses": null,
-  "area": 42700,
-  "fee": "10000",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "08:00-18:00, 07:00-19:00",
-  "closed": "월요일",
-  "reserve": "온라인",
-  "reserve_url": "https://www.gyeongju.go.kr/reserve/index.jsp",
-  "phone": "054-779-8585",
-  "mgr": "경주시시설관리공단",
-  "facilities": "화장실, 파고라, 정수기",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-27",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경주시시설관리공단_파크골프장 표준데이터",
-    "u": "https://www.data.go.kr/data/15160548/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": true,
-  "id": "pgk_169522bae1",
-  "legacy_id": "pg2456",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "경주파크골프1구장",
-  "sido": "경상북도",
-  "sigungu": "경주시",
-  "addr": "경북 경주시 충효동 7-1 일원",
-  "road": "",
-  "jibun": "경북 경주시 충효동 7-1 일원",
-  "lat": 35.85111589,
-  "lon": 129.1984062,
-  "holes": 18,
-  "courses": null,
-  "area": 18439,
-  "fee": "10000",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "08:00-18:00, 07:00-19:00",
-  "closed": "월요일",
-  "reserve": "온라인",
-  "reserve_url": "https://www.gyeongju.go.kr/reserve/index.jsp",
-  "phone": "054-779-8585",
-  "mgr": "경주시시설관리공단",
-  "facilities": "화장실, 파고라, 정수기",
-  "note": "",
-  "built": "2021",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-07-27",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경주시시설관리공단_파크골프장 표준데이터",
-    "u": "https://www.data.go.kr/data/15160548/fileData.do"
-   },
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": true,
-  "id": "pgk_11bd5fa543",
-  "legacy_id": "pg2457",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "경주파크골프장",
   "sido": "경상북도",
   "sigungu": "경주시",
@@ -21941,17 +20532,17 @@
   "holes": 18,
   "courses": null,
   "area": 5909,
-  "fee": "",
+  "fee": "10000",
   "fee_local": "",
   "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
+  "hours": "08:00-18:00, 07:00-19:00",
+  "closed": "월요일",
+  "reserve": "온라인",
+  "reserve_url": "https://www.gyeongju.go.kr/reserve/index.jsp",
   "phone": "054-779-8585",
   "mgr": "경주시",
-  "facilities": "",
-  "note": "",
+  "facilities": "화장실, 파고라, 정수기",
+  "note": "중복 등록된 2021 문체부 레코드 pg2457(경주파크골프1구장, 18홀), pg2456(경주제1파크골프장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 경주시 공식은 경주파크골프장 1구장(석장동 1175-11·18홀·18,439㎡·2021 준공·공인 제077호)과 2구장(충효동 7-1·18홀·42,700㎡·2024 준공) — 이 레코드는 1구장 기준. 경주제1파크골프장(석장동 1175-11·18홀) — 경주파크골프장 1구장과 같은 지번.",
   "built": "2023",
   "certified": true,
   "cert_no": "제 077호 (2026년)",
@@ -21972,6 +20563,14 @@
    {
     "n": "대한파크골프협회 · 공인 파크골프장",
     "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "공공데이터포털 · 경주시시설관리공단_파크골프장 표준데이터",
+    "u": "https://www.data.go.kr/data/15160548/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -21982,7 +20581,11 @@
   "id": "pgk_2aa4a5f905",
   "legacy_id": "pg2458",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2457",
+   "pg2456"
+  ]
  },
  {
   "name": "남경주파크골프장",
@@ -22085,54 +20688,6 @@
   "legacy_id": "pg2460",
   "opening_state": "운영 중",
   "voucher": null
- },
- {
-  "name": "서경주파크골프장",
-  "sido": "경상북도",
-  "sigungu": "경주시",
-  "addr": "경상북도 경주시 건천읍 천포리 1122",
-  "road": "",
-  "jibun": "경상북도 경주시 건천읍 천포리 1122",
-  "lat": 35.84931,
-  "lon": 129.09068,
-  "holes": 9,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-779-8585",
-  "mgr": "건천읍행정복지센터",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_eb86525849",
-  "legacy_id": "pg2461",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "천포리",
-  "coord_note": "천포리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
  },
  {
   "name": "알천파크골프장",
@@ -23568,54 +22123,6 @@
   "coord_restored": "v3.6_20261217"
  },
  {
-  "name": "내성천생활체육공원 파크골프장",
-  "sido": "경상북도",
-  "sigungu": "봉화군",
-  "addr": "경상북도 봉화군 봉화읍 내성리 506",
-  "road": "",
-  "jibun": "경상북도 봉화군 봉화읍 내성리 506",
-  "lat": 36.88887,
-  "lon": 128.73916,
-  "holes": 18,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-679-6114",
-  "mgr": "봉화군 체육시설사업소",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_164a14bbe7",
-  "legacy_id": "pg2490",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "내성리",
-  "coord_note": "내성리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "봉화파크골프장",
   "sido": "경상북도",
   "sigungu": "봉화군",
@@ -23635,9 +22142,9 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "054-679-6114",
-  "mgr": "",
+  "mgr": "봉화군 체육시설사업소",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2490(내성천생활체육공원 파크골프장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 봉화군 명칭은 내성천생활체육공원 파크골프장 — 내성천 둔치로 같은 구장.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -23646,6 +22153,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142265/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -23661,55 +22172,10 @@
   "coord_src": "osm_village",
   "coord_matched_name": "내성리",
   "coord_note": "내성리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "병성천 파크골프장",
-  "sido": "경상북도",
-  "sigungu": "상주시",
-  "addr": "경상북도 상주시 외답동 882-1",
-  "road": "",
-  "jibun": "경상북도 상주시 외답동 882-1",
-  "lat": 36.4164862,
-  "lon": 128.1980159,
-  "holes": 54,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-537-6114",
-  "mgr": "상주시",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_e882f7d1e8",
-  "legacy_id": "pg2492",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "외답동",
-  "coord_note": "외답동 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
+  "coord_restored": "v3.6_20261217",
+  "merged_from": [
+   "pg2490"
+  ]
  },
  {
   "name": "상주파크골프장",
@@ -23733,7 +22199,7 @@
   "phone": "054-537-6114",
   "mgr": "상주시",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2492(병성천 파크골프장, 54홀)를 이 레코드로 병합(v3.13, 2026-12-26). 상주시 명칭은 상주 병성천 파크골프장(병성천2길 44·비장애인 36홀+장애인 18홀=54홀·공인 제066호).",
   "built": "",
   "certified": true,
   "cert_no": "제 066호 (2026년)",
@@ -23760,7 +22226,10 @@
   "id": "pgk_20085d4ac2",
   "legacy_id": "pg2493",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2492"
+  ]
  },
  {
   "name": "함창 파크골프장",
@@ -25064,54 +23533,6 @@
   "voucher": null
  },
  {
-  "name": "영해생활체육공원파크골프장",
-  "sido": "경상북도",
-  "sigungu": "영덕군",
-  "addr": "경상북도 영덕군 영해면 성내리 129-1",
-  "road": "",
-  "jibun": "경상북도 영덕군 영해면 성내리 129-1",
-  "lat": 36.53287,
-  "lon": 129.41304,
-  "holes": 9,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-730-6114",
-  "mgr": "영덕군",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_61ebbdc202",
-  "legacy_id": "pg2520",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "성내리",
-  "coord_note": "성내리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "영해파크골프장",
   "sido": "경상북도",
   "sigungu": "영덕군",
@@ -25131,9 +23552,9 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "054-730-6114",
-  "mgr": "",
+  "mgr": "영덕군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2520(영해생활체육공원파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 협회 주소가 영해생활체육공원 내로 같음.",
   "built": "",
   "certified": false,
   "cert_no": "",
@@ -25142,6 +23563,10 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142265/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -25152,7 +23577,10 @@
   "id": "pgk_1f4ea59ab7",
   "legacy_id": "pg2521",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2520"
+  ]
  },
  {
   "name": "오십천파크골프장",
@@ -25251,14 +23679,14 @@
   "coord_restored": "v3.6_20261217"
  },
  {
-  "name": "삼지연파크골프장",
+  "name": "영양군 파크골프장",
   "sido": "경상북도",
   "sigungu": "영양군",
-  "addr": "경상북도 영양군 영양읍 삼지리 266-6",
+  "addr": "경상북도 영양군 영양읍 삼지리 200 삼지수변공원 내",
   "road": "",
-  "jibun": "경상북도 영양군 영양읍 삼지리 266-6",
-  "lat": 36.66968,
-  "lon": 129.13244,
+  "jibun": "",
+  "lat": 36.6631341,
+  "lon": 129.129772,
   "holes": 27,
   "courses": null,
   "area": 13000,
@@ -25272,60 +23700,8 @@
   "phone": "054-682-2241",
   "mgr": "영양군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2524(삼지연파크골프장, 27홀)를 이 레코드로 병합(v3.13, 2026-12-26). 영양군 명칭은 삼지연파크골프장(삼지수변공원 내·27홀).",
   "built": "2021",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   },
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_21b2e57dad",
-  "legacy_id": "pg2524",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "삼지리",
-  "coord_note": "삼지리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "영양군 파크골프장",
-  "sido": "경상북도",
-  "sigungu": "영양군",
-  "addr": "경상북도 영양군 영양읍 삼지리 200 삼지수변공원 내",
-  "road": "",
-  "jibun": "",
-  "lat": 36.6631341,
-  "lon": 129.129772,
-  "holes": 27,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-682-2241",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
   "certified": false,
   "cert_no": "",
   "base": "2026-05-22",
@@ -25333,6 +23709,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142265/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -25343,7 +23727,10 @@
   "id": "pgk_b4963b439c",
   "legacy_id": "pg2525",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2524"
+  ]
  },
  {
   "name": "경북전문대학교 파크72",
@@ -25794,9 +24181,9 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "054-654-3801",
-  "mgr": "",
+  "mgr": "예천군 체육사업소",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2537(한천파크골프장(1구장), 18홀), pg2538(한천파크골프장(2구장), 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 예천군 명칭은 한천파크골프장 1구장(서본리 124) — 협회 등록명은 예천파크골프장(왕신길 84-9·36홀·공인 제021호). 예천군 명칭은 한천파크골프장 2구장(대심리 295-5·18홀) — 1구장과 합 36홀이 협회 예천파크골프장 36홀과 일치.",
   "built": "",
   "certified": true,
   "cert_no": "제 021호 (2023년)",
@@ -25809,6 +24196,10 @@
    {
     "n": "대한파크골프협회 · 공인 파크골프장",
     "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
+    "u": "https://www.data.go.kr/data/15142265/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -25819,7 +24210,11 @@
   "id": "pgk_a01ba223d0",
   "legacy_id": "pg2535",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2537",
+   "pg2538"
+  ]
  },
  {
   "name": "패밀리파크골프장",
@@ -25871,102 +24266,6 @@
   "legacy_id": "pg2536",
   "opening_state": "운영 중",
   "voucher": null
- },
- {
-  "name": "한천파크골프장(1구장)",
-  "sido": "경상북도",
-  "sigungu": "예천군",
-  "addr": "경상북도 예천군 예천읍 서본리 124",
-  "road": "",
-  "jibun": "경상북도 예천군 예천읍 서본리 124",
-  "lat": 36.64857,
-  "lon": 128.44528,
-  "holes": 18,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-654-3801",
-  "mgr": "예천군 체육사업소",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_4fb9297226",
-  "legacy_id": "pg2537",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "서본리",
-  "coord_note": "서본리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
-  "name": "한천파크골프장(2구장)",
-  "sido": "경상북도",
-  "sigungu": "예천군",
-  "addr": "경상북도 예천군 예천읍 대심리 295-5",
-  "road": "",
-  "jibun": "경상북도 예천군 예천읍 대심리 295-5",
-  "lat": 36.64871,
-  "lon": 128.43481,
-  "holes": 18,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "054-654-3801",
-  "mgr": "예천군 체육사업소",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상북도_파크골프장 현황",
-    "u": "https://www.data.go.kr/data/15142265/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경북",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_c3aa3798b0",
-  "legacy_id": "pg2538",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "대심리",
-  "coord_note": "대심리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
  },
  {
   "name": "미명명",
@@ -27933,97 +26232,6 @@
   "voucher": null
  },
  {
-  "name": "가조면 파크골프장 1구장",
-  "sido": "경상남도",
-  "sigungu": "거창군",
-  "addr": "경상남도 거창군 가조면 일부리 1060-3",
-  "road": "",
-  "jibun": "경상남도 거창군 가조면 일부리 1060-3",
-  "lat": 35.70178082,
-  "lon": 128.0210598,
-  "holes": 9,
-  "courses": null,
-  "area": 17159,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-940-3114",
-  "mgr": "경상남도 거창군 가조면사무소",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-08-11",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상남도 거창군_파크골프장",
-    "u": "https://www.data.go.kr/data/15113377/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_15a259408a",
-  "legacy_id": "pg2580",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "가조면 파크골프장 2구장",
-  "sido": "경상남도",
-  "sigungu": "거창군",
-  "addr": "경상남도 거창군 가조면 일부리 1028",
-  "road": "",
-  "jibun": "경상남도 거창군 가조면 일부리 1028",
-  "lat": 35.70958,
-  "lon": 128.03782,
-  "holes": 9,
-  "courses": null,
-  "area": 11255,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-940-3114",
-  "mgr": "경상남도 거창군 가조면사무소",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-08-11",
-  "srcs": [
-   {
-    "n": "공공데이터포털 · 경상남도 거창군_파크골프장",
-    "u": "https://www.data.go.kr/data/15113377/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_4807fc6f52",
-  "legacy_id": "pg2581",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_village",
-  "coord_matched_name": "일부리",
-  "coord_note": "일부리 행정구역 중심(마을 단위 근사)",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "가조파크골프장",
   "sido": "경상남도",
   "sigungu": "거창군",
@@ -28045,7 +26253,7 @@
   "phone": "055-940-3114",
   "mgr": "거창군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2581(가조면 파크골프장 2구장, 9홀), pg2580(가조면 파크골프장 1구장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 가조면 파크골프장 2구장(일부리 1028·9홀·11,255㎡) — 거창군 현황은 가조면 1·2구장(각 9홀, 합 18홀)으로 나눠 등재, 협회는 가조파크골프장 9홀 1건으로 등재. 가조면 파크골프장 1구장(일부리 1060-3·9홀·17,159㎡) — 협회 면적 17,159㎡와 일치.",
   "built": "2021",
   "certified": false,
   "cert_no": "",
@@ -28058,6 +26266,10 @@
    {
     "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
     "u": "https://www.data.go.kr/data/3075606/fileData.do"
+   },
+   {
+    "n": "공공데이터포털 · 경상남도 거창군_파크골프장",
+    "u": "https://www.data.go.kr/data/15113377/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -28068,7 +26280,11 @@
   "id": "pgk_6ad861ae02",
   "legacy_id": "pg2582",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2581",
+   "pg2580"
+  ]
  },
  {
   "name": "강변파크골프장",
@@ -28079,92 +26295,6 @@
   "jibun": "",
   "lat": 35.6841043,
   "lon": 127.9074789,
-  "holes": 9,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-940-3114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-02-19",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_608dc72857",
-  "legacy_id": "pg2583",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "거창군 파크골프장",
-  "sido": "경상남도",
-  "sigungu": "거창군",
-  "addr": "경상남도 거창군 거창읍 심소정길 39-36",
-  "road": "",
-  "jibun": "",
-  "lat": 35.6936352,
-  "lon": 127.9284446,
-  "holes": 36,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-940-3114",
-  "mgr": "",
-  "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
-  "base": "2026-02-19",
-  "srcs": [
-   {
-    "n": "대한파크골프협회 · 전국 파크골프장",
-    "u": "https://www.kpga7330.com/park-golf/courses"
-   }
-  ],
-  "origin": "kpga",
-  "conf": "official",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_647ba50e7c",
-  "legacy_id": "pg2584",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "거창스포츠파크 강변 파크골프장",
-  "sido": "경상남도",
-  "sigungu": "거창군",
-  "addr": "경상남도 거창군 거창읍 강남로 249",
-  "road": "경상남도 거창군 거창읍 강남로 249",
-  "jibun": "경상남도 거창군 거창읍 대평리 12",
-  "lat": 35.68319653,
-  "lon": 127.9388087,
   "holes": 9,
   "courses": null,
   "area": 4600,
@@ -28178,37 +26308,44 @@
   "phone": "055-940-3114",
   "mgr": "경상남도 거창군 체육시설사업소",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2585(거창스포츠파크 강변 파크골프장, 9홀)를 이 레코드로 병합(v3.13, 2026-12-26). 거창군 현황은 거창스포츠파크 강변 파크골프장(거창읍 강남로 249·대평리 12·9홀·4,600㎡).",
   "built": "",
   "certified": false,
   "cert_no": "",
-  "base": "2026-08-11",
+  "base": "2026-02-19",
   "srcs": [
+   {
+    "n": "대한파크골프협회 · 전국 파크골프장",
+    "u": "https://www.kpga7330.com/park-golf/courses"
+   },
    {
     "n": "공공데이터포털 · 경상남도 거창군_파크골프장",
     "u": "https://www.data.go.kr/data/15113377/fileData.do"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "경남",
   "free": false,
   "reservable": false,
-  "id": "pgk_426241da61",
-  "legacy_id": "pg2585",
+  "id": "pgk_608dc72857",
+  "legacy_id": "pg2583",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2585"
+  ]
  },
  {
-  "name": "거창스포츠파크 파크골프장 1구장",
+  "name": "거창군 파크골프장",
   "sido": "경상남도",
   "sigungu": "거창군",
   "addr": "경상남도 거창군 거창읍 심소정길 39-36",
-  "road": "경상남도 거창군 거창읍 심소정길 39-36",
-  "jibun": "경상남도 거창군 거창읍 양평리 1160",
-  "lat": 35.69513581,
-  "lon": 127.9263505,
-  "holes": 18,
+  "road": "",
+  "jibun": "",
+  "lat": 35.6936352,
+  "lon": 127.9284446,
+  "holes": 36,
   "courses": null,
   "area": 17000,
   "fee": "",
@@ -28221,26 +26358,33 @@
   "phone": "055-940-3114",
   "mgr": "경상남도 거창군 체육시설사업소",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2586(거창스포츠파크 파크골프장 1구장, 18홀)를 이 레코드로 병합(v3.13, 2026-12-26). 거창군 현황은 거창스포츠파크 파크골프장 1구장(18홀·17,000㎡)·2구장(18홀·10,898㎡) — 합 36홀이 협회 거창군 파크골프장 36홀과 일치. 협회에는 거창파크골프장(제4구장)(9홀, pg2587)이 따로 있음.",
   "built": "",
   "certified": false,
   "cert_no": "",
-  "base": "2026-08-11",
+  "base": "2026-02-19",
   "srcs": [
+   {
+    "n": "대한파크골프협회 · 전국 파크골프장",
+    "u": "https://www.kpga7330.com/park-golf/courses"
+   },
    {
     "n": "공공데이터포털 · 경상남도 거창군_파크골프장",
     "u": "https://www.data.go.kr/data/15113377/fileData.do"
    }
   ],
-  "origin": "v1",
-  "conf": "public",
+  "origin": "kpga",
+  "conf": "official",
   "sido_s": "경남",
   "free": false,
   "reservable": false,
-  "id": "pgk_81c50b7d7a",
-  "legacy_id": "pg2586",
+  "id": "pgk_647ba50e7c",
+  "legacy_id": "pg2584",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2586"
+  ]
  },
  {
   "name": "거창파크골프장(제4구장)",
@@ -29342,49 +27486,6 @@
   "voucher": null
  },
  {
-  "name": "덕산 파크골프장",
-  "sido": "경상남도",
-  "sigungu": "산청군",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": null,
-  "courses": null,
-  "area": 14027,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-970-6000",
-  "mgr": "산청군",
-  "facilities": "",
-  "note": "",
-  "built": "2019",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_cfa68a70af",
-  "legacy_id": "pg2611",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "산청(모고)파크골프장",
   "sido": "경상남도",
   "sigungu": "산청군",
@@ -29594,7 +27695,7 @@
   "phone": "055-970-6000",
   "mgr": "산청군",
   "facilities": "",
-  "note": "",
+  "note": "중복 등록된 2021 문체부 레코드 pg2611(덕산 파크골프장, 홀수 미기재)를 이 레코드로 병합(v3.13, 2026-12-26). 산청군 명칭은 시천(덕산)파크골프장 — 산청군 현황은 시천 파크골프장(시천면 사리 900-48·18홀·14,027㎡·2019).",
   "built": "2019",
   "certified": false,
   "cert_no": "",
@@ -29607,6 +27708,10 @@
    {
     "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
     "u": "https://www.data.go.kr/data/3075606/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -29617,7 +27722,10 @@
   "id": "pgk_1599c202e0",
   "legacy_id": "pg2616",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2611"
+  ]
  },
  {
   "name": "신등파크골프장",
@@ -30741,58 +28849,6 @@
   "voucher": null
  },
  {
-  "name": "송백리어르신체육시설 파크골프장",
-  "sido": "경상남도",
-  "sigungu": "진주시",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": 35.20133,
-  "lon": 128.13972,
-  "holes": 36,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-749-2114",
-  "mgr": "진주시",
-  "facilities": "",
-  "note": "",
-  "built": "2021",
-  "certified": true,
-  "cert_no": "제 012호 (2022년)",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   },
-   {
-    "n": "대한파크골프협회 · 공인 파크골프장",
-    "u": "https://www.kpga7330.com/certification/certified-courses"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_5eb10ac100",
-  "legacy_id": "pg2642",
-  "opening_state": "운영 중",
-  "voucher": null,
-  "coord_quality": "road",
-  "coord_src": "osm_landmark",
-  "coord_matched_name": "송백리 마을 중심",
-  "coord_note": "송백리 마을 중심",
-  "coord_restored": "v3.6_20261217"
- },
- {
   "name": "송백지구 파크골프장",
   "sido": "경상남도",
   "sigungu": "진주시",
@@ -30812,17 +28868,29 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "055-749-2114",
-  "mgr": "",
+  "mgr": "진주시",
   "facilities": "",
-  "note": "",
-  "built": "",
-  "certified": false,
-  "cert_no": "",
+  "note": "중복 등록된 pg2642(송백리어르신체육시설 파크골프장, 36홀·공인 제 012호·2021 문체부)를 이 레코드로 병합(v3.12, 2026-12-26). 진주시 현황·2025 문체부 주소는 금산면 송백리 666-1.",
+  "built": "2021",
+  "certified": true,
+  "cert_no": "제 012호 (2022년)",
   "base": "2026-05-22",
   "srcs": [
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
+    "u": "https://www.data.go.kr/data/3075606/fileData.do"
+   },
+   {
+    "n": "대한파크골프협회 · 공인 파크골프장",
+    "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -30833,55 +28901,10 @@
   "id": "pgk_fd3bcc0f70",
   "legacy_id": "pg2643",
   "opening_state": "운영 중",
-  "voucher": null
- },
- {
-  "name": "와룡지구생활체육시설 파크골프장",
-  "sido": "경상남도",
-  "sigungu": "진주시",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": 35.224793,
-  "lon": 128.12955,
-  "holes": 36,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-749-2114",
-  "mgr": "진주시",
-  "facilities": "",
-  "note": "",
-  "built": "2020",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_4882e1c99a",
-  "legacy_id": "pg2644",
-  "opening_state": "운영 중",
   "voucher": null,
-  "coord_quality": "address",
-  "coord_src": "osm_landmark",
-  "coord_matched_name": "와룡지구 친수 생태공간(공원 부지)",
-  "coord_note": "와룡지구 친수 생태공간(공원 부지)",
-  "coord_restored": "v3.6_20261217"
+  "merged_from": [
+   "pg2642"
+  ]
  },
  {
   "name": "와룡파크골프장",
@@ -30905,7 +28928,7 @@
   "phone": "055-749-2114",
   "mgr": "진주시",
   "facilities": "",
-  "note": "",
+  "note": "2020년 문체부 공공체육시설(와룡지구생활체육시설 파크골프장, 36홀)과 같은 구장 — 중복 등록된 pg2644(와룡지구생활체육시설 파크골프장)를 이 레코드로 병합(v3.12, 2026-12-26). 2025 문체부·진주시 현황은 51홀로 표기.",
   "built": "2024",
   "certified": true,
   "cert_no": "제 060호 (2025년)",
@@ -30922,6 +28945,10 @@
    {
     "n": "대한파크골프협회 · 공인 파크골프장",
     "u": "https://www.kpga7330.com/certification/certified-courses"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -30932,7 +28959,10 @@
   "id": "pgk_86769e5415",
   "legacy_id": "pg2645",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2644"
+  ]
  },
  {
   "name": "정촌파크골프장",
@@ -31264,49 +29294,6 @@
   "voucher": null
  },
  {
-  "name": "하대둔치생활체육시설 파크골프장",
-  "sido": "경상남도",
-  "sigungu": "진주시",
-  "addr": "",
-  "road": "",
-  "jibun": "",
-  "lat": "",
-  "lon": "",
-  "holes": 9,
-  "courses": null,
-  "area": null,
-  "fee": "",
-  "fee_local": "",
-  "fee_out": "",
-  "hours": "",
-  "closed": "",
-  "reserve": "",
-  "reserve_url": "",
-  "phone": "055-749-2114",
-  "mgr": "진주시",
-  "facilities": "",
-  "note": "",
-  "built": "2021",
-  "certified": false,
-  "cert_no": "",
-  "base": "2021-12-31",
-  "srcs": [
-   {
-    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
-    "u": "https://www.data.go.kr/data/15119078/fileData.do"
-   }
-  ],
-  "origin": "v1",
-  "conf": "public",
-  "sido_s": "경남",
-  "free": false,
-  "reservable": false,
-  "id": "pgk_2f3c4dfc1b",
-  "legacy_id": "pg2653",
-  "opening_state": "운영 중",
-  "voucher": null
- },
- {
   "name": "하대지구 파크골프장",
   "sido": "경상남도",
   "sigungu": "진주시",
@@ -31326,10 +29313,10 @@
   "reserve": "",
   "reserve_url": "",
   "phone": "055-749-2114",
-  "mgr": "",
+  "mgr": "진주시",
   "facilities": "",
-  "note": "",
-  "built": "",
+  "note": "중복 등록된 pg2653(하대둔치생활체육시설 파크골프장, 9홀·2021 문체부)을 이 레코드로 병합(v3.12, 2026-12-26). 진주시 현황 주소는 하대동 732-30(2025 문체부 732-20).",
+  "built": "2021",
   "certified": false,
   "cert_no": "",
   "base": "2026-02-19",
@@ -31337,6 +29324,14 @@
    {
     "n": "대한파크골프협회 · 전국 파크골프장",
     "u": "https://www.kpga7330.com/park-golf/courses"
+   },
+   {
+    "n": "문화체육관광부 · 2025년 전국 공공체육시설 현황(2024.12.31 기준)",
+    "u": "https://www.data.go.kr/data/3075606/fileData.do"
+   },
+   {
+    "n": "문화체육관광부 · 전국공공체육시설 현황(2021.12.31)",
+    "u": "https://www.data.go.kr/data/15119078/fileData.do"
    }
   ],
   "origin": "kpga",
@@ -31347,7 +29342,10 @@
   "id": "pgk_6a3aee88dc",
   "legacy_id": "pg2654",
   "opening_state": "운영 중",
-  "voucher": null
+  "voucher": null,
+  "merged_from": [
+   "pg2653"
+  ]
  },
  {
   "name": "도천파크골프장",
@@ -33866,10 +31864,6 @@
    {
     "n": "아이뉴스24(2026.10.7)",
     "u": "https://www.inews24.com/view/2012669"
-   },
-   {
-    "n": "천안시청 · 대표번호(시청 콜센터) 1422-36",
-    "u": "https://www.cheonan.go.kr/kor.do"
    }
   ],
   "origin": "local",
@@ -34661,5 +32655,58 @@
   "voucher": null,
   "coord_src": "주소 지오코딩(ArcGIS World Geocoder, 2026-12-17) — 김화읍 청양리 1055-1",
   "coord_precision": "지번"
+ },
+ {
+  "name": "상락원 파크골프장",
+  "sido": "경상남도",
+  "sigungu": "진주시",
+  "addr": "경상남도 진주시 판문동 1032",
+  "road": "경상남도 진주시 판문오동길115번길 62-33",
+  "jibun": "경상남도 진주시 판문동 1032",
+  "lat": 35.18481389400472,
+  "lon": 128.0306474558857,
+  "holes": 6,
+  "courses": null,
+  "area": 8264,
+  "fee": "",
+  "fee_local": "",
+  "fee_out": "",
+  "hours": "09:00~16:00 (하절기 17:00까지) · 점심 12:00~13:00 휴장",
+  "closed": "토·일요일·공휴일 (봄철 잔디 보호 휴장)",
+  "reserve": "",
+  "reserve_url": "",
+  "phone": "055-749-2114",
+  "mgr": "진주시",
+  "facilities": "",
+  "note": "2000.6.1 개장 — 대한민국 파크골프 시발지(2021.10.7 표지석). 진주시 노인복지타운 상락원 내 6홀·8,264㎡, 상락원(종합사회복지관) 소관으로 65세 이상 진주시민 이용. 협회 목록에 없는 구장이라 진주시 체육진흥과 현황·언론·카카오맵으로 추가(v3.13, 2026-12-26).",
+  "built": "2000",
+  "certified": false,
+  "cert_no": "",
+  "base": "2026-12-26",
+  "srcs": [
+   {
+    "n": "진주시 체육진흥과 · 파크골프장 현황",
+    "u": "https://www.jinju.go.kr/00135/01112/07334.web"
+   },
+   {
+    "n": "서울경제(2025.11.13) — 상락원파크골프장",
+    "u": "https://www.sedaily.com/article/14143216"
+   },
+   {
+    "n": "카카오맵 · 상락원파크골프장",
+    "u": "http://place.map.kakao.com/1358976904"
+   }
+  ],
+  "origin": "local",
+  "conf": "official",
+  "sido_s": "경남",
+  "free": false,
+  "reservable": false,
+  "id": "pgk_3df1465286",
+  "legacy_id": "pg2724",
+  "opening_state": "운영 중",
+  "voucher": null,
+  "coord_src": "카카오 지도 장소(상락원파크골프장, 2026-12-26)",
+  "coord_precision": "시설"
  }
 ]
