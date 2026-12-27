@@ -7,10 +7,10 @@
   "to": "2027-04-26"
  },
  "totals": {
-  "events": 2450,
-  "exhibitions": 460,
+  "events": 2451,
+  "exhibitions": 461,
   "performances": 1990,
-  "venues": 1083,
+  "venues": 1084,
   "sido_missing": 0
  },
  "sources": [
@@ -493,6 +493,16 @@
    "message": "",
    "fetched_at": "2026-12-27T08:56:00+09:00",
    "elapsed_s": 11.0
+  },
+  {
+   "id": "manual",
+   "name": "손으로 확인해 추가",
+   "url": "",
+   "status": "ok",
+   "count": 1,
+   "message": "scripts/manual_events.json — 손으로 확인해 넣은 일정(매일 자동 갱신에도 유지)",
+   "fetched_at": null,
+   "elapsed_s": 0.0
   }
  ],
  "adjustments": {
@@ -573,6 +583,21 @@
     "similarity": 1.0
    }
   ]
+ },
+ "manual_fix": {
+  "file": "scripts/manual_events.json",
+  "total": 1,
+  "added": [
+   {
+    "id": "manual:남가람박물관:20261229-시가된그림과화가들",
+    "title": "시가 된 그림과 화가들",
+    "venue_name": "남가람박물관",
+    "start_date": "2026-12-29",
+    "end_date": "2027-01-02"
+   }
+  ],
+  "skipped": [],
+  "errors": []
  },
  "retry_pass": {
   "retried": [],
@@ -23138,6 +23163,26 @@
    "fetched_at": "2026-12-27T08:52:31+09:00",
    "note": "서양음악(클래식)",
    "poster": "https://kopis.or.kr/upload/pfmPoster/PF_PF308542_261209_110548.png"
+  },
+  {
+   "id": "manual:남가람박물관:20261229-시가된그림과화가들",
+   "kind": "전시",
+   "title": "시가 된 그림과 화가들",
+   "venue_name": "남가람박물관",
+   "facility_id": "MB-0837",
+   "sido": "경상남도",
+   "place": "남가람박물관 제3전시실",
+   "start_date": "2026-12-29",
+   "end_date": "2027-01-02",
+   "time_text": "10:00-18:00",
+   "fee": "성인 2,000원 / 어린이·청소년 1,000원 / 유아 무료",
+   "url": "https://v.daum.net/v/20261227195258149",
+   "source": "manual",
+   "source_label": "경남일보 보도·남가람박물관 안내로 직접 확인",
+   "verified": true,
+   "fetched_at": "2026-12-27T21:30:00+09:00",
+   "note": "이성석 관장 그림시선집 『화중유시(畫中有詩)』 출간 기념전 — 수록 예술가 40인 참여. 개막일 12.29(화) 오후 3시 북토크·북사인회. 관람 10:00~18:00(화~일), 월요일 휴관. 관람료는 박물관 일반 관람료 기준이고 특별기획전 별도 요금이 있을 수 있음 · 문의 055-762-8380.",
+   "poster": "https://t1.daumcdn.net/news/202612/27/551747-NKrdSXo/20261227195259477mndf.jpg"
   },
   {
    "id": "kopis:PF308327",

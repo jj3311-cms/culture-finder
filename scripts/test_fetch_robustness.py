@@ -61,12 +61,20 @@ def run_main(prev_events, collector, tmpdir, second_pass="0"):
     os.environ["CULTURE_SECOND_PASS"] = second_pass
     FC.SECOND_PASS = (second_pass != "0")
     old_sources, old_argv = FC.SOURCES, sys.argv
+    # 2026-12-27 추가: scripts/manual_events.json 이 이 시험의 가짜 출처 결과에 섞이지 않게
+    # 다른(없는) 파일을 가리킨다 — manual_events 합치기 자체는 test_manual_events.py 가 검증한다.
+    old_manual = os.environ.get("CULTURE_MANUAL_EVENTS")
+    os.environ["CULTURE_MANUAL_EVENTS"] = os.path.join(tmpdir, "no_manual_events.json")
     FC.SOURCES = [("fake", "가짜 출처", "https://example.org", collector)]
     sys.argv = ["fetch_culture_events.py", "--out", out, "--days", "120"]
     try:
         code = FC.main()
     finally:
         FC.SOURCES, sys.argv = old_sources, old_argv
+        if old_manual is None:
+            os.environ.pop("CULTURE_MANUAL_EVENTS", None)
+        else:
+            os.environ["CULTURE_MANUAL_EVENTS"] = old_manual
     with open(out, encoding="utf-8") as f:
         cache = json.load(f)
     return code, cache

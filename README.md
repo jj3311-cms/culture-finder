@@ -61,6 +61,22 @@ https://jj3311-cms.github.io/culture-finder/
 보정 내역은 캐시·페이지의 `adjustments`에 남고, 페이지 ‘현황’·‘출처 보기’의
 ‘수집 → 반영’ 수치가 이 값으로 설명된다.
 
+### 손으로 확인해 넣는 일정 (`scripts/manual_events.json` · `scripts/manual_events.py`, 2026-12-27)
+
+48개 자동 출처에 아직 잡히지 않았지만 보도·기관 안내로 확인한 전시·공연을
+`scripts/manual_events.json`의 `events[]`에 자동 수집분과 같은 필드로 적는다(첫 항목: 진주 남가람박물관
+**시가 된 그림과 화가들**, 2026-12-29~2027-01-02).
+
+- `fetch_culture_events.py`가 정규화(`normalize_events`) **뒤**에 `manual_events.merge_manual_events()`로
+  합치므로, 매일 새벽 자동 갱신이 `events_cache.json`을 새로 써도 이 일정은 빠지지 않는다.
+  캐시 `manual_fix`에 넣음·건너뜀 내역이 남고, `sources[]`에 `manual` 한 줄(‘손으로 확인해 추가’)이 붙어
+  ‘출처별 반영·수집 건수’ 합계가 맞는다.
+- 종료일이 지난 항목은 수집기와 같은 `keep_old_days`(기본 14일) 기준으로 자동으로 빠진다.
+  같은 id 나 자동 수집분에 같은 일정(유형·시작일·제목·기관)이 이미 있으면 넣지 않는다(뒤늦게 API 에 잡혀도 중복 없음).
+- 바로 반영: `python3 scripts/manual_events.py --apply` (내역만 보려면 `--apply` 없이) → `python3 scripts/embed.py`.
+  실행 중 다른 파일을 쓰려면 환경변수 `CULTURE_MANUAL_EVENTS=경로`(시험에서 사용).
+- 테스트: `python3 -m unittest scripts/test_manual_events.py -v`
+
 수동 실행: Actions 탭 → “전시·공연 일정 갱신” → Run workflow
 
 ### 일정 탭의 휴관일 처리 (`isFacilityClosedOnDate`)

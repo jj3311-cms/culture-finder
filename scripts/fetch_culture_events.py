@@ -102,6 +102,10 @@ try:
     from dedup_national_museums import fix_national_museum_events     # noqa: E402
 except ImportError:                              # 보정 모듈을 빼고 돌려도 수집은 계속되게
     fix_national_museum_events = None
+try:
+    from manual_events import merge_manual_events as _merge_manual_events   # noqa: E402
+except ImportError:                              # 2026-12-27 추가 — 손으로 확인해 넣은 일정 합치기
+    _merge_manual_events = None
 
 SCHEMA_VERSION = "1.0"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -2508,6 +2512,34 @@ def main():
         print("  · 아직 빈칸: %s | %s" % ((e.get("venue_name") or "(기관명 없음)")[:40],
                                        (e.get("title") or "")[:40]))
 
+    # ── 손으로 확인해 넣은 일정(scripts/manual_events.json) 합치기 (2026-12-27 추가) ──
+    #  자동 수집에 없는 전시·공연을 보도·기관 안내로 확인해 넣는다. 매일 새벽 fetch 가
+    #  캐시를 새로 써도 이 파일의 일정은 빠지지 않는다(종료일이 지나면 자동으로 빠짐).
+    #  정규화(normalize_events) **뒤**에 더해 자동 수집분과 섞여 중복 병합되는 일을 막는다.
+    manual_report = None
+    if _merge_manual_events is None:
+        print("::warning::manual_events.py가 없어 손으로 확인한 일정 합치기를 건너뜁니다")
+    else:
+        try:
+            cleaned, manual_report = _merge_manual_events(cleaned, cutoff=cutoff)
+            print("손으로 확인한 일정: %d건 (넣음 %d · 건너뜀 %d · 오류 %d)"
+                  % (manual_report["total"], len(manual_report["added"]),
+                     len(manual_report["skipped"]), len(manual_report["errors"])))
+            for it in manual_report["added"]:
+                print("  · 넣음 %s | %s (%s~%s)" % (it.get("title"), it.get("venue_name"),
+                                                it.get("start_date"), it.get("end_date")))
+            for it in manual_report["skipped"]:
+                print("  · 건너뜀 %s (%s)" % (it.get("id"), it.get("reason")))
+            for it in manual_report["errors"]:
+                print("::warning::손으로 확인한 일정 %s 오류: %s" % (it.get("id"), it.get("reason")))
+            if manual_report["added"]:
+                status.append({"id": "manual", "name": "손으로 확인해 추가", "url": "",
+                               "status": "ok", "count": len(manual_report["added"]),
+                               "message": "scripts/manual_events.json — 매일 자동 갱신에도 유지",
+                               "fetched_at": None, "elapsed_s": 0.0})
+        except Exception as e:                 # noqa: BLE001 — 합치기 실패로 수집 전체를 멈추지 않는다
+            print("::warning::손으로 확인한 일정 합치기를 건너뜁니다: %s" % e)
+
     venues = {}
     for e in cleaned:
         venues.setdefault(e.get("venue_name") or "기타", 0)
@@ -2528,6 +2560,7 @@ def main():
         "national_fix": national_fix,       # 국립박물관 13곳 보정 건수(화면에는 쓰지 않는 기록)
         "tier2_fix": tier2_fix,             # 2순위 전시관 중복 정리 내역(같은 이유로 기록만 남김)
         "tier3_fix": tier3_fix,             # 3순위 국공립·대학박물관 중복 정리 내역
+        "manual_fix": manual_report,        # 손으로 확인해 넣은 일정(scripts/manual_events.json) 합치기 내역
         "retry_pass": retry_report,         # 2차 수집 결과(회복·실패 출처) — 화면에는 쓰지 않음
         "events": cleaned,
     }
