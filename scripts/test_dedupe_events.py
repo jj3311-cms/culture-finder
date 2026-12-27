@@ -156,6 +156,47 @@ class DedupeUnitTest(unittest.TestCase):
         self.assertEqual(rep["removed"], 0)
 
 
+class DedupeV21Test(unittest.TestCase):
+    """v2.1(2026-12-27) 보완 — 홀·별칭 정규화, note=='전시' kind 보정, R6 부제 생략형 부분 문자열."""
+
+    def test_numberblocks_subtitle_containment_merge(self):
+        c = _ev(410652, "cultureinfo", "넘버블록스", venue="국립중앙박물관 극장 용",
+                kind="공연", start="2027-01-08", end="2027-03-01")
+        k = _ev(1, "kopis", "넘버블록스 시즌2: 자이언트 랜드를 찾아서 [서울]",
+                venue="국립중앙박물관 극장 용", kind="공연", start="2027-01-08", end="2027-03-01",
+                id="kopis:PF305630")
+        out, rep = D.dedupe_events(_cache([c, k]))
+        self.assertEqual(rep["removed"], 1)
+        self.assertEqual([e["id"] for e in out["events"]], ["kopis:PF305630"])
+        self.assertEqual(out["events"][0]["also_in"][0]["id"], "cultureinfo:410652")
+
+    def test_subtitle_containment_rules(self):
+        self.assertTrue(D.subtitle_containment("넘버블록스", "넘버블록스 시즌2: 자이언트 랜드를 찾아서 [서울]")["match"])
+        self.assertTrue(D.subtitle_containment("투명물고기", "[청주] 어린이가족뮤지컬 투명물고기")["match"])
+        self.assertFalse(D.subtitle_containment("캣츠", "캣츠 오리지널 내한공연")["match"])       # 3자 이하
+        self.assertFalse(D.subtitle_containment("시즌1", "시즌2")["match"])
+        self.assertFalse(D.subtitle_containment("신년음악회", "서울시향 신년음악회")["match"])    # 일반어만
+
+    def test_venue_alias_and_hall_mismatch_blocked(self):
+        self.assertEqual(D.canonical_venue("예술의전당 [서울] IBK기업은행챔버홀"),
+                         D.canonical_venue("예술의전당 [서울]"))
+        self.assertEqual(D.venue_hall("예술의전당 [서울] IBK기업은행챔버홀"), "ibk기업은행챔버홀")
+        self.assertTrue(D.venues_compatible("예술의전당 [서울] IBK기업은행챔버홀", "예술의전당 [서울]"))
+        self.assertFalse(D.venues_compatible("예술의전당 [서울] IBK기업은행챔버홀", "예술의전당 [서울] 리사이틀홀"))
+        self.assertFalse(D.venues_compatible("세종문화회관 세종대극장", "세종문화회관 세종체임버홀"))
+
+    def test_kind_fix_from_note(self):
+        exh = _ev(1, "cultureinfo", "이신영 展 《업(Karma)》", venue="슬도아트", kind="공연",
+                  start="2026-11-13", end="2027-01-24", note="전시")
+        perf = _ev(2, "cultureinfo", "서울시향 신년음악회", venue="예술의전당", kind="공연",
+                   start="2027-01-09", end="2027-01-09", note="전시")
+        out, rep = D.dedupe_events(_cache([exh, perf]))
+        kinds = {e["id"]: e["kind"] for e in out["events"]}
+        self.assertEqual(kinds["cultureinfo:1"], "전시")     # note=='전시' → 보정
+        self.assertEqual(kinds["cultureinfo:2"], "공연")     # 제목에 공연 키워드 → 보류
+        self.assertEqual((rep["kind_checked"], rep["kind_fixed"]), (2, 1))
+
+
 class FetchPipelineTest(unittest.TestCase):
     """fetch_culture_events.main() 이 캐시를 만든 뒤 dedupe_events 를 거치는지."""
 

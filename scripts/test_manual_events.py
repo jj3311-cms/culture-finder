@@ -47,7 +47,8 @@ def _auto_event(i, **kw):
 def _manual_event(**kw):
     e = {"id": "manual:테스트관:20261229-테스트전",
          "kind": "전시", "title": "테스트 전시", "venue_name": "테스트관",
-         "facility_id": "MB-0001", "sido": "경상남도", "place": "테스트관 제1전시실",
+         "facility_id": "MB-0001", "sido": "경상남도", "sigungu": "진주시", "place": "테스트관 제1전시실",
+         "addr": "경남 진주시 내동면 칠봉산길 190",
          "start_date": "2026-12-29", "end_date": "2027-01-02", "time_text": "10:00-18:00",
          "fee": "무료", "url": "https://example.org/manual",
          "source": "manual", "source_label": "직접 확인", "verified": True,
@@ -85,6 +86,8 @@ class ManualMergeTest(unittest.TestCase):
         self.assertEqual(m["fee"], "무료")
         self.assertIn("note", m)
         self.assertIn("poster", m)
+        self.assertEqual(m["sigungu"], "진주시")                 # 시·군·구·주소도 그대로 싣는다
+        self.assertEqual(m["addr"], "경남 진주시 내동면 칠봉산길 190")
         keys = [(e.get("start_date") or "", e.get("venue_name") or "", e.get("title") or "") for e in out]
         self.assertEqual(keys, sorted(keys))                 # fetch 와 같은 정렬
 
@@ -150,6 +153,13 @@ class RepoFileTest(unittest.TestCase):
             self.assertLessEqual(it["start_date"], it["end_date"])
         out, rep = ME.merge_manual_events([], cutoff="2000-01-01")
         self.assertEqual(len(rep["added"]), len(items))
+        for it in items:                                       # 시·군·구·주소(진주 검색·상세 주소 줄)
+            self.assertTrue(it.get("sigungu"), "%s: sigungu 비었음" % it.get("id"))
+            self.assertTrue(it.get("addr"), "%s: addr 비었음" % it.get("id"))
+        ng = [e for e in ME.load_manual_events(ME.DEFAULT_PATH) if e["id"].startswith("manual:남가람박물관:")]
+        self.assertEqual(len(ng), 1)
+        self.assertIn("진주", ng[0]["sigungu"])
+        self.assertIn("진주", ng[0]["addr"])
         kept, stats = normalize_events(out)                   # 임베더/수집기 공통 정규화를 지나도
         self.assertEqual(len(kept), len(out))                 # 그대로 남는다
         self.assertEqual(stats["date_dropped"], 0)

@@ -13,6 +13,8 @@ scripts/manual_events.json 에 적어 두면, 매일 새벽 fetch_culture_events
     이미 들어 있으면 넣지 않는다 — API 에 뒤늦게 잡혀도 두 번 보이지 않게.
   · 넣은 일정은 자동 수집분과 같은 필드 형식을 쓰고, source 는 "manual",
     source_label 은 파일에 적은 값(없으면 "손으로 확인해 추가")을 쓴다.
+  · sigungu(시·군·구)·addr(주소)도 적으면 그대로 싣는다(값이 있을 때만 키가 생긴다).
+    상세 창의 주소 줄·홍보 문구·‘무료 등록’ 이벤트와 같은 자리에 쓰인다.
   · 캐시 sources[] 에 "manual" 한 줄을 더해 화면 ‘출처별 반영·수집 건수’의 합계가 맞게 한다.
 """
 import argparse
@@ -31,8 +33,8 @@ SOURCE_NAME = "손으로 확인해 추가"
 DEFAULT_LABEL = "손으로 확인해 추가"
 KINDS = ("전시", "공연")
 YMD_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-FIELDS = ("id", "kind", "title", "venue_name", "facility_id", "sido", "place",
-          "start_date", "end_date", "time_text", "fee", "url", "source",
+FIELDS = ("id", "kind", "title", "venue_name", "facility_id", "sido", "sigungu", "place",
+          "addr", "start_date", "end_date", "time_text", "fee", "url", "source",
           "source_label", "verified", "fetched_at", "note", "poster")
 
 
@@ -161,6 +163,10 @@ def merge_manual_events(events, path=None, cutoff=None):
             ev["note"] = str(m["note"]).strip()
         if m.get("poster"):
             ev["poster"] = str(m["poster"]).strip()
+        if m.get("sigungu"):
+            ev["sigungu"] = str(m["sigungu"]).strip()
+        if m.get("addr"):
+            ev["addr"] = str(m["addr"]).strip()
         out.append(ev)
         ids.add(eid)
         report["added"].append({"id": eid, "title": title, "venue_name": venue,

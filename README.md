@@ -75,6 +75,11 @@ https://jj3311-cms.github.io/culture-finder/
   같은 id 나 자동 수집분에 같은 일정(유형·시작일·제목·기관)이 이미 있으면 넣지 않는다(뒤늦게 API 에 잡혀도 중복 없음).
 - 바로 반영: `python3 scripts/manual_events.py --apply` (내역만 보려면 `--apply` 없이) → `python3 scripts/embed.py`.
   실행 중 다른 파일을 쓰려면 환경변수 `CULTURE_MANUAL_EVENTS=경로`(시험에서 사용).
+- `sigungu`(시·군·구)·`addr`(주소)도 적으면 그대로 싣는다(값이 있을 때만 키가 생긴다).
+  예: 남가람박물관 `sigungu: "진주시"`, `addr: "경남 진주시 내동면 칠봉산길 190"` — 일정 탭 키워드 검색이
+  `제목|시설명|sigungu` 를 보므로(2026-12-27, `evFiltered`·`rcBaseList`) `진주` 검색과 진주 한지 그림카드에 잡힌다.
+  자동 수집 일정에는 `sigungu` 필드가 없어 기존 검색 결과는 그대로다(주소 `addr` 는 검색에 넣지 않는다 — v1.5 원칙).
+  `sigungu`·`addr` 는 상세의 📣 홍보용 공유(카톡 문구·홍보 카드) 주소 줄에도 쓰인다.
 - 테스트: `python3 -m unittest scripts/test_manual_events.py -v`
 
 수동 실행: Actions 탭 → “전시·공연 일정 갱신” → Run workflow
@@ -92,7 +97,11 @@ https://jj3311-cms.github.io/culture-finder/
   더 엄격한 조건(영어 토큰 3개 겹침·핵심 제목 일치·토큰 집합 일치)만 병합한다.
 - 병합 근거는 기존 형식대로 `also_in`(교차출처)·`merged_from`(같은 출처)에 남고,
   `totals`와 `adjustments.dedupe_clusters`·`dedupe_removed`가 함께 갱신된다. 2026-12-27 첫 적용: 2,451→2,425건(26묶음·빈 칸 보충 25건).
-- 테스트: `python3 scripts/test_dedupe_events.py` (11건·오프라인) · CLI: `python3 scripts/dedupe_events.py --in … --out … --report …`
+- **v2.1 (2026-12-27 2차 적용): 2,425→2,359건**(64묶음·66건 제거·빈 칸 보충 58건, 전시 454·공연 1,905·기관 1,051).
+  · `VENUE_ALIAS_GROUPS` 71시설·193별칭(시설·홀 접기) — 서로 다른 홀이 명시되면 비교하지 않는다(`venues_compatible`).
+  · `note == '전시'` 인데 `kind == '공연'` 인 4건을 `전시`로 보정(제목에 공연 키워드가 있으면 보류).
+  · R6 `subtitle_containment` — 같은 시설·기간·분류·호환 홀에서 부제를 뺀 짧은 제목(4자 이상, 알맹이 있음)이 긴 제목에 그대로 들어가면 병합(예: `넘버블록스` → `넘버블록스 시즌2: 자이언트 랜드를 찾아서 [서울]`).
+- 테스트: `python3 scripts/test_dedupe_events.py` (15건·오프라인) · CLI: `python3 scripts/dedupe_events.py --in … --out … --report …`
 
 ### 일정 탭의 휴관일 처리 (`isFacilityClosedOnDate`)
 
