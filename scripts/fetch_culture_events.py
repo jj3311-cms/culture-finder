@@ -106,6 +106,10 @@ try:
     from manual_events import merge_manual_events as _merge_manual_events   # noqa: E402
 except ImportError:                              # 2026-12-27 추가 — 손으로 확인해 넣은 일정 합치기
     _merge_manual_events = None
+try:
+    from dedupe_events import dedupe_events as _dedupe_events_extra   # noqa: E402
+except ImportError:                              # 2026-12-27 추가 — 교차출처 중복 제거(장소·기간·분류 묶음 + 제목 유사도)
+    _dedupe_events_extra = None
 
 SCHEMA_VERSION = "1.0"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -2564,6 +2568,25 @@ def main():
         "retry_pass": retry_report,         # 2차 수집 결과(회복·실패 출처) — 화면에는 쓰지 않음
         "events": cleaned,
     }
+
+    # ── 교차출처 중복 제거 (scripts/dedupe_events.py · 2026-12-27 추가) ──────────
+    #  같은 장소(정규화 장소명)·같은 기간·같은 분류(kind) 안에서 출처가 다른 같은 작품·공연을
+    #  한 건으로 병합하고, 대표 건의 빈 칸(poster·fee·url·note·place·addr·gps·facility_id 등)을
+    #  다른 출처 값으로 채운다. totals 와 adjustments(dedupe_clusters·dedupe_removed)도 이 모듈이
+    #  더해 갱신한다. 손으로 확인한 일정(manual) 뒤에 돌려 자동 수집분과 섞이지 않게 한다.
+    dedupe_report = None
+    if _dedupe_events_extra is None:
+        print("::warning::dedupe_events.py가 없어 교차출처 중복 제거를 건너뜁니다")
+    else:
+        try:
+            cache, dedupe_report = _dedupe_events_extra(cache)
+            cleaned = cache["events"]
+            print("교차출처 중복 제거: %d건 → %d건 (병합 %d묶음 · 제거 %d건 · 빈 칸 보충 %d건)"
+                  % (dedupe_report["input_events"], dedupe_report["output_events"],
+                     dedupe_report["clusters"], dedupe_report["removed"], dedupe_report["enriched_events"]))
+        except Exception as e:                 # noqa: BLE001 — 중복 제거 실패로 수집 전체를 멈추지 않는다
+            print("::warning::교차출처 중복 제거를 건너뜁니다: %s" % e)
+            dedupe_report = None
 
     print("\n합계: 전시 %d · 공연 %d · 기관 %d곳"
           % (cache["totals"]["exhibitions"], cache["totals"]["performances"], cache["totals"]["venues"]))

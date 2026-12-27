@@ -79,6 +79,21 @@ https://jj3311-cms.github.io/culture-finder/
 
 수동 실행: Actions 탭 → “전시·공연 일정 갱신” → Run workflow
 
+### 교차출처 중복 제거 (`scripts/dedupe_events.py`, 2026-12-27)
+
+같은 장소(정규화 장소명)·같은 기간(`start_date`·`end_date`)·같은 분류(`kind`) 안에서 출처가 다른
+같은 작품·공연을 한 건으로 병합한다. `fetch_culture_events.py`가 캐시를 만들 때
+`manual_events` 합치기 **뒤**에 `dedupe_events.dedupe_events(cache)`를 불러 매일 자동 갱신에서도 유지된다.
+
+- 대표 건 우선순위: 기관 공식 홈페이지 > KOPIS > 서울 열린데이터광장 > cultureinfo > 기타.
+  대표 건의 빈 칸(`poster`·`fee`·`url`·`note`·`time_text`·`place`·`addr`·`gps`·`facility_id`·`sido`)만
+  다른 출처 값으로 채우고, 이미 있는 값은 덮어쓰지 않는다.
+- 오병합 방지: 제목 핵심어 포함 관계(`core_containment`) 또는 토큰 겹침이 충분할 때만. 같은 출처끼리는
+  더 엄격한 조건(영어 토큰 3개 겹침·핵심 제목 일치·토큰 집합 일치)만 병합한다.
+- 병합 근거는 기존 형식대로 `also_in`(교차출처)·`merged_from`(같은 출처)에 남고,
+  `totals`와 `adjustments.dedupe_clusters`·`dedupe_removed`가 함께 갱신된다. 2026-12-27 첫 적용: 2,451→2,425건(26묶음·빈 칸 보충 25건).
+- 테스트: `python3 scripts/test_dedupe_events.py` (11건·오프라인) · CLI: `python3 scripts/dedupe_events.py --in … --out … --report …`
+
 ### 일정 탭의 휴관일 처리 (`isFacilityClosedOnDate`)
 
 일정 탭에서 기간을 **‘오늘’** 또는 **📅 날짜 선택**(하루)으로 보면, 그 일정이 연결된 시설
@@ -438,3 +453,17 @@ python3 scripts/fetch_culture_events.py --only hoam,daelim,museumsan --dry-run  
   `1422-36`은 전화 걸기 링크에서 `tel:142236`으로 연결된다.
 - v3.6 반영 때 `PARKGOLF_SRC`를 84개로 둔 채 pg2031·pg2718이 배열 밖(85·86번)을 가리켜 출처 한 줄이 화면에서 빠졌다 → v3.7에서 87개로 채워 바로잡았다.
 - 동두천은 **이미 1건**(`pg2229` 27홀 · `merged_from: ["pg2230"]`)이다 — 중복 통합이 끝난 상태라 손대지 않았다.
+
+## ✨ 검색기 v1.22~v1.23 (2026-12-27) — 무료 등록 창구 · 지역 목록 한지 그림카드 · 중복 제거
+
+- **v1.22 무료 등록**: 첫 화면 `🎨 개인전·소규모 공연 무료 등록` 버튼(+ 바닥글 `🎨 무료 등록`) → `#regModal` 안내 →
+  실서비스 구글 폼. 1건 상세·1건 목록에 📣 홍보용 공유(1080×1350 홍보 카드·카톡 문구), `?q=` 딥링크.
+- **v1.23 지역 목록 한지 그림카드**: ‘목록 전체 보기’(지역·기간·유형·검색 조건을 그대로 이어받은 목록 모달)
+  맨 위·맨 아래에 `🖼️ 카톡용 카드 이미지 만들기` 버튼(`rcEntryBar`·`rcFootBtn`).
+  카드 창(`#regionCardModal`)에서 유형(전체/전시/공연)·요금(무료만)·정렬(마감 임박순/개막 임박순)을 더 고르고,
+  기준일부터 한 달(30일) 안의 일정만 한 장 7건·최대 2장(14건)으로 **1280px 한지 Canvas PNG**를 만든다.
+  푸터 QR 2개(구름 블로그·전국 전시·공연 찾기)는 매트릭스를 직접 그린다. 모바일은 `navigator.share`(카톡), PC는 PNG 저장.
+- **중복 제거 반영**: `scripts/dedupe_events.py` 연결·정제 캐시 임베드(2,425건, 전시 460·공연 1,965·기관 1,084).
+  울산박물관 〈울산 문화유산〉 특별전처럼 cultureinfo/KOPIS 사본이 둘로 보이던 26묶음이 한 건으로 합쳐졌다.
+- **시설 DB 보정**: `MB-0837` 남가람박물관 — 관람시간 `10:00-18:00` · 대표전화 `055-762-8380`(개관 시각 칸 10:00).
+- 배포 검증(Playwright 1280×900·모바일 390×844 27/27 PASS): `work_1227_integrated/verify_integrated.py`.
