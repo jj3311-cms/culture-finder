@@ -2056,6 +2056,23 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   .ev-export-btns .ex-btn{font-size:11.5px;gap:3px;letter-spacing:-.02em}
 }
 </style>
+<style id="list-card-share">
+/* ════════════════════════════════════════════════════════════════════
+   v1.27 (2026-12-28) — 모든 목록 화면 ‘💬 카톡용 복사’ + ‘🖼️ 그림카드 만들기’
+   (시설 찾기 · 시설로 찾기 · 달력 날짜 목록 · 화제작 10선 · 전시 화제 뉴스 · 목록 모달)
+   미리보기 창은 v1.26 일정 카드(.rc-*) 스타일을 그대로 쓴다.
+   ════════════════════════════════════════════════════════════════════ */
+#listCardModal .modal-panel{max-width:600px}
+#listCardModal .rc-page figcaption{white-space:normal}
+#listCardModal .rc-btn[disabled]{opacity:.45;cursor:default}
+#listCardModal .rc-btn[disabled]:hover{filter:none}
+.fac-export{margin:10px 0 0}
+.cal-export{margin:2px 0 12px}
+.hot-export{margin:10px 0 14px}
+.news-export{margin:12px 0 14px}
+.lx-modal-export{margin:0 0 12px}
+.cal-export .ex-note,.lx-modal-export .ex-note{display:none}
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -2136,6 +2153,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         </div><!-- /#advB -->
 
         <div class="resultline" id="resultlineB"></div>
+        <div class="ev-export fac-export" id="facExportB">
+          <div class="ev-export-btns">
+            <button type="button" class="ex-btn" id="facCopy" aria-label="지금 조건으로 추출된 시설 목록 전체를 카톡에 붙여넣을 수 있게 복사"><span class="ei" aria-hidden="true">💬</span> 카톡용 복사</button>
+            <button type="button" class="ex-btn" id="facCard" aria-label="지금 조건으로 추출된 시설 목록 전체를 한지 그림카드 이미지로 만들어 카톡으로 보내거나 저장"><span class="ei" aria-hidden="true">🖼️</span> 그림카드 만들기</button>
+          </div>
+          <p class="ex-note">복사·그림카드는 서버에 저장·수집하지 않으며, 사용 중인 기기의 클립보드·공유 시트로만 전달됩니다.</p>
+        </div>
       </section>
 
       <div class="results">
@@ -2243,6 +2267,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         <p class="cond-note" id="condNoteA">🌙 ‘밤 열림’ = 오늘 폐관이 <b>19시 이후</b>인 시설(야간 개관)</p>
 
         <div class="resultline" id="resultlineA"></div>
+        <div class="ev-export fac-export" id="facExportA">
+          <div class="ev-export-btns">
+            <button type="button" class="ex-btn" id="facACopy" aria-label="지금 조건으로 추출된 ‘시설로 찾기’ 목록 전체를 카톡에 붙여넣을 수 있게 복사"><span class="ei" aria-hidden="true">💬</span> 카톡용 복사</button>
+            <button type="button" class="ex-btn" id="facACard" aria-label="지금 조건으로 추출된 ‘시설로 찾기’ 목록 전체를 한지 그림카드 이미지로 만들어 카톡으로 보내거나 저장"><span class="ei" aria-hidden="true">🖼️</span> 그림카드 만들기</button>
+          </div>
+          <p class="ex-note">복사·그림카드는 서버에 저장·수집하지 않으며, 사용 중인 기기의 클립보드·공유 시트로만 전달됩니다.</p>
+        </div>
       </section>
 
       <div class="results">
@@ -2299,6 +2330,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
           <ul class="hot-crit" id="hotCrit"></ul>
         </div>
         <p class="hot-count" id="hotCount"></p>
+        <div class="ev-export hot-export" id="hotExport">
+          <div class="ev-export-btns">
+            <button type="button" class="ex-btn" id="hotCopy" aria-label="지금 볼 수 있는 화제작 10선 목록 전체를 카톡에 붙여넣을 수 있게 복사"><span class="ei" aria-hidden="true">💬</span> 카톡용 복사</button>
+            <button type="button" class="ex-btn" id="hotCard" aria-label="지금 볼 수 있는 화제작 10선 목록 전체를 한지 그림카드 이미지로 만들어 카톡으로 보내거나 저장"><span class="ei" aria-hidden="true">🖼️</span> 그림카드 만들기</button>
+          </div>
+          <p class="ex-note">복사·그림카드는 서버에 저장·수집하지 않으며, 사용 중인 기기의 클립보드·공유 시트로만 전달됩니다.</p>
+        </div>
         <div class="hot-grid" id="hotGrid"></div>
         <p class="hot-note" id="hotNote"></p>
       </div>
@@ -2307,6 +2345,13 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
         <div class="news-hero">
           <h2>📰 전시 화제 뉴스<small>2026년 11~12월 보도 13건 · 제목을 누르면 원문이 새 창에서 열립니다</small></h2>
           <p class="lead">위의 화제작 목록과 섞이지 않도록 따로 두었습니다. 전시 개막·예고를 다룬 보도 가운데 굵직한 13건을 골라, 기사 제목과 언론사·보도일, 그리고 보도 내용을 한 줄로 요약해 실었습니다.</p>
+        </div>
+        <div class="ev-export news-export" id="newsExport">
+          <div class="ev-export-btns">
+            <button type="button" class="ex-btn" id="newsCopy" aria-label="전시 화제 뉴스 13건 목록 전체를 카톡에 붙여넣을 수 있게 복사"><span class="ei" aria-hidden="true">💬</span> 카톡용 복사</button>
+            <button type="button" class="ex-btn" id="newsCard" aria-label="전시 화제 뉴스 13건 목록 전체를 한지 그림카드 이미지로 만들어 카톡으로 보내거나 저장"><span class="ei" aria-hidden="true">🖼️</span> 그림카드 만들기</button>
+          </div>
+          <p class="ex-note">복사·그림카드는 서버에 저장·수집하지 않으며, 사용 중인 기기의 클립보드·공유 시트로만 전달됩니다.</p>
         </div>
         <ol class="news-list">
           <li><a class="news-item" href="https://www.hankyung.com/article/202612176075i" target="_blank" rel="noopener noreferrer">
@@ -2432,7 +2477,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <span class="foot-qr-code"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="74" height="74" shape-rendering="crispEdges" role="img" aria-label="구름 블로그 QR코드"><rect width="37" height="37" fill="#ffffff"/><path fill="#000000" d="M4 4h7v1h-7zM15 4h1v1h-1zM17 4h1v1h-1zM19 4h3v1h-3zM24 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h6v1h-6zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h3v1h-3zM20 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h4v1h-4zM20 7h2v1h-2zM23 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM18 8h6v1h-6zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM16 9h2v1h-2zM19 9h2v1h-2zM22 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM15 11h1v1h-1zM17 11h4v1h-4zM5 12h1v1h-1zM7 12h4v1h-4zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h3v1h-3zM25 12h2v1h-2zM28 12h2v1h-2zM31 12h1v1h-1zM4 13h2v1h-2zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM27 13h5v1h-5zM6 14h6v1h-6zM13 14h1v1h-1zM15 14h1v1h-1zM21 14h1v1h-1zM24 14h3v1h-3zM9 15h1v1h-1zM12 15h3v1h-3zM18 15h2v1h-2zM21 15h3v1h-3zM27 15h3v1h-3zM32 15h1v1h-1zM5 16h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h3v1h-3zM16 16h2v1h-2zM19 16h2v1h-2zM24 16h3v1h-3zM29 16h1v1h-1zM31 16h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h3v1h-3zM5 18h2v1h-2zM9 18h3v1h-3zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h4v1h-4zM27 18h1v1h-1zM29 18h1v1h-1zM32 18h1v1h-1zM4 19h3v1h-3zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM25 19h1v1h-1zM28 19h5v1h-5zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM15 20h2v1h-2zM22 20h3v1h-3zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM14 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM28 21h2v1h-2zM4 22h2v1h-2zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM4 23h3v1h-3zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h2v1h-2zM16 23h5v1h-5zM25 23h3v1h-3zM30 23h3v1h-3zM4 24h2v1h-2zM7 24h2v1h-2zM10 24h1v1h-1zM13 24h4v1h-4zM20 24h2v1h-2zM24 24h5v1h-5zM30 24h1v1h-1zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h3v1h-3zM4 26h7v1h-7zM13 26h1v1h-1zM19 26h1v1h-1zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h2v1h-2zM28 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM20 28h1v1h-1zM22 28h7v1h-7zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM15 29h4v1h-4zM27 29h1v1h-1zM29 29h3v1h-3zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h1v1h-1zM18 30h2v1h-2zM21 30h1v1h-1zM24 30h2v1h-2zM27 30h6v1h-6zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM4 32h7v1h-7zM13 32h1v1h-1zM15 32h1v1h-1zM17 32h3v1h-3zM22 32h1v1h-1zM24 32h1v1h-1zM27 32h2v1h-2z"/></svg></span>
       <span class="foot-qr-cap"><b>블로그에서 더 보기</b><small>m.blog.naver.com/jj3311</small></span>
     </a>
-    <p class="foot-ver">v1.26 · 2026.12.28 수정</p>
+    <p class="foot-ver">v1.27 · 2026.12.28 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2523,6 +2568,30 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   </div>
 </div>
 
+
+<!-- 🖼️ 목록 한지 그림카드 — 시설·달력·화제작·뉴스·목록 공용 미리보기 (v1.27 · 2026-12-28) -->
+<div class="modal" id="listCardModal" hidden>
+  <div class="modal-bg" data-close="listCardModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="lcTitle">
+    <button class="m-close" type="button" data-close="listCardModal" aria-label="닫기">✕</button>
+    <div class="modal-head">
+      <div>
+        <h2 id="lcTitle">🖼️ 목록 한지 그림카드</h2>
+        <p class="sub" id="lcSub">—</p>
+      </div>
+    </div>
+    <div class="modal-body rc-body">
+      <p class="rc-sum" id="lcSum">—</p>
+      <div class="rc-list" id="lcList"></div>
+      <p class="rc-empty" id="lcEmpty" hidden>—</p>
+    </div>
+    <div class="modal-foot rc-foot">
+      <button type="button" class="rc-btn" id="lcSave">⬇️ 전체 이미지 저장</button>
+      <button type="button" class="rc-btn primary" id="lcShare" hidden>💬 카톡으로 보내기</button>
+      <button type="button" class="rc-btn" data-close="listCardModal">닫기</button>
+    </div>
+  </div>
+</div>
 
 <!-- 🖼️ 일정 목록 한지 그림카드 — 현재 목록 자동 분할·미리보기 (v1.26 · 2026-12-28) -->
 <div class="modal" id="scheduleCardModal" hidden>
@@ -3958,6 +4027,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         (!S.sigungu || districtOf(r) === S.sigungu) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (!q || matchQuery(r, q));
     }).length;
     if(hiddenClosed) rl.appendChild(document.createTextNode(" · 휴관 중 " + hiddenClosed + "곳 제외"));
+    FAC_LAST_B = { list: list, shown: shown, qRaw: String(S.q || "").trim(), where: where, hiddenClosed: hiddenClosed };   /* v1.27 내보내기 */
   }
 
   function refreshFavLabels(){
@@ -4099,6 +4169,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var rl = $("resultlineA"); rl.textContent = "";
     rl.appendChild(el("b", null, revealed.length + "곳"));
     rl.appendChild(document.createTextNode(" · 오늘(" + DOW[DOWT] + " " + md(T) + ") 기준"));
+    FAC_LAST_A = { list: revealed.concat(locked), qRaw: String(S.q || "").trim() };   /* v1.27 내보내기 */
   }
   function regionOf(rec){
     var map = {서울:"서울",경기:"경기",인천:"경기",강원:"강원",광주:"호남",전남:"호남",전북:"호남",
@@ -4410,6 +4481,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       });
     }
     if(ctx && ctx.src === "region") body.appendChild(rcEntryBar(ctx));
+    if(list.length > 1) body.appendChild(lxEventListBar(title, list, note));   /* v1.27 목록 모달 내보내기 */
     body.appendChild(sec);
     if(list.length === 1) body.appendChild(promoBlock(list[0]));   /* v1.22 — 1건 목록에도 📣 홍보용 공유 */
     $("dmFoot").textContent = "";
@@ -5782,6 +5854,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     });
     head.appendChild(sortBtn);
     box.appendChild(head);
+    box.appendChild(lxCalBar(day, list));   /* v1.27 달력 날짜 목록 내보내기 */
 
     if(!list.length){
       var msg = (CAL.sido || CAL.venue)
@@ -7561,11 +7634,13 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     y += 18;
     var qBox = 138, qPad = 4, qGap = 20, qCapH = 46;
     var qy = y;
-    var qx2 = W - P - qBox, qx1 = qx2 - qGap - qBox;
     var facHome = spec.homeUrl || "";
     var facQr = facHome ? shareHomeQr(facHome) : null;
     var twoQr = !!facQr;                                     /* 왼쪽 QR 자리 — 시설은 공식 홈페이지가 있을 때만 */
-    var qcW = CW - (twoQr ? (2 * qBox + qGap) : qBox) - 20;
+    var qx2 = W - P - qBox;                                  /* 오른쪽 끝 — 구름 블로그 QR */
+    var qx1 = P;                                             /* 왼쪽 끝 — 공식 누리집 QR (2개일 때) */
+    var tx = twoQr ? (P + qBox + qGap) : P;                  /* v1.27 3단: [왼쪽 QR — 가운데 주소·안내 — 오른쪽 QR] */
+    var qcW = twoQr ? (W - P - qBox - qGap - tx) : (CW - qBox - 20);
     var ty = y;
     /* 주소 줄 — 17.5px 우선, 안 들어가면 12.5px까지 줄이고, 그래도 길면(긴 URL) ‘이름 한 줄 + URL을 / 뒤에서 나눠 줄바꿈’ */
     function footUrlLine(label, url){
@@ -7577,7 +7652,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var lh = lines.length > 1 ? 22 : 24;
       if(!dry){
         ctx.fillStyle = "#6B4A2F"; ctx.font = shareSans(size, "700"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-        for(var fl = 0; fl < lines.length; fl++) ctx.fillText(lines[fl], P, ty + size * 0.86 + fl * lh);
+        for(var fl = 0; fl < lines.length; fl++) ctx.fillText(lines[fl], tx, ty + size * 0.86 + fl * lh);
       }
       ty += lines.length * lh + 4;
     }
@@ -7589,7 +7664,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var noteTop = ty + 4;
     if(!dry){
       ctx.fillStyle = "#8A7D6B"; ctx.font = shareSans(14.5, "400"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-      for(var ni = 0; ni < noteLines.length; ni++) ctx.fillText(noteLines[ni], P, noteTop + 14.5 * 0.86 + ni * 21);
+      for(var ni = 0; ni < noteLines.length; ni++) ctx.fillText(noteLines[ni], tx, noteTop + 14.5 * 0.86 + ni * 21);
       function qrBoxAt(qx, mat, n, mod, off, caption){
         shareRound(ctx, qx, qy, qBox, qBox, 12);
         ctx.fillStyle = "#FFFFFF"; ctx.fill();
@@ -7597,7 +7672,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         shareDrawQrMatrix(ctx, mat, n, mod, qx + off, qy + off);
         fitSingle(caption, qx + qBox / 2, qy + qBox + 16, qBox, 15, "800", "sans", "#6B4A2F", "center");
       }
-      /* 왼쪽 공식 누리집 QR(동적 매트릭스 · 모듈은 2배 캔버스 기준 정수 픽셀), 오른쪽 구름 블로그 QR */
+      /* v1.27 3단 — 왼쪽 끝 공식 누리집 QR(동적 매트릭스 · 모듈은 2배 캔버스 기준 정수 픽셀) · 오른쪽 끝 구름 블로그 QR */
       if(facQr){
         var mPx = Math.max(1, Math.floor((qBox - qPad * 2) * 2 / facQr.n));      /* 물리 px 정수 */
         var dMod = mPx / 2;                                                      /* 논리 px (0.5 단위) */
@@ -8539,9 +8614,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         ctx.strokeStyle = "#CDB992"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(RW, y); ctx.stroke();
       }
-      y += 14;
-      y += scFootUrlLine(ctx, "전국 전시·공연 찾기", RC_FIND_URL, y, CW, dry);
-      y += scFootUrlLine(ctx, "구름의 파크골프 · 문화 산책 (블로그)", RC_BLOG_URL, y, CW, dry);
+      y += 10;   /* v1.27 — 주소·안내는 아래 3단 QR 가운데 칸으로 옮김(중복 주소 줄 제거) */
       if(m.remainder > 0){
         var rtxt = "외 " + m.remainder.toLocaleString("ko-KR") + "건은 검색기·블로그에서 확인";
         ctx.font = shareSans(14.5, "800");
@@ -8552,36 +8625,58 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         }
         y += rLines.length * 20 + 2;
       }
-      var note = "기준 " + fmtDay(dstr(T)) + "(" + DOW[DOWT] + ") · 방문 전 기관 공식 안내를 확인해 주세요.";
-      ctx.font = shareSans(12.5, "400");
-      var nLines = shareWrapLines(ctx, note, CW);
-      if(!dry){
-        ctx.fillStyle = "#8A7D6B"; ctx.font = shareSans(12.5, "400"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-        for(var ni = 0; ni < nLines.length; ni++) ctx.fillText(nLines[ni], P, y + 12.5 * 0.86 + ni * 18);
-      }
-      y += nLines.length * 18 + 6;
-
-      /* QR 두 개 — 왼쪽 구름 블로그, 오른쪽 전국 전시·공연 찾기 (외부 요청 0건) */
+      /* QR 3단 — v1.27 (2026-12-28): 왼쪽 끝 구름 블로그 QR · 가운데 주소·안내 · 오른쪽 끝 전국 전시·공연 찾기 QR
+         (두 QR을 붙여 두면 폰 카메라가 어느 코드를 찍을지 헷갈려 양 끝으로 벌리고 가운데에 주소를 둔다. 외부 요청 0건) */
       var qMod = 2.5, qPad = 4;
       var bBox = QR_BLOG_N * qMod + qPad * 2;          // 100.5
       var fBox = RC_FIND_QR_N * qMod + qPad * 2;       // 110.5
-      var qGap = 16, qTop = y;
-      var qx0 = P + Math.floor((CW - (bBox + qGap + fBox)) / 2);
+      var qGap = 12, qTop = y;
+      var bx = P;                                      // 왼쪽 끝 — 구름 블로그 QR
+      var fx = RW - fBox;                              // 오른쪽 끝 — 전국 전시·공연 찾기 QR
+      var cx = bx + bBox + qGap;                       // 가운데 칸 — 주소·기준일 안내
+      var cW = fx - qGap - cx;                         // 241px
       if(!dry){
-        shareRound(ctx, qx0, qTop, bBox, bBox, 10);
+        shareRound(ctx, bx, qTop, bBox, bBox, 10);
         ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#D8C5A2"; ctx.lineWidth = 1.4; ctx.stroke();
-        rcDrawQrBits(ctx, qx0 + qPad, qTop + qPad, QR_BLOG_M, QR_BLOG_N, qMod);
-        var fx = qx0 + bBox + qGap;
+        rcDrawQrBits(ctx, bx + qPad, qTop + qPad, QR_BLOG_M, QR_BLOG_N, qMod);
         shareRound(ctx, fx, qTop, fBox, fBox, 10);
         ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.strokeStyle = "#D8C5A2"; ctx.lineWidth = 1.4; ctx.stroke();
         rcDrawQrBits(ctx, fx + qPad, qTop + qPad, RC_FIND_QR_M, RC_FIND_QR_N, qMod);
-        rcFitText(ctx, "구름 블로그", qx0 + bBox / 2, qTop + bBox + 13, bBox + 12, 13.5, "800", "#6B4A2F", "center", false);
-        rcFitText(ctx, "m.blog.naver.com/jj3311", qx0 + bBox / 2, qTop + bBox + 29, bBox + 16, 10.5, "600", "#7A6B58", "center", false);
-        rcFitText(ctx, "전국 전시·공연 찾기", fx + fBox / 2, qTop + fBox + 13, fBox + 20, 13.5, "800", "#6B4A2F", "center", false);
-        rcFitText(ctx, "jj3311-cms.github.io", fx + fBox / 2, qTop + fBox + 29, fBox + 6, 10.5, "600", "#7A6B58", "center", false);
+        rcFitText(ctx, "블로그 QR", bx + bBox / 2, qTop + bBox + 13, bBox + 12, 12.5, "800", "#6B4A2F", "center", false);
+        rcFitText(ctx, "검색기 QR", fx + fBox / 2, qTop + fBox + 13, fBox + 12, 12.5, "800", "#6B4A2F", "center", false);
         page._info.qrTop = qTop;
+        page._info.qrLeft = { x: bx, y: qTop, w: bBox, h: bBox };
+        page._info.qrRight = { x: fx, y: qTop, w: fBox, h: fBox };
+        page._info.qrCenter = { x: cx, w: cW };
       }
-      y = qTop + Math.max(bBox, fBox) + 38 + 18;
+      var cty = qTop + 1;
+      function scFootCenter(label, url){
+        ctx.font = shareSans(13.5, "800");
+        if(!dry){
+          ctx.fillStyle = "#6B4A2F"; ctx.font = shareSans(13.5, "800"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          ctx.fillText(label, cx, cty + 13.5 * 0.86);
+        }
+        cty += 19;
+        ctx.font = shareSans(11.5, "700");
+        var ul = ctx.measureText(url).width <= cW ? [url] : shareWrapUrl(ctx, url, cW).slice(0, 3);
+        if(!dry){
+          ctx.fillStyle = "#7A6B58"; ctx.font = shareSans(11.5, "700"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+          for(var ui = 0; ui < ul.length; ui++) ctx.fillText(ul[ui], cx, cty + 11.5 * 0.86 + ui * 15);
+        }
+        cty += ul.length * 15 + 6;
+      }
+      scFootCenter("구름 블로그", RC_BLOG_URL);
+      scFootCenter("전국 전시·공연 찾기", RC_FIND_URL);
+      var cNote = "기준 " + fmtDay(dstr(T)) + "(" + DOW[DOWT] + ") · 방문 전 기관 공식 안내를 확인해 주세요.";
+      ctx.font = shareSans(11, "400");
+      var cNoteLines = shareWrapLines(ctx, cNote, cW);
+      if(!dry){
+        ctx.fillStyle = "#8A7D6B"; ctx.font = shareSans(11, "400"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        for(var cni = 0; cni < cNoteLines.length; cni++) ctx.fillText(cNoteLines[cni], cx, cty + 11 * 0.86 + cni * 15);
+      }
+      cty += cNoteLines.length * 15;
+      if(!dry) page._info.qrCenterBottom = cty;
+      y = Math.max(qTop + Math.max(bBox, fBox) + 38, cty) + 18;
     } else {
       y += 6;
     }
@@ -9385,7 +9480,237 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     return {x: bx, y: y, w: bw, h: bh, qr: {x: qx, y: qy, size: qBox}, url: e.url};
   }
 
+  /* ═════════ v1.27 (2026-12-28) — 홍보 카드 바닥 QR 3단 + 포스터 미로딩 가로 전체 폭 레이아웃 ═════════
+     ① 바닥 꼬리: [왼쪽 끝 구름 블로그 QR — 가운데 주소·기준일 안내 — 오른쪽 끝 전국 전시·공연 찾기 QR]
+     ② 포스터를 읽지 못하면(CORS·없음) 큰 ‘포스터 준비 중’ 빈 박스 대신 제목·기관·일정·장소·요금·소개를
+        가로 전체 폭으로 채우고, 남는 자리는 줄 간격·표 칸 높이로 고르게 펴서 빈 공간이 크게 남지 않게 한다. */
+  function promoDesc(e){
+    var s = cleanNote(e && e.note);
+    if(!s) return "";
+    s = s.split(/ · (?:중복 정리|정식 제목|공식 홈페이지 기준|원문|자동 보정)/)[0].trim();
+    s = s.replace(/[\s·]+$/, "").trim();
+    if(s.length < 12) return "";          /* ‘연극’ 같은 장르 한 단어는 소개로 쓰지 않는다 */
+    return s;
+  }
+  /* 홍보 카드 바닥 꼬리 — 왼쪽 끝 구름 블로그 QR · 가운데 주소·기준일 안내 · 오른쪽 끝 전국 전시·공연 찾기 QR */
+  function promoDrawFooter3Qr(ctx){
+    var W = PROMO_W, H = PROMO_H, P = PROMO_P;
+    var qBox = 152, qCaption = 26;
+    var qy = H - 222;                                    /* 1128 → QR 1128~1280 · 캡션 1306 */
+    var bx = P, fx = W - P - qBox;                       /* 왼쪽 끝 블로그 QR · 오른쪽 끝 검색기 QR */
+    var cx = bx + qBox + 24, cw = fx - 24 - cx;          /* 가운데 주소·안내 칸 (616px) */
+    ctx.strokeStyle = "#CDB992"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(P, qy - 26); ctx.lineTo(W - P, qy - 26); ctx.stroke();
+
+    ctx.fillStyle = "#4A2F19"; promoFont(ctx, 30, "700", "sans"); ctx.fillText("전국 전시·공연 찾기", cx, qy + 24);
+    var fpx = promoFit(ctx, SHARE_FIND_URL, cw, 22, 15, "600", "sans");
+    ctx.fillStyle = "#6B4A2F"; promoFont(ctx, fpx, "600", "sans"); ctx.fillText(SHARE_FIND_URL, cx, qy + 54);
+    ctx.fillStyle = "#4A2F19"; promoFont(ctx, 25, "700", "sans"); ctx.fillText("구름의 블로그", cx, qy + 90);
+    var bpx = promoFit(ctx, SHARE_BLOG_URL, cw, 22, 15, "600", "sans");
+    ctx.fillStyle = "#6B4A2F"; promoFont(ctx, bpx, "600", "sans"); ctx.fillText(SHARE_BLOG_URL, cx, qy + 118);
+    ctx.fillStyle = "#8A7D6B"; promoFont(ctx, 18, "400", "sans");
+    var nl = shareClipLines(ctx, shareWrapLines(ctx, "자료 기준 " + promoDot(dstr(T)) + " · 방문 전 기관 공식 안내를 확인해 주세요.", cw), 2, cw);
+    nl.forEach(function(line, i){ ctx.fillText(line, cx, qy + 148 + i * 21); });
+
+    promoDrawQr(ctx, {n: QR_BLOG_N, rows: QR_BLOG_M}, bx, qy, qBox);
+    promoDrawQr(ctx, {n: QR_FIND_N, rows: QR_FIND_M}, fx, qy, qBox);
+    ctx.textAlign = "center"; ctx.fillStyle = "#6B4A2F"; promoFont(ctx, 21, "700", "sans");
+    ctx.fillText("블로그 QR", bx + qBox / 2, qy + qBox + qCaption);
+    ctx.fillText("검색기 QR", fx + qBox / 2, qy + qBox + qCaption);
+    ctx.textAlign = "left";
+    return {
+      dividerY: qy - 26, qy: qy, qBox: qBox, center: {x: cx, w: cw}, noteLines: nl.length,
+      footerQr: [{label:"블로그 QR", x:bx, y:qy, size:qBox}, {label:"검색기 QR", x:fx, y:qy, size:qBox}]
+    };
+  }
+  /* v1.27 — 포스터 미로딩·CORS·포스터 없음: 가로 전체 폭 레이아웃 (빈 포스터 박스 없음) */
+  function promoDrawCardNoPoster(ctx, e){
+    var W = PROMO_W, H = PROMO_H, P = PROMO_P, CW = W - P * 2;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#FAF7F2"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(190,170,130,.10)"; ctx.lineWidth = 2;
+    [210, 640, 1010].forEach(function(yy){ ctx.beginPath(); ctx.moveTo(40, yy); ctx.bezierCurveTo(300, yy - 12, 760, yy + 12, W - 40, yy); ctx.stroke(); });
+    shareRound(ctx, 18, 18, W - 36, H - 36, 30); ctx.strokeStyle = "#D8C5A2"; ctx.lineWidth = 2.4; ctx.stroke();
+    shareRound(ctx, 28, 28, W - 56, H - 56, 24); ctx.strokeStyle = "rgba(216,197,162,.6)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+    /* ① 머리 : 배지 + 기준일 */
+    var y0 = 56;
+    promoFont(ctx, 27, "700", "sans");
+    var badge = "전국 전시·공연 찾기";
+    var bw = ctx.measureText(badge).width + 44;
+    shareRound(ctx, P, y0, bw, 54, 27); ctx.fillStyle = "#6B4A2F"; ctx.fill();
+    ctx.fillStyle = "#FAF7F2"; ctx.textBaseline = "middle"; ctx.fillText(badge, P + 22, y0 + 28);
+    promoFont(ctx, 22, "600", "sans"); ctx.fillStyle = "#8A7A64"; ctx.textAlign = "right";
+    ctx.fillText("홍보 카드 · " + promoDot(dstr(T)) + " 기준", W - P, y0 + 29);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+
+    /* ── 먼저 잰다: 글씨 크기·줄 수·안내 표 줄·소개 줄 ── */
+    var cx = P, cw = CW;
+    promoFont(ctx, 25, "700", "sans");
+    var kindTxt = e.kind || "전시";
+    var kw = ctx.measureText(kindTxt).width + 30;
+    var locTxt = [sidoShort(e.sido), (e.sigungu || e.place || "")].filter(Boolean).join(" ");
+
+    var tpx = 66;
+    promoFont(ctx, tpx, "700", "serif");
+    var tl = shareWrapLines(ctx, e.title, cw);
+    while(tl.length > 3 && tpx > 44){ tpx -= 2; promoFont(ctx, tpx, "700", "serif"); tl = shareWrapLines(ctx, e.title, cw); }
+    tl = shareClipLines(ctx, tl, 3, cw);
+    var tlh = Math.round(tpx * 1.24);
+
+    var vpx = promoFit(ctx, e.venue_name || "", cw, 32, 22, "700", "sans");
+
+    var traffic = (e.traffic_parking_discount || "").trim();
+    var placeVal = (e.place && normName(e.place) !== normName(e.venue_name)) ? e.place : "";
+    var rows = [["기관", e.venue_name], ["장소", placeVal], ["주소", e.addr], ["관람료", e.fee],
+                ["운영시간", e.hours_text || e.time_text], ["휴관일", e.closed_text]];
+    if(e.tel) rows.push(["전화", e.tel]);
+    if(traffic) rows.push(["교통·주차·할인", traffic]);
+    if(e.source_label) rows.push(["출처", e.source_label]);
+    rows = rows.filter(function(r){ return !!(r[1] && String(r[1]).trim()); });
+
+    var qy = H - 222, limitBottom = (qy - 26) - 14;      /* 바닥 꼬리 구분선 위 14px까지 */
+    var hasOfficial = !!promoOfficialQr(e);
+    var offH = hasOfficial ? (148 + 14) : 0;
+    var blockTop0 = 132;
+    var chipH = 44, boxH = 106;
+    var g = { chip: 18, title: 8, venue: 10, box: 14, panel: 14, desc: 14, off: 14 };   /* 섹션 사이 기본 간격(나중에 남는 자리로 늘림) */
+    var hTitle = tl.length * tlh, hVenue = Math.round(vpx * 1.35), hBox = boxH;
+    var rowH = 42, panelPad = 14;
+    var panelH = rows.length * rowH + panelPad * 2;
+
+    /* 안내 표 높이 — 남는 자리·공식 박스 자리를 보고 줄인다 */
+    var fixedTop = chipH + g.chip + hTitle + g.title + hVenue + g.venue + hBox + g.box;   /* 132 → 표 위까지(칩 줄 포함) */
+    while(rowH > 34 && blockTop0 + fixedTop + panelH + g.panel + offH > limitBottom){ rowH -= 2; panelH = rows.length * rowH + panelPad * 2; }
+
+    var desc = promoDesc(e), dpx = 24, dlh = 32, dW = cw - 52, descLines = [], allDl = [];
+    var panelTop = blockTop0 + fixedTop;
+    var panelBottom = panelTop + panelH;
+    var yAfterPanel = panelBottom + g.panel;
+    var availForDesc = limitBottom - yAfterPanel - offH;
+    if(desc){
+      promoFont(ctx, dpx, "400", "sans");
+      allDl = shareWrapLines(ctx, desc, dW);
+      var room = Math.floor((availForDesc - 70) / dlh) + 1;
+      var maxDl = Math.max(0, Math.min(5, room, allDl.length));
+      if(maxDl >= 1){
+        descLines = allDl.slice(0, maxDl);
+        if(allDl.length > maxDl){
+          var lastD = descLines[maxDl - 1];
+          while(lastD.length > 1 && ctx.measureText(lastD + "…").width > dW) lastD = lastD.slice(0, -1);
+          descLines[maxDl - 1] = lastD + "…";
+        }
+      }
+    }
+    var dH = descLines.length ? (70 + (descLines.length - 1) * dlh) : 0;
+
+    /* 남는 자리 펴기 ① 표 칸 높이(최대 +14) → ② 섹션 간격(최대 +30) — 바꿀 때마다 아래 위치를 다시 잡는다 */
+    var usedBottom = yAfterPanel + (dH ? dH + g.desc : 0) + (hasOfficial ? 148 : 0);
+    var leftover = limitBottom - usedBottom;
+    if(leftover > 0 && rows.length){
+      var upRow = Math.min(14, Math.floor(leftover / Math.max(1, rows.length) / 1.6));
+      if(upRow > 0){
+        rowH += upRow; panelH = rows.length * rowH + panelPad * 2;
+        panelBottom = panelTop + panelH; yAfterPanel = panelBottom + g.panel;
+        usedBottom = yAfterPanel + (dH ? dH + g.desc : 0) + (hasOfficial ? 148 : 0);
+        leftover = Math.max(0, limitBottom - usedBottom);
+      }
+    }
+    var kGaps = 5 + (dH ? 1 : 0);                        /* 실제로 쓰는 간격: chip·title·venue·box·panel(+desc) */
+    if(leftover > 0){
+      var upGap = Math.min(30, Math.floor(leftover / kGaps));
+      if(upGap > 0){
+        g.chip += upGap; g.title += upGap; g.venue += upGap; g.box += upGap; g.panel += upGap; g.desc += upGap;
+        panelTop = blockTop0 + chipH + g.chip + hTitle + g.title + hVenue + g.venue + hBox + g.box;
+        panelBottom = panelTop + panelH; yAfterPanel = panelBottom + g.panel;
+        usedBottom = yAfterPanel + (dH ? dH + g.desc : 0) + (hasOfficial ? 148 : 0);
+        leftover = Math.max(0, limitBottom - usedBottom);
+      }
+    }
+
+    /* ── 그리기 ── */
+    var y = blockTop0;
+    /* ② 유형 배지 + 지역 + 무료 */
+    promoFont(ctx, 25, "700", "sans");
+    shareRound(ctx, cx, y, kw, 44, 12); ctx.fillStyle = e.kind === "공연" ? "#F6EDF1" : "#EEF2F7"; ctx.fill();
+    ctx.strokeStyle = e.kind === "공연" ? "#E6D3DD" : "#D5DEEA"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = e.kind === "공연" ? "#6D3A50" : "#38506B"; ctx.textBaseline = "middle"; ctx.fillText(kindTxt, cx + 15, y + 23);
+    promoFont(ctx, 25, "500", "sans"); ctx.fillStyle = "#7A6B58";
+    if(locTxt) ctx.fillText(promoClip(ctx, locTxt, cw - kw - 170), cx + kw + 14, y + 23);
+    if(promoIsFree(e)){
+      promoFont(ctx, 23, "700", "sans"); var fw = ctx.measureText("무료").width + 26;
+      var fx0 = W - P - fw; shareRound(ctx, fx0, y, fw, 40, 10); ctx.fillStyle = "#FAE8E1"; ctx.fill(); ctx.strokeStyle = "#E5BCB0"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = "#9A3524"; ctx.fillText("무료", fx0 + 13, y + 21);
+    }
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    y += chipH + g.chip;
+
+    /* ③ 제목 — 전체 폭 */
+    promoFont(ctx, tpx, "700", "serif"); ctx.fillStyle = "#2A1B10";
+    tl.forEach(function(line, i){ ctx.fillText(line, cx, y + tpx * 0.86 + i * tlh); });
+    y += hTitle + g.title;
+
+    /* ④ 기관(공연장) */
+    ctx.fillStyle = "#6B4A2F"; promoFont(ctx, vpx, "700", "sans"); ctx.fillText(e.venue_name || "", cx, y + vpx * 0.86);
+    y += hVenue + g.venue;
+
+    /* ⑤ 일정 상자 — 전체 폭 (기간 왼쪽 · 상태 오른쪽) */
+    var st = promoStatus(e);
+    var tone = st.cls === "urgent" ? {bg:"#FAE8E1",bd:"#E5BCB0",tx:"#9A3524",lb:"#A44B3A"} :
+               (st.cls === "off" ? {bg:"#F6E4E0",bd:"#E2BDB6",tx:"#8B3A32",lb:"#9A4A42"} :
+               {bg:"#F5ECDB",bd:"#E2D0AE",tx:"#4A2F19",lb:"#8A6A2E"});
+    shareRound(ctx, cx, y, cw, boxH, 16); ctx.fillStyle = tone.bg; ctx.fill(); ctx.strokeStyle = tone.bd; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = tone.lb; promoFont(ctx, 19, "700", "sans"); ctx.fillText("일정", cx + 22, y + 31);
+    var ppx = promoFit(ctx, promoPeriod(e), cw - 330, 32, 22, "700", "sans");
+    ctx.fillStyle = tone.tx; promoFont(ctx, ppx, "700", "sans"); ctx.fillText(promoPeriod(e), cx + 22, y + 31 + ppx * 0.9 + 7);
+    promoFont(ctx, 24, "700", "sans"); ctx.fillStyle = tone.tx;
+    ctx.textAlign = "right"; ctx.fillText(st.full, cx + cw - 22, y + 31 + ppx * 0.9 + 7); ctx.textAlign = "left";
+    y += boxH + g.box;
+
+    /* ⑥ 안내 표 — 기관·장소·주소·관람료·운영시간·휴관일·전화·교통·출처 : 가로 전체 폭 */
+    shareRound(ctx, P, y, cw, panelH, 20); ctx.fillStyle = "#FFFDF8"; ctx.fill(); ctx.strokeStyle = "#E9DDC7"; ctx.lineWidth = 1.5; ctx.stroke();
+    var TERM = 156;
+    rows.forEach(function(r, i){
+      var ry = y + panelPad + i * rowH;
+      ctx.fillStyle = "#8A7A64"; ctx.textBaseline = "middle";
+      var lpx = promoFit(ctx, r[0], TERM - 10, 24, 18, "700", "sans");
+      promoFont(ctx, lpx, "700", "sans"); ctx.fillText(r[0], P + 26, ry + rowH / 2 + 1);
+      var hl = (r[0] === "관람료" && promoIsFree(e));
+      var isTr = (r[0] === "교통·주차·할인");
+      var maxVW = cw - TERM - 26 - 26;
+      var vpx2 = promoFit(ctx, r[1], maxVW, isTr ? 23 : (rowH >= 50 ? 29 : 27), isTr ? 15 : 18, hl ? "800" : (isTr ? "500" : "400"), "sans");
+      ctx.fillStyle = hl ? "#8B3A32" : (isTr ? "#3D5470" : "#2E251C");
+      promoFont(ctx, vpx2, hl ? "800" : (isTr ? "500" : "400"), "sans");
+      ctx.fillText(promoClip(ctx, r[1], maxVW), P + 26 + TERM, ry + rowH / 2 + 1);
+      if(i < rows.length - 1){ ctx.strokeStyle = "#EFE6D4"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P + 26, ry + rowH); ctx.lineTo(W - P - 26, ry + rowH); ctx.stroke(); }
+    });
+    ctx.textBaseline = "alphabetic";
+    y += panelH + g.panel;
+
+    /* ⑦ 소개 — 남는 자리만큼(최대 5줄) */
+    if(dH){
+      shareRound(ctx, P, y, cw, dH, 16); ctx.fillStyle = "#FFFDF8"; ctx.fill(); ctx.strokeStyle = "#E9DDC7"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#8A6A2E"; promoFont(ctx, 20, "700", "sans"); ctx.fillText("소개", P + 26, y + 32);
+      ctx.fillStyle = "#2E251C"; promoFont(ctx, dpx, "400", "sans");
+      descLines.forEach(function(line, i){ ctx.fillText(line, P + 26, y + 60 + i * dlh); });
+      y += dH + g.desc;
+    }
+
+    /* ⑧ 공식 안내·예매 QR 박스(있을 때만) */
+    var official = promoDrawOfficialBox(ctx, e, y);
+
+    /* ⑨ 바닥 꼬리 — [왼쪽 블로그 QR — 가운데 주소·안내 — 오른쪽 검색기 QR] */
+    var fq = promoDrawFooter3Qr(ctx);
+
+    return {
+      layout: "fullwidth", poster: false, descLines: descLines.length, descChars: desc.length,
+      panelTop: panelTop, panelBottom: panelBottom, panelRows: rows.length, rowH: rowH, trafficRow: !!traffic,
+      gaps: g, official: official, dividerY: fq.dividerY, qy: fq.qy, qBox: fq.qBox,
+      footerQr: fq.footerQr, footerCenter: fq.center, bottom: (official ? (y + 148) : y)
+    };
+  }
   function promoDrawCard(ctx, e, img){
+    if(!(img && ((img.naturalWidth || img.width) > 0))) return promoDrawCardNoPoster(ctx, e);   /* v1.27 — 포스터 미로딩 → 가로 전체 폭 */
     var W = PROMO_W, H = PROMO_H, P = PROMO_P;
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#FAF7F2"; ctx.fillRect(0, 0, W, H);
@@ -9484,35 +9809,13 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var panelBottom = py2 + panelH;
     var official = promoDrawOfficialBox(ctx, e, panelBottom + 14);
 
-    /* ⑤ 바닥 꼬리(우리 브랜드 전용) : 검색기·블로그 주소 + QR 2개 — 공식 안내 박스와 분리 유지 */
-    var qBox = 152, qGap = 20, qCaption = 26;
-    var qy = H - 222;                                    /* 1128 → QR 1128~1280 · 캡션 1306 */
-    var qx2 = W - P - qBox, qx1 = qx2 - qGap - qBox;
-    ctx.strokeStyle = "#CDB992"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(P, qy - 26); ctx.lineTo(W - P, qy - 26); ctx.stroke();
-
-    var tx = P;
-    ctx.fillStyle = "#4A2F19"; promoFont(ctx, 30, "700", "sans"); ctx.fillText("전국 전시·공연 찾기", tx, qy + 24);
-    var fpx = promoFit(ctx, SHARE_FIND_URL, qx1 - 24 - tx, 22, 16, "600", "sans");
-    ctx.fillStyle = "#6B4A2F"; promoFont(ctx, fpx, "600", "sans"); ctx.fillText(SHARE_FIND_URL, tx, qy + 54);
-    ctx.fillStyle = "#4A2F19"; promoFont(ctx, 25, "700", "sans"); ctx.fillText("구름의 블로그", tx, qy + 90);
-    var bpx = promoFit(ctx, SHARE_BLOG_URL, qx1 - 24 - tx, 22, 16, "600", "sans");
-    ctx.fillStyle = "#6B4A2F"; promoFont(ctx, bpx, "600", "sans"); ctx.fillText(SHARE_BLOG_URL, tx, qy + 118);
-    ctx.fillStyle = "#8A7D6B"; promoFont(ctx, 18, "400", "sans");
-    var nl = shareClipLines(ctx, shareWrapLines(ctx, "자료 기준 " + promoDot(dstr(T)) + " · 방문 전 기관 공식 안내를 확인해 주세요.", qx1 - 24 - tx), 2, qx1 - 24 - tx);
-    nl.forEach(function(line, i){ ctx.fillText(line, tx, qy + 148 + i * 21); });
-
-    promoDrawQr(ctx, {n: QR_FIND_N, rows: QR_FIND_M}, qx1, qy, qBox);
-    promoDrawQr(ctx, {n: QR_BLOG_N, rows: QR_BLOG_M}, qx2, qy, qBox);
-    ctx.textAlign = "center"; ctx.fillStyle = "#6B4A2F"; promoFont(ctx, 21, "700", "sans");
-    ctx.fillText("검색기 QR", qx1 + qBox / 2, qy + qBox + qCaption);
-    ctx.fillText("블로그 QR", qx2 + qBox / 2, qy + qBox + qCaption);
-    ctx.textAlign = "left";
-
+    /* ⑤ 바닥 꼬리 — v1.27 (2026-12-28): [왼쪽 블로그 QR — 가운데 주소·안내 — 오른쪽 검색기 QR] 3단 분리 */
+    var fq = promoDrawFooter3Qr(ctx);
     return {
+      layout: "poster",
       panelTop: py2, panelBottom: panelBottom, panelRows: rows.length, trafficRow: !!traffic,
-      official: official, dividerY: qy - 26, qy: qy, qBox: qBox,
-      footerQr: [{label:"검색기 QR", x:qx1, y:qy, size:qBox}, {label:"블로그 QR", x:qx2, y:qy, size:qBox}]
+      official: official, dividerY: fq.dividerY, qy: fq.qy, qBox: fq.qBox,
+      footerQr: fq.footerQr, footerCenter: fq.center
     };
   }
 
@@ -9535,7 +9838,9 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     return promoLoadPoster(e).then(function(img){
       var c = document.createElement("canvas"); c.width = PROMO_W; c.height = PROMO_H;
       var ctx = c.getContext("2d");
-      promoDrawCard(ctx, e, img);
+      var info = promoDrawCard(ctx, e, img);   /* v1.27 — 포스터를 못 읽으면 가로 전체 폭(info.layout="fullwidth") */
+      window.__cgPromo = window.__cgPromo || {};
+      window.__cgPromo.last = info || null;
       return c;
     });
   }
@@ -9614,6 +9919,556 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }
     if(hit) openCalEvent(hit);
   }
+
+  /* ═════════ v1.27 (2026-12-28) — 모든 목록 화면 ‘💬 카톡용 복사’ + ‘🖼️ 그림카드 만들기’ ═════════
+     · #viewAll 시설 찾기 목록 · #viewToday ‘시설로 찾기’ 목록 · #viewCal 달력 날짜 목록 ·
+       #viewHot 화제작 10선·전시 화제 뉴스 · 목록 모달(openEventList: 현황 KPI·목록 전체 보기)까지
+       ‘지금 조건으로 추출된 목록 전체’를 카톡 글로 복사하고, 한지 그림카드(PNG)로 만든다.
+     · 그림카드 엔진은 v1.26(scDrawPage·SC_* 상수·scBuildAll)을 그대로 재사용한다 —
+       1080px 폭 · 최대 1,800px 높이 · 1건 블록 통째로(중간 잘림 0) · ‘i / N’ 쪽 번호 ·
+       마지막 장 검색기·구름 블로그 안내 + QR 2개 · 최대 15장 + 남은 건수 안내.
+     · 미리보기 창은 새 #listCardModal — 장별 저장·전체 저장·모바일 navigator.share({files}).
+     · 외부 라이브러리·외부 요청 없음. */
+
+  var FAC_LAST_B = null;   /* renderAll() 마지막 결과 — #viewAll 시설 찾기 목록 전체 */
+  var FAC_LAST_A = null;   /* renderToday() 마지막 결과 — #viewToday ‘시설로 찾기’ 목록 전체 */
+  var LX_MODAL = null;     /* 목록 그림카드 미리보기 상태 */
+  var FAC_COND_LABEL = {open:"지금 입장 가능", tonight:"오늘 밤까지 여는 곳", free:"무료",
+                        unknownFree:"무료 미상", events:"전시·공연 있는 곳", fav:"즐겨찾기만"};
+
+  function lxTodayLine(){ return "기준 " + fmtDay(dstr(T)) + "(" + DOW[DOWT] + ")"; }
+  function lxCopyFoot(){
+    return ["", EX_DIV, "【 전시공연 검색기 바로가기 】", EXPORT_URL, "【 전시·공연 오픈채팅방 】", EXPORT_CHAT, EX_DIV];
+  }
+
+  /* ── 시설 한 건 → 그림카드 블록(유형 배지 + 시설명 + 주소 + 운영·요금·전시건수 + 전화·누리집) ── */
+  function facTypeName(rec){ return TYPE_LABEL[rec.type] || "문화시설"; }
+  function facHoursCopy(rec){
+    var st = statusOf(rec);
+    return sharePlain(st.text) + (st.tail ? " " + sharePlain(st.tail) : "");
+  }
+  function facEventCount(rec){ return sortForCard(evNotEnded(eventsFor(rec))).length; }
+  function facItem(rec){
+    var lines = [];
+    var addr = rec.addr || locText(rec);
+    if(addr) lines.push("📍 " + addr);
+    var hc = facHoursCopy(rec);
+    var bits = ["🕒 " + hc];
+    var fee = feeFmt(rec.fee);
+    if(fee && hc.indexOf(fee) === -1) bits.push(fee);   /* 운영 줄에 이미 같은 말이 있으면 두 번 쓰지 않는다 */
+    var n = facEventCount(rec); if(n) bits.push("전시·공연 " + n + "건");
+    lines.push(bits.join(" · "));
+    if(rec.tel) lines.push("📞 " + rec.tel);
+    var home = safeUrl(rec.home); if(home) lines.push("🔗 " + home);
+    if(rec.parent) lines.push("↳ 본관 " + rec.parent.split("|")[0]);
+    return { kind: facTypeName(rec), title: String(rec.name || ""), meta: lines.join("\n"), hot: false };
+  }
+  function facCopyBlock(rec, i){
+    var out = [];
+    out.push((i + 1) + ". " + rec.name + " · " + facTypeName(rec));
+    var addr = rec.addr || locText(rec);
+    if(addr) out.push("   📍 " + addr);
+    var hc = facHoursCopy(rec);
+    var bits = [hc];
+    var fee = feeFmt(rec.fee);
+    if(fee && hc.indexOf(fee) === -1) bits.push("관람료 " + fee);
+    var n = facEventCount(rec); if(n) bits.push("전시·공연 " + n + "건");
+    out.push("   🕒 " + bits.join(" · "));
+    if(rec.tel) out.push("   📞 " + rec.tel);
+    var home = safeUrl(rec.home); if(home) out.push("   🔗 " + home);
+    return out;
+  }
+  function facCopyText(headline, list){
+    var out = ["[전국 전시·공연 찾기] " + headline, lxTodayLine(), ""];
+    list.forEach(function(rec, i){ out = out.concat(facCopyBlock(rec, i)); out.push(""); });
+    return out.concat(lxCopyFoot()).join("\n");
+  }
+
+  /* ── #viewAll 시설 찾기 — renderAll()이 마지막으로 그린 목록 전체 ── */
+  function facStateB(){
+    if(!FAC_LAST_B){ try{ renderAll(); }catch(e){} }
+    var st = FAC_LAST_B;
+    if(!st) return { key:"B", list:[], headline:"시설 찾기", subline:lxTodayLine(), fileBase:"", title:"🖼️ 시설 목록 한지 그림카드",
+                     emptyMsg:"그림카드로 만들 시설이 없어요. 지역·유형·검색어 조건을 먼저 골라 주세요." };
+    var parts = ["시설 찾기", st.where || "전국"];
+    if(S.type && S.type !== "전체") parts.push(S.type);
+    var cl = FAC_COND_LABEL[S.favOnly ? "fav" : S.cond]; if(cl) parts.push(cl);
+    if(st.qRaw) parts.push("‘" + st.qRaw + "’ 검색");
+    var ct = $("closedToggle");
+    if(ct && ct.checked) parts.push("휴관 포함");
+    parts.push(st.list.length.toLocaleString("ko-KR") + "곳");
+    var sub = [lxTodayLine()];
+    if(st.hiddenClosed) sub.push("휴관 중 " + st.hiddenClosed + "곳 제외");
+    sub.push("전체 " + st.list.length.toLocaleString("ko-KR") + "곳 수록");
+    return { key:"B", list: st.list, headline: parts.join(" · "), subline: sub.join(" · "),
+             fileBase: "전국전시공연찾기_시설그림카드_" + shareFileSafe(st.where || "전국") + "_" + dstr(T).replace(/-/g, ""),
+             title: "🖼️ 시설 목록 한지 그림카드",
+             emptyMsg: "그림카드로 만들 시설이 없어요. 지역·유형·검색어 조건을 먼저 골라 주세요." };
+  }
+  /* ── #viewToday ‘시설로 찾기’ — renderToday()가 마지막으로 그린 큐레이션 목록 전체 ── */
+  function facStateA(){
+    if(!FAC_LAST_A){ try{ renderToday(); }catch(e){} }
+    var st = FAC_LAST_A;
+    if(!st) return { key:"A", list:[], headline:"시설로 찾기", subline:lxTodayLine(), fileBase:"", title:"🖼️ 시설 목록 한지 그림카드",
+                     emptyMsg:"그림카드로 만들 시설이 없어요. 유형·조건·검색어를 먼저 골라 주세요." };
+    var parts = ["시설로 찾기"];
+    if(S.type && S.type !== "전체") parts.push(S.type);
+    var cl = FAC_COND_LABEL[S.favOnly ? "fav" : S.cond]; if(cl) parts.push(cl);
+    if(st.qRaw) parts.push("‘" + st.qRaw + "’ 검색");
+    parts.push(st.list.length.toLocaleString("ko-KR") + "곳");
+    var sub = [lxTodayLine(), "오늘 운영·큐레이션 시설 " + st.list.length.toLocaleString("ko-KR") + "곳"];
+    return { key:"A", list: st.list, headline: parts.join(" · "), subline: sub.join(" · "),
+             fileBase: "전국전시공연찾기_시설로찾기그림카드_" + dstr(T).replace(/-/g, ""),
+             title: "🖼️ 시설 목록 한지 그림카드",
+             emptyMsg: "그림카드로 만들 시설이 없어요. 유형·조건·검색어를 먼저 골라 주세요." };
+  }
+  function facCopyOpen(stateFn){
+    var st = stateFn();
+    if(!st.list.length){
+      toast(S.favOnly ? "즐겨찾기한 시설이 없어 복사할 내용이 없어요. 카드의 ☆를 먼저 눌러 주세요."
+                      : "복사할 시설이 없어요. 지역·유형·검색어 조건을 먼저 골라 주세요.");
+      return;
+    }
+    trackEvent("facility_export_copy", {count: st.list.length, from: st.key});
+    exportCopy(facCopyText(st.headline, st.list), function(ok){
+      if(ok) toast("시설 " + st.list.length.toLocaleString("ko-KR") + "곳을 카톡용으로 복사했어요. 대화창에 붙여넣으세요.");
+    });
+  }
+  function facCardOpen(stateFn){
+    var st = stateFn();
+    if(!st.list.length){ toast(st.emptyMsg); return; }
+    lxOpen({ kind: "facility_" + st.key, title: st.title, headline: st.headline, subline: st.subline,
+             items: st.list.map(facItem), total: st.list.length, fileBase: st.fileBase,
+             emptyMsg: st.emptyMsg, track: "facility_card_open" });
+  }
+
+  /* ═════════ 범용 목록 그림카드 엔진 — v1.26 scDrawPage·SC_* 재사용 ═════════ */
+  function lxBuildModel(cfg){
+    var probe = document.createElement("canvas").getContext("2d");
+    var all = cfg.items || [];
+    var m = {
+      headline: cfg.headline || "", subline: cfg.subline || "",
+      total: (cfg.total === undefined ? all.length : cfg.total),
+      shownTotal: 0, remainder: 0, pageCount: 0,
+      fileBase: cfg.fileBase || ("전국전시공연찾기_그림카드_" + dstr(T).replace(/-/g, "")),
+      pages: []
+    };
+    var maxItems = SC_MAX_PAGES * SC_MAX_ITEMS;
+    var cand = all.slice(0, maxItems);
+    var pages = [], idx = 0;
+    while(idx < cand.length && pages.length < SC_MAX_PAGES){
+      var pg = { idx: pages.length + 1, items: [], isFirst: pages.length === 0, isLast: false };
+      var added = 0, h = 0;
+      while(idx < cand.length && added < SC_MAX_ITEMS){
+        pg.items.push(cand[idx]);
+        h = scDrawPage(probe, m, pg, SC_W, 0, true);
+        if(h > SC_MAX_H){
+          pg.items.pop();
+          if(!pg.items.length){ pg.items.push(cand[idx]); added++; idx++; }   /* 한 건만으로도 높다면(실데이터엔 없음) 그 한 건만 */
+          break;
+        }
+        added++; idx++;
+      }
+      if(!pg.items.length) break;
+      pages.push(pg);
+    }
+    if(!pages.length) return m;
+
+    function lxRefresh(){
+      var nn = 0;
+      pages.forEach(function(p, i){
+        p.idx = i + 1; p.isFirst = (i === 0); p.isLast = (i === pages.length - 1);
+        p.from = nn + 1; nn += p.items.length; p.to = nn;
+        p.width = SC_W * SC_S;
+      });
+      m.pages = pages; m.pageCount = pages.length; m.shownTotal = nn;
+      m.remainder = Math.max(0, m.total - nn);
+    }
+    lxRefresh();
+
+    /* 마지막 장에는 바닥글(+나머지 안내)이 붙는다 — 넘치면 마지막 항목을 다음 장으로 통째로 넘긴다 */
+    var guard = 0;
+    while(pages.length && guard++ < 100){
+      var last = pages[pages.length - 1];
+      var lh = scDrawPage(probe, m, last, SC_W, 0, true);
+      if(lh <= SC_MAX_H) break;
+      if(last.items.length > 1 && pages.length < SC_MAX_PAGES){
+        var moved = last.items.pop();
+        pages.push({ idx: pages.length + 1, items: [moved], isFirst: false, isLast: true });
+        lxRefresh();
+      } else if(last.items.length > 1){
+        last.items.pop();                                  /* 쪽수 상한: 마지막 항목은 빠지고 나머지 건수로 안내 */
+        lxRefresh();
+      } else {
+        break;
+      }
+    }
+    lxRefresh();
+    pages.forEach(function(p){
+      p.height = scDrawPage(probe, m, p, SC_W, 0, true);
+      p.heightPx = p.height * SC_S;
+    });
+    return m;
+  }
+
+  function lxBuildAll(m){
+    var dataUrls = [], blobs = [], files = [], infos = [];
+    m.pages.forEach(function(pg, i){
+      var c = document.createElement("canvas");
+      c.width = SC_W * SC_S; c.height = pg.heightPx;
+      var ctx = c.getContext("2d");
+      ctx.setTransform(SC_S, 0, 0, SC_S, 0, 0);
+      scDrawPage(ctx, m, pg, SC_W, pg.height, false);
+      infos.push(pg._info || null);
+      var url = c.toDataURL("image/png");
+      var blob = shareDataUrlToBlob(url);
+      dataUrls.push(url); blobs.push(blob);
+      try{ files.push(typeof File === "function" ? new File([blob], m.fileBase + "_" + (i + 1) + ".png", {type: "image/png"}) : null); }
+      catch(e){ files.push(null); }
+      c.width = 0; c.height = 0;
+    });
+    return { dataUrls: dataUrls, blobs: blobs, files: files, infos: infos };
+  }
+
+  function lxOpen(cfg){
+    if(!cfg || !cfg.items || !cfg.items.length){
+      toast((cfg && cfg.emptyMsg) || "그림카드로 만들 내용이 없어요.");
+      return false;
+    }
+    var t0 = Date.now();
+    var m = lxBuildModel(cfg);
+    if(!m.pages.length){ toast("그림카드를 만들지 못했어요. 다시 시도해 주세요."); return false; }
+    var built = lxBuildAll(m);
+    LX_MODAL = { cfg: cfg, model: m, dataUrls: built.dataUrls, blobs: built.blobs, files: built.files, infos: built.infos };
+    lxRender();
+    showModal("listCardModal");
+    try{ trackEvent(cfg.track || "list_card_open", {kind: cfg.kind || "", count: m.total, pages: m.pageCount}); }catch(e){}
+    window.__cgListCard = window.__cgListCard || {};
+    window.__cgListCard.last = {
+      kind: cfg.kind || "", title: cfg.title || "", headline: m.headline, subline: m.subline,
+      total: m.total, shownTotal: m.shownTotal, remainder: m.remainder, pageCount: m.pageCount,
+      minHeightPx: Math.min.apply(null, m.pages.map(function(p){ return p.heightPx; })),
+      maxHeightPx: Math.max.apply(null, m.pages.map(function(p){ return p.heightPx; })),
+      pages: m.pages.map(function(p, pi){
+        var inf = built.infos[pi] || { bounds: [], itemsTop: 0, itemsBottom: 0, footerTop: 0, height: p.height };
+        return { idx: p.idx, from: p.from, to: p.to, width: p.width, height: p.heightPx, count: p.items.length,
+                 itemsTop: inf.itemsTop, itemsBottom: inf.itemsBottom, footerTop: inf.footerTop,
+                 qrTop: inf.qrTop || 0, qrLeft: inf.qrLeft || null, qrRight: inf.qrRight || null,
+                 qrCenter: inf.qrCenter || null, qrCenterBottom: inf.qrCenterBottom || 0,
+                 contentBottom: inf.contentBottom || 0,
+                 bounds: inf.bounds.map(function(b){ return { top: Math.round(b.top), bottom: Math.round(b.bottom), tLines: b.tLines, mLines: b.mLines }; }),
+                 items: p.items.map(function(it){ return { kind: it.kind, title: it.title, meta: it.meta, hot: !!it.hot }; }) };
+      }),
+      ms: Date.now() - t0
+    };
+    return true;
+  }
+
+  function lxRender(){
+    if(!LX_MODAL) return;
+    var m = LX_MODAL.model, cfg = LX_MODAL.cfg || {};
+    $("lcTitle").textContent = cfg.title || "🖼️ 목록 한지 그림카드";
+    $("lcSub").textContent = m.headline + " — 지금 목록 그대로, 1건 블록을 자르지 않고 통째로 나눕니다.";
+    var sum = $("lcSum"), list = $("lcList"), empty = $("lcEmpty");
+    sum.textContent = ""; list.textContent = "";
+    if(!m.total){
+      empty.hidden = false; empty.textContent = cfg.emptyMsg || "그림카드로 만들 내용이 없어요.";
+      list.hidden = true; $("lcSave").disabled = true; $("lcShare").disabled = true;
+      return;
+    }
+    empty.hidden = true; list.hidden = false;
+    var bits = [m.total.toLocaleString("ko-KR") + "건", "카드 " + m.pageCount + "장", "한 장 최대 " + SC_MAX_ITEMS + "건",
+                "1080px 폭 · 최대 1,800px 높이"];
+    if(m.remainder > 0) bits.push("앞 " + m.shownTotal.toLocaleString("ko-KR") + "건만 수록 · 외 " + m.remainder.toLocaleString("ko-KR") + "건");
+    sum.textContent = bits.join(" · ");
+    m.pages.forEach(function(pg, i){
+      var fig = el("figure", "rc-page");
+      var cap = el("figcaption");
+      var tx = (i + 1) + " / " + m.pageCount + " · " + pg.from + "–" + pg.to + "번째 · " + pg.width + "×" + pg.heightPx + "px";
+      cap.appendChild(el("span", null, tx));
+      var sb = el("button", "rc-save1", "⬇️ 이 장 저장");
+      sb.type = "button"; sb.setAttribute("data-page", String(i + 1));
+      sb.addEventListener("click", function(){ lxDownloadOne(i); });
+      cap.appendChild(sb);
+      fig.appendChild(cap);
+      var img = el("img", "rc-img");
+      img.src = LX_MODAL.dataUrls[i];
+      img.alt = m.headline + " 한지 그림카드 " + (i + 1) + " / " + m.pageCount;
+      fig.appendChild(img);
+      list.appendChild(fig);
+    });
+    $("lcSave").textContent = m.pageCount > 1 ? "⬇️ 전체 이미지 저장 (" + m.pageCount + "장)" : "⬇️ 이미지 저장";
+    $("lcSave").disabled = false; $("lcShare").disabled = false;
+  }
+
+  function lxFileName(i){ return LX_MODAL.model.fileBase + "_" + (i + 1) + ".png"; }
+  function lxDownloadOne(i){
+    if(!LX_MODAL || !LX_MODAL.blobs || !LX_MODAL.blobs[i]) return;
+    shareDownloadBlob(LX_MODAL.blobs[i], lxFileName(i));
+  }
+  function lxDownloadAll(){
+    if(!LX_MODAL || !LX_MODAL.blobs || !LX_MODAL.blobs.length) return;
+    for(var i = 0; i < LX_MODAL.blobs.length; i++){
+      (function(k){ setTimeout(function(){ lxDownloadOne(k); }, k * 300); })(i);
+    }
+  }
+  function lxShareClick(){
+    if(!LX_MODAL || !LX_MODAL.files || !LX_MODAL.files.length) return;
+    var files = LX_MODAL.files.filter(function(f){ return !!f; });
+    if(!files.length){ lxDownloadAll(); return; }
+    var ok = rcCanShareFiles(files);
+    if(!ok && files.length > 1 && rcCanShareFiles([files[0]])){ files = [files[0]]; ok = true; }
+    if(!ok){ lxDownloadAll(); return; }
+    var m = LX_MODAL.model;
+    try{
+      var pr = navigator.share({ files: files, title: m.headline + " · 전국 전시·공연 찾기",
+                                 text: m.headline + " — 전국 전시·공연 찾기 " + RC_FIND_URL });
+      if(pr && typeof pr.then === "function"){
+        pr.then(function(){ toast("🖼️ 그림카드를 보냈어요"); },
+                function(err){
+                  if(err && err.name === "AbortError") return;
+                  lxDownloadAll();
+                });
+      } else toast("🖼️ 그림카드를 보냈어요");
+    }catch(err){
+      if(err && err.name === "AbortError") return;
+      lxDownloadAll();
+    }
+  }
+
+  /* ── 공용 2칸 버튼 줄 — 일정 목록(.ev-export-btns)과 같은 디자인·높이(42px) ── */
+  function lxBtnBar(idCopy, idCard, ariaCopy, ariaCard){
+    var wrap = el("div", "ev-export-btns");
+    var b1 = el("button", "ex-btn"); b1.type = "button"; b1.id = idCopy;
+    b1.setAttribute("aria-label", ariaCopy);
+    b1.innerHTML = '<span class="ei" aria-hidden="true">💬</span> 카톡용 복사';
+    var b2 = el("button", "ex-btn"); b2.type = "button"; b2.id = idCard;
+    b2.setAttribute("aria-label", ariaCard);
+    b2.innerHTML = '<span class="ei" aria-hidden="true">🖼️</span> 그림카드 만들기';
+    wrap.appendChild(b1); wrap.appendChild(b2);
+    return { wrap: wrap, copy: b1, card: b2 };
+  }
+
+  /* ── 일정 목록 카톡 글 — evExportText와 같은 평문 서식 ── */
+  function lxEventCopyText(headline, list){
+    var out = ["[전국 전시·공연 찾기] " + headline, lxTodayLine(), ""];
+    list.forEach(function(e, i){
+      var where = [e.kind];
+      if(e.venue_name) where.push(e.venue_name);
+      var sd = evSidoShort(e);
+      out.push((i + 1) + ". " + e.title);
+      out.push("   " + where.join(" · ") + (sd ? " (" + sd + ")" : ""));
+      out.push("   " + exPeriod(e) + " · " + evStatus(e).text);
+      var fee = evFeeText(e.fee);
+      if(fee) out.push("   요금 " + fee);
+      if(e.url) out.push("   " + e.url);
+      out.push("");
+    });
+    return out.concat(lxCopyFoot()).join("\n");
+  }
+
+  /* ═════════ #viewCal 달력 — 고른 날짜의 목록(마감순 / 시설별 묶음 그대로) ═════════ */
+  function lxCalLabel(day){
+    var d = parseDayParam(day);
+    return d ? ((d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일") : String(day || "");
+  }
+  function lxCalState(day, list){
+    var exportList = list.slice();
+    if(CAL.sort === "venue"){
+      var groups = calVenueGroups(list); exportList = [];
+      groups.forEach(function(g){ g.items.forEach(function(e){ exportList.push(e); }); });
+    }
+    var parts = ["달력", lxCalLabel(day), calScopeText()];
+    if(CAL.kind !== "전체") parts.push(calKindWord());
+    parts.push(exportList.length.toLocaleString("ko-KR") + "건");
+    var sub = [lxTodayLine(), "그날 열려 있는 일정", "정렬 " + (CAL.sort === "venue" ? "시설별 묶어보기" : "마감 임박순")];
+    return { list: exportList, headline: parts.join(" · "), subline: sub.join(" · "),
+             fileBase: "전국전시공연찾기_달력그림카드_" + String(day).replace(/-/g, "") + "_" + dstr(T).replace(/-/g, "") };
+  }
+  function lxCalBar(day, list){
+    var box = el("div", "ev-export cal-export");
+    var bb = lxBtnBar("calCopy", "calCard",
+      "이 날의 전시·공연 목록을 카톡에 붙여넣을 수 있게 복사",
+      "이 날의 전시·공연 목록을 한지 그림카드 이미지로 만들어 카톡으로 보내거나 저장");
+    bb.copy.addEventListener("click", function(){
+      var st = lxCalState(day, list);
+      if(!st.list.length){ toast("이 날은 복사할 일정이 없어요. 다른 날짜를 골라 주세요."); return; }
+      trackEvent("export_copy", {count: st.list.length, tab: "cal"});
+      exportCopy(lxEventCopyText(st.headline, st.list), function(ok){
+        if(ok) toast("달력 일정 " + st.list.length.toLocaleString("ko-KR") + "건을 카톡용으로 복사했어요. 대화창에 붙여넣으세요.");
+      });
+    });
+    bb.card.addEventListener("click", function(){
+      var st = lxCalState(day, list);
+      if(!st.list.length){ toast("이 날은 그림카드로 만들 일정이 없어요. 다른 날짜를 골라 주세요."); return; }
+      lxOpen({ kind: "calendar", title: "🖼️ 달력 일정 한지 그림카드", headline: st.headline, subline: st.subline,
+               items: st.list.map(scItem), total: st.list.length, fileBase: st.fileBase,
+               emptyMsg: "이 날은 그림카드로 만들 일정이 없어요.", track: "calendar_card_open" });
+    });
+    box.appendChild(bb.wrap);
+    return box;
+  }
+
+  /* ═════════ #viewHot — 화제작 10선 ═════════ */
+  function lxHotLive(){
+    var live = [];
+    if(HOT_DATA && HOT_DATA.items) HOT_DATA.items.forEach(function(it, i){
+      var left = hotLeftDays(it);
+      if(left !== null && left < 0) return;
+      live.push({ it: it, idx: i, left: left });
+    });
+    return live;
+  }
+  function lxHotHead(){
+    var live = lxHotLive();
+    return "🔥 " + ((HOT_DATA && HOT_DATA.label) || "화제작 10선") + " · " + live.length + "건";
+  }
+  function lxHotItem(it){
+    var lines = [];
+    var l1 = [it.venue, it.region, it.period].filter(Boolean).join(" · ");
+    if(l1) lines.push("📍 " + l1);
+    if(it.subtitle) lines.push("· " + it.subtitle);
+    var badge = (it.badges && it.badges.length) ? "[" + it.badges.join(" · ") + "] " : "";
+    if(it.point) lines.push(badge + it.point);
+    var link = safeUrl(it.link); if(link) lines.push("🔗 " + link);
+    return { kind: it.kind || "화제작", title: String(it.title || ""), meta: lines.join("\n"), hot: false };
+  }
+  function lxHotCopyText(){
+    var live = lxHotLive();
+    var out = ["[전국 전시·공연 찾기] " + lxHotHead(), lxTodayLine(), ""];
+    live.forEach(function(o, i){
+      var it = o.it;
+      out.push((i + 1) + ". [" + (it.kind || "화제작") + "] " + it.title);
+      var meta = [it.venue, it.region, it.period].filter(Boolean).join(" · ");
+      if(meta) out.push("   " + meta);
+      if(it.subtitle) out.push("   " + it.subtitle);
+      if(it.badges && it.badges.length) out.push("   · " + it.badges.join(" · "));
+      if(it.point) out.push("   " + it.point);
+      var link = safeUrl(it.link); if(link) out.push("   " + (it.link_label || "공식 안내") + ": " + link);
+      var nw = safeUrl(it.news); if(nw) out.push("   " + (it.news_label || "근거 기사") + ": " + nw);
+      out.push("");
+    });
+    return out.concat(lxCopyFoot()).join("\n");
+  }
+  function lxHotCopyOpen(){
+    var live = lxHotLive();
+    if(!live.length){ toast("지금 볼 수 있는 화제작이 없어 복사할 내용이 없어요."); return; }
+    trackEvent("export_copy", {count: live.length, tab: "hot"});
+    exportCopy(lxHotCopyText(), function(ok){
+      if(ok) toast("화제작 " + live.length + "선을 카톡용으로 복사했어요. 대화창에 붙여넣으세요.");
+    });
+  }
+  function lxHotCardOpen(){
+    var live = lxHotLive();
+    if(!live.length){ toast("그림카드로 만들 화제작이 없어요."); return; }
+    lxOpen({ kind: "hot", title: "🖼️ 화제작 10선 한지 그림카드", headline: lxHotHead(),
+             subline: [lxTodayLine(), "화제 포인트·기관 링크 포함"].join(" · "),
+             items: live.map(function(o){ return lxHotItem(o.it); }), total: live.length,
+             fileBase: "전국전시공연찾기_화제작그림카드_" + dstr(T).replace(/-/g, ""),
+             emptyMsg: "그림카드로 만들 화제작이 없어요.", track: "hot_card_open" });
+  }
+
+  /* ═════════ #viewHot › 전시 화제 뉴스 ═════════ */
+  function lxNewsList(){
+    var list = [];
+    var nodes = document.querySelectorAll("#newsPane .news-list .news-item");
+    Array.prototype.forEach.call(nodes, function(a){
+      var tEl = a.querySelector(".news-t"), mEl = a.querySelector(".news-m"), sEl = a.querySelector(".news-s");
+      var bEl = mEl ? mEl.querySelector("b") : null;
+      var dm = (mEl ? mEl.textContent : "").match(/\d{4}\.\d{2}\.\d{2}/);
+      list.push({ title: (tEl ? tEl.textContent : "").trim(), source: bEl ? bEl.textContent.trim() : "",
+                  date: dm ? dm[0] : "", summary: (sEl ? sEl.textContent : "").trim(), url: a.href || "" });
+    });
+    return list;
+  }
+  function lxNewsHead(){ return "📰 전시 화제 뉴스 · " + lxNewsList().length + "건"; }
+  function lxNewsItem(n){
+    var lines = [];
+    var l1 = [n.source, n.date].filter(Boolean).join(" · ");
+    if(l1) lines.push("📰 " + l1);
+    if(n.summary) lines.push(n.summary);
+    if(n.url) lines.push("🔗 " + n.url);
+    return { kind: "뉴스", title: n.title, meta: lines.join("\n"), hot: false };
+  }
+  function lxNewsCopyText(){
+    var list = lxNewsList();
+    var out = ["[전국 전시·공연 찾기] " + lxNewsHead(), lxTodayLine(), ""];
+    list.forEach(function(n, i){
+      out.push((i + 1) + ". " + n.title);
+      var l1 = [n.source, n.date].filter(Boolean).join(" · ");
+      if(l1) out.push("   " + l1);
+      if(n.summary) out.push("   " + n.summary);
+      if(n.url) out.push("   " + n.url);
+      out.push("");
+    });
+    return out.concat(lxCopyFoot()).join("\n");
+  }
+  function lxNewsCopyOpen(){
+    var list = lxNewsList();
+    if(!list.length){ toast("복사할 뉴스 목록이 없어요."); return; }
+    trackEvent("export_copy", {count: list.length, tab: "hot_news"});
+    exportCopy(lxNewsCopyText(), function(ok){
+      if(ok) toast("전시 화제 뉴스 " + list.length + "건을 카톡용으로 복사했어요. 대화창에 붙여넣으세요.");
+    });
+  }
+  function lxNewsCardOpen(){
+    var list = lxNewsList();
+    if(!list.length){ toast("그림카드로 만들 뉴스 목록이 없어요."); return; }
+    lxOpen({ kind: "news", title: "🖼️ 전시 화제 뉴스 한지 그림카드", headline: lxNewsHead(),
+             subline: [lxTodayLine(), "보도 요약·원문 링크 포함"].join(" · "),
+             items: list.map(lxNewsItem), total: list.length,
+             fileBase: "전국전시공연찾기_화제뉴스그림카드_" + dstr(T).replace(/-/g, ""),
+             emptyMsg: "그림카드로 만들 뉴스 목록이 없어요.", track: "news_card_open" });
+  }
+
+  /* ═════════ 목록 모달(openEventList — 현황 KPI·목록 전체 보기 등) ═════════ */
+  function lxEventListBar(title, list, note){
+    var sorted = list.slice().sort(evSortFn(evSortBase(S.evPeriod || "all")));
+    var wrap = el("div", "ev-export lx-modal-export");
+    var bb = lxBtnBar("lxListCopy", "lxListCard",
+      "이 목록을 카톡에 붙여넣을 수 있게 복사",
+      "이 목록을 한지 그림카드 이미지로 만들어 카톡으로 보내거나 저장");
+    bb.copy.addEventListener("click", function(){
+      if(!sorted.length){ toast("복사할 일정이 없어요."); return; }
+      trackEvent("export_copy", {count: sorted.length, tab: "list"});
+      exportCopy(lxEventCopyText("일정 목록 · " + title, sorted), function(ok){
+        if(ok) toast(sorted.length.toLocaleString("ko-KR") + "건을 카톡용으로 복사했어요. 대화창에 붙여넣으세요.");
+      });
+    });
+    bb.card.addEventListener("click", function(){
+      if(!sorted.length){ toast("그림카드로 만들 일정이 없어요."); return; }
+      lxOpen({ kind: "eventlist", title: "🖼️ 목록 한지 그림카드", headline: "일정 목록 · " + title,
+               subline: [lxTodayLine(), note || "지금 목록의 순서 그대로"].join(" · "),
+               items: sorted.map(scItem), total: sorted.length,
+               fileBase: "전국전시공연찾기_목록그림카드_" + shareFileSafe(title) + "_" + dstr(T).replace(/-/g, ""),
+               emptyMsg: "그림카드로 만들 일정이 없어요.", track: "eventlist_card_open" });
+    });
+    wrap.appendChild(bb.wrap);
+    return wrap;
+  }
+
+  function lxInit(){
+    function bind(id, fn){ var b = $(id); if(b) b.addEventListener("click", fn); }
+    bind("facCopy", function(){ facCopyOpen(facStateB); });
+    bind("facCard", function(){ facCardOpen(facStateB); });
+    bind("facACopy", function(){ facCopyOpen(facStateA); });
+    bind("facACard", function(){ facCardOpen(facStateA); });
+    bind("hotCopy", lxHotCopyOpen);
+    bind("hotCard", lxHotCardOpen);
+    bind("newsCopy", lxNewsCopyOpen);
+    bind("newsCard", lxNewsCardOpen);
+    bind("lcSave", lxDownloadAll);
+    bind("lcShare", lxShareClick);
+    var sh = $("lcShare");
+    if(sh){
+      var dummy = null;
+      try{ if(typeof File === "function") dummy = new File([new Uint8Array([137, 80, 78, 71])], "probe.png", {type: "image/png"}); }catch(e){ dummy = null; }
+      var canShare = rcCanShareFiles(dummy ? [dummy] : []);
+      sh.hidden = !canShare;
+      if($("lcSave")) $("lcSave").classList.toggle("primary", !canShare);
+    }
+  }
+  lxInit();
 
   rcInit();                                // v1.23 — 지역 한지 그림카드 창 칩·버튼 배선
   var startSC = resolveShortcut();         /* v1.25 — 메뉴 바로가기 URL(?view=·?tab=·#hot·&sub=news)로 첫 화면 열기 */
