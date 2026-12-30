@@ -141,7 +141,41 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
 .basis{margin:0;color:#8A8D92;font-size:11.5px;line-height:1.7}
 .basis b{color:#6A6458;font-weight:700}
 .basis .sep{margin:0 6px;color:#C9C0AE}
-@media(prefers-reduced-motion:reduce){.card,.fav{transition:none}.card:hover{transform:none}}
+/* ── 전시·공연 검색 결과 ── */
+.ev-sec{margin-top:4px}
+.ev-state{margin:0;padding:12px 4px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.ev-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.ev-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.ev-list li{min-width:0}
+.ev-card{display:block;min-width:0;text-decoration:none;color:inherit;background:var(--paper);
+  border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;
+  padding:12px 14px 12px 12px;box-shadow:0 1px 2px rgba(42,37,33,.04);
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.ev-card.ev-perf{border-left-color:var(--blue)}
+.ev-card:hover{border-color:#CDBB9B;transform:translateY(-1px);
+  box-shadow:0 2px 4px rgba(42,37,33,.06),0 10px 24px rgba(42,37,33,.09)}
+.ev-card.ev-perf:hover{border-left-color:var(--blue)}
+.ev-card:focus-visible{outline:3px solid #B99A5E;outline-offset:2px}
+.ev-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.ev-kind{font-size:10.5px;font-weight:800;letter-spacing:.08em;border-radius:999px;padding:2px 8px;line-height:1.45;
+  color:#7A5518;background:var(--gold-soft)}
+.ev-perf .ev-kind{color:#2E4A78;background:var(--blue-soft)}
+.ev-flag{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;line-height:1.45;letter-spacing:-.01em}
+.ev-flag.ev-soon{color:#9A3A17;background:#FBE6D9}
+.ev-flag.ev-today{color:#fff;background:#B2431F}
+.ev-flag.ev-past{color:#6E6860;background:#F1ECE2}
+.ev-title{margin:0;font-size:15px;line-height:1.4;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.ev-meta{margin:6px 0 0;font-size:13px;line-height:1.5;color:#45403A}
+.ev-meta>span{display:block}
+.ev-meta b{display:inline-block;min-width:2.7em;margin-right:4px;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.ev-meta .ev-none{color:#8A8072}
+.ev-all{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
+  padding:10px 14px;border:1px solid #E3CFA6;border-radius:13px;background:var(--gold-soft);
+  color:#6F4D12;font-size:14.5px;font-weight:800;text-decoration:none;letter-spacing:-.01em;text-align:center;line-height:1.3;
+  transition:filter .15s ease}
+.ev-all:hover{filter:brightness(.98)}
+.ev-all:focus-visible{outline:3px solid #B99A5E;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.card,.fav,.ev-card{transition:none}.card:hover,.ev-card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -155,7 +189,7 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
   <div class="tools">
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="서비스 이름·낱말로 찾기 (예: 전시, 겸재)" aria-label="서비스 검색">
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="서비스명 또는 전시·공연 제목 검색 (예: 호두까기, 진주)" aria-label="서비스·전시·공연 검색">
     </div>
     <div class="chips" role="group" aria-label="분류로 보기">
       <button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>
@@ -333,7 +367,19 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
 
     </nav>
 
-    <p class="empty" id="empty" hidden>찾는 서비스가 없어요. 다른 낱말로 찾아보세요.</p>
+    <section class="ev-sec" id="evSec" hidden aria-labelledby="evTitle">
+      <div class="list-head">
+        <h2 class="list-title" id="evTitle">전시·공연</h2>
+        <span class="count" id="evCount" aria-live="polite"></span>
+      </div>
+      <p class="ev-state" id="evState" hidden></p>
+      <ul class="ev-list" id="evList"></ul>
+      <a class="ev-all" id="evAll" href="../#view=events" target="_blank" rel="noopener">
+        <span>전국 전시·공연 찾기에서 전체 보기 <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
+
+    <p class="empty" id="empty" hidden>찾는 서비스·전시·공연이 없어요. 다른 낱말로 찾아보세요.</p>
   </main>
 </div>
 
@@ -361,6 +407,7 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
   var cat = "all";
   var query = "";
   var favs = [];
+  var shownCount = 0;
 
   cards.forEach(function (c, i) { c.dataset.ord = String(i); });
 
@@ -407,15 +454,253 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
       if (ok) shown++;
     });
 
+    shownCount = shown;
     countEl.textContent = shown + "개";
-    if (shown === 0) {
+    updateEmpty();
+  }
+
+  function updateEmpty() {
+    var qn = nfc(query.trim());
+    var evBusy = qn.length >= 2 && evPhase === "loading";
+    if (shownCount > 0) { emptyEl.hidden = true; return; }
+    if (cat === "fav" && !qn) {
       emptyEl.hidden = false;
-      emptyEl.textContent = (cat === "fav" && !q)
-        ? "즐겨찾기가 비어 있어요. 카드 오른쪽 ☆를 누르면 여기에 모입니다."
-        : "찾는 서비스가 없어요. 다른 낱말로 찾아보세요.";
-    } else {
+      emptyEl.textContent = "즐겨찾기가 비어 있어요. 카드 오른쪽 ☆를 누르면 여기에 모입니다.";
+    } else if (evBusy || evTotal > 0 || evPhase === "error" && qn.length >= 2) {
       emptyEl.hidden = true;
+    } else if (qn.length === 1) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = "두 글자 이상 입력하면 전시·공연까지 함께 찾아요.";
+    } else {
+      emptyEl.hidden = false;
+      emptyEl.textContent = "찾는 서비스·전시·공연이 없어요. 다른 낱말로 찾아보세요.";
     }
+  }
+
+  /* ── 전시·공연 검색: 두 글자 이상 입력하면 그때 처음 한 번 불러와 메모리에 기억한다 ── */
+  var EV_SRC = "../events_cache.json";
+  var EV_MAX = 12;
+  var evSec = document.getElementById("evSec");
+  var evList = document.getElementById("evList");
+  var evCount = document.getElementById("evCount");
+  var evState = document.getElementById("evState");
+  var evAll = document.getElementById("evAll");
+  var evData = null;
+  var evPhase = "idle";
+  var evErrAt = 0;
+  var evTotal = 0;
+
+  function nfc(s) {
+    s = (s === null || s === undefined) ? "" : String(s);
+    try { return s.normalize("NFC"); } catch (e) { return s; }
+  }
+  function todayKST() {
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function dayNum(ymd) {
+    var p = String(ymd).split("-");
+    if (p.length !== 3) return NaN;
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) / 86400000;
+  }
+  function fmtDate(ymd) {
+    var p = String(ymd).split("-");
+    return p.length === 3 ? p[0] + "." + p[1] + "." + p[2] : String(ymd);
+  }
+  function prepEvents(raw) {
+    var out = [];
+    if (!Array.isArray(raw)) return out;
+    for (var i = 0; i < raw.length; i++) {
+      var e = raw[i];
+      if (!e || typeof e !== "object") continue;
+      var title = nfc(e.title).trim();
+      if (!title) continue;
+      var place = nfc(e.place).trim();
+      var venue = nfc(e.venue_name).trim();
+      var sido = nfc(e.sido).trim();
+      var url = String(e.url || "").trim();
+      if (!/^https?:\/\//i.test(url)) url = "";
+      var kind = nfc(e.kind).trim() === "전시" ? "전시" : "공연";
+      out.push({
+        kind: kind, title: title, loc: place || venue, fee: nfc(e.fee).trim(),
+        start: String(e.start_date || "").trim(), end: String(e.end_date || "").trim(), url: url,
+        t: title.toLowerCase(), p: place.toLowerCase(), v: venue.toLowerCase(), s: sido.toLowerCase()
+      });
+    }
+    return out;
+  }
+
+  function loadEvents() {
+    if (evPhase === "loading" || evPhase === "ready") return;
+    evPhase = "loading";
+    fetch(EV_SRC, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (data) {
+        evData = prepEvents(data && data.events);
+        evPhase = "ready";
+        renderEvents();
+        updateEmpty();
+      })
+      .catch(function () {
+        evPhase = "error";
+        evErrAt = Date.now();
+        renderEvents();
+        updateEmpty();
+      });
+  }
+
+  function metaRow(label, value, none) {
+    var row = document.createElement("span");
+    if (none) row.className = "ev-none";
+    var b = document.createElement("b");
+    b.textContent = label;
+    row.appendChild(b);
+    row.appendChild(document.createTextNode(value));
+    return row;
+  }
+
+  function evCard(hit, todayN) {
+    var e = hit.e;
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.className = "ev-card" + (e.kind === "공연" ? " ev-perf" : "");
+    a.href = e.url || "../#view=events";
+    a.target = "_blank";
+    a.rel = "noopener";
+
+    var top = document.createElement("div");
+    top.className = "ev-top";
+    var kind = document.createElement("span");
+    kind.className = "ev-kind";
+    kind.textContent = e.kind;
+    top.appendChild(kind);
+    if (hit.on) {
+      var left = dayNum(e.end) - todayN;
+      var flag = document.createElement("span");
+      if (left === 0) {
+        flag.className = "ev-flag ev-today";
+        flag.textContent = "오늘 마감";
+      } else if (left > 0 && left <= 3) {
+        flag.className = "ev-flag ev-soon";
+        flag.textContent = "마감 임박 · " + (left === 1 ? "내일" : "D-" + left);
+      }
+      if (flag.className) top.appendChild(flag);
+    } else {
+      var past = document.createElement("span");
+      past.className = "ev-flag ev-past";
+      past.textContent = "종료";
+      top.appendChild(past);
+    }
+    a.appendChild(top);
+
+    var h = document.createElement("h3");
+    h.className = "ev-title";
+    h.textContent = e.title;
+    a.appendChild(h);
+
+    var meta = document.createElement("p");
+    meta.className = "ev-meta";
+    meta.appendChild(metaRow("장소", e.loc || "장소 정보 없음", !e.loc));
+    var period = "";
+    if (e.start && e.end) period = fmtDate(e.start) + " ~ " + fmtDate(e.end);
+    else if (e.start || e.end) period = fmtDate(e.start || e.end);
+    meta.appendChild(metaRow("기간", period || "기간 정보 없음", !period));
+    meta.appendChild(metaRow("요금", e.fee || "요금 정보 없음", !e.fee));
+    a.appendChild(meta);
+
+    li.appendChild(a);
+    return li;
+  }
+
+  function renderEvents() {
+    var q = nfc(query.trim()).toLowerCase();
+    evList.textContent = "";
+    if (q.length < 2) {
+      evTotal = 0;
+      evSec.hidden = true;
+      evAll.hidden = true;
+      evCount.textContent = "";
+      evState.hidden = true;
+      evState.textContent = "";
+      return;
+    }
+    if (evPhase === "loading") {
+      evTotal = 0;
+      evSec.hidden = false;
+      evState.hidden = false;
+      evState.textContent = "전시·공연을 찾아보는 중…";
+      evCount.textContent = "";
+      evAll.hidden = true;
+      return;
+    }
+    if (evPhase === "error") {
+      evTotal = 0;
+      evSec.hidden = false;
+      evState.hidden = false;
+      evState.textContent = "전시·공연 자료를 불러오지 못했어요. 잠시 뒤 다시 입력해 보세요.";
+      evCount.textContent = "";
+      evAll.hidden = true;
+      return;
+    }
+    if (!evData) { evTotal = 0; evSec.hidden = true; return; }
+
+    var today = todayKST();
+    var todayN = dayNum(today);
+    var hits = [];
+    for (var i = 0; i < evData.length; i++) {
+      var e = evData[i];
+      var inT = e.t.indexOf(q) !== -1;
+      var inV = e.p.indexOf(q) !== -1 || e.v.indexOf(q) !== -1;
+      var inS = e.s.indexOf(q) !== -1;
+      if (!inT && !inV && !inS) continue;
+      hits.push({ e: e, r: inT ? 0 : (inV ? 1 : 2), on: e.end >= today });
+    }
+    hits.sort(function (a, b) {
+      if (a.on !== b.on) return a.on ? -1 : 1;
+      if (a.r !== b.r) return a.r - b.r;
+      if (a.on) {
+        if (a.e.end !== b.e.end) return a.e.end < b.e.end ? -1 : 1;
+        if (a.e.start !== b.e.start) return a.e.start < b.e.start ? -1 : 1;
+      } else {
+        if (a.e.end !== b.e.end) return a.e.end > b.e.end ? -1 : 1;
+        if (a.e.start !== b.e.start) return a.e.start > b.e.start ? -1 : 1;
+      }
+      if (a.e.title !== b.e.title) return a.e.title < b.e.title ? -1 : 1;
+      return 0;
+    });
+
+    evTotal = hits.length;
+    if (!evTotal) {
+      evSec.hidden = true;
+      evAll.hidden = true;
+      evCount.textContent = "";
+      return;
+    }
+    evSec.hidden = false;
+    evState.hidden = true;
+    var show = Math.min(evTotal, EV_MAX);
+    evCount.textContent = evTotal > EV_MAX
+      ? "전체 " + evTotal.toLocaleString() + "건 중 " + show + "건"
+      : evTotal.toLocaleString() + "건";
+    evAll.hidden = false;
+    var frag = document.createDocumentFragment();
+    for (var k = 0; k < show; k++) frag.appendChild(evCard(hits[k], todayN));
+    evList.appendChild(frag);
+  }
+
+  function updateEvents() {
+    var q = nfc(query.trim()).toLowerCase();
+    if (q.length < 2) {
+      evTotal = 0;
+      evList.textContent = "";
+      evSec.hidden = true;
+      evAll.hidden = true;
+      evCount.textContent = "";
+      evState.hidden = true;
+      evState.textContent = "";
+      return;
+    }
+    if (evPhase === "idle" || (evPhase === "error" && Date.now() - evErrAt >= 4000)) loadEvents();
+    renderEvents();
   }
 
   nav.addEventListener("click", function (e) {
@@ -441,6 +726,7 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
 
   qInput.addEventListener("input", function () {
     query = qInput.value;
+    updateEvents();
     apply();
   });
 
