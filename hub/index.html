@@ -3,89 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전국 생활·문화 정보 찾기 · 전시·공연 / 파크골프장 / 평생학습관</title>
-<meta name="description" content="전국 전시·공연 찾기, 전국 파크골프장 찾기, 전국 평생학습관·주민자치센터 찾기를 한 화면에서 바로 여는 통합 대문입니다.">
-<meta name="theme-color" content="#F6F2E9">
-<meta property="og:title" content="전국 생활·문화 정보 찾기">
-<meta property="og:description" content="전시·공연부터 파크골프장, 평생학습관·주민자치센터까지 한곳에서">
+<title>구름의 웹 대시보드 · 여행·전시·파크골프·평생학습 한눈에</title>
+<meta name="description" content="구름의 여행 계획서, 전국 전시·공연 찾기, 전국 파크골프장 찾기, 전국 평생학습관 찾기, 오늘의 화가 365, 겸재 정선 관람기념 화첩, 2027 진주 제야·해맞이 안내를 한 화면에서 바로 여는 웹 대시보드입니다.">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="color-scheme" content="light">
+<meta name="application-name" content="구름 대시보드">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="구름 대시보드">
+<meta property="og:title" content="구름의 웹 대시보드">
+<meta property="og:description" content="여행 계획서 · 전시·공연 · 파크골프장 · 평생학습관 · 명화 이야기까지 한눈에">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F6F2E9'/%3E%3Cpath d='M32 12 12 24l20 12 20-12z' fill='%23244C3C'/%3E%3Cpath d='M20 32v10c0 4 6 7 12 7s12-3 12-7V32' fill='none' stroke='%23244C3C' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF7F2'/%3E%3Crect x='12' y='12' width='18' height='18' rx='4' fill='%23244C3C'/%3E%3Crect x='34' y='12' width='18' height='18' rx='4' fill='%23A4762A'/%3E%3Crect x='12' y='34' width='18' height='18' rx='4' fill='%23A4762A'/%3E%3Crect x='34' y='34' width='18' height='18' rx='4' fill='%23244C3C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin>
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
 <style>
 :root{
-  --bg:#F6F2E9; --paper:#FFFDF8; --ink:#1D2430; --muted:#6D7178; --line:#E3D9C6;
-  --green:#244C3C; --gold:#A4762A; --blue:#2E4A78;
+  --bg:#FAF7F2; --paper:#FFFDF9; --ink:#2A2521; --muted:#6E6860; --line:#E7DDCF;
+  --green:#244C3C; --gold:#9A6E24; --blue:#2E4A78;
   --green-soft:#EAF1EC; --gold-soft:#FBF1DC; --blue-soft:#E9EEF7;
-  --radius:16px; --shadow:0 1px 2px rgba(29,36,48,.05), 0 8px 22px rgba(29,36,48,.06);
+  --star:#C58A12; --star-off:#B9AE97;
+  --radius:16px; --shadow:0 1px 2px rgba(42,37,33,.05), 0 8px 22px rgba(42,37,33,.06);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{
-  background:radial-gradient(1100px 460px at 50% -180px,#FCF8EF 0%,rgba(252,248,239,0) 72%),var(--bg);
+  background:radial-gradient(1100px 460px at 50% -180px,#FFFDF9 0%,rgba(255,253,249,0) 72%),var(--bg);
   color:var(--ink);
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
-  -webkit-text-size-adjust:100%; line-height:1.5; overflow-x:hidden;
-  word-break:keep-all;
+  font-size:16px; -webkit-text-size-adjust:100%; line-height:1.55; overflow-x:hidden;
+  word-break:keep-all; overflow-wrap:anywhere;
   min-height:100vh; display:flex; flex-direction:column;
+  -webkit-tap-highlight-color:transparent;
 }
 a{color:inherit}
-.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px 30px;flex:1 0 auto}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 16px 28px;flex:1 0 auto}
 @media(min-width:760px){.wrap{padding:0 24px 40px}}
-@media(min-width:760px){.wrap{display:flex;flex-direction:column;justify-content:center}}
 
-/* ── header ── */
-header.hero{padding:30px 0 4px;text-align:center}
-@media(min-width:760px){header.hero{padding:44px 0 6px}}
+/* ── hero ── */
+header.hero{padding:24px 0 2px;text-align:center}
+@media(min-width:760px){header.hero{padding:38px 0 4px}}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.14em;
   color:var(--gold);font-weight:800}
 .eyebrow::before,.eyebrow::after{content:"";display:block;width:16px;height:1px;background:var(--gold)}
-h1{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;
-  font-size:clamp(26px,8vw,46px);line-height:1.2;margin:8px 0 8px;letter-spacing:-.03em}
+h1{font-family:"MaruBuri","Nanum Myeongjo","AppleMyungjo",Batang,Georgia,serif;
+  font-size:clamp(24px,7vw,40px);line-height:1.25;margin:8px 0 6px;letter-spacing:-.03em;font-weight:700}
 h1 em{font-style:normal;color:var(--green)}
-.tagline{font-family:"Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;
-  font-size:clamp(13px,3.6vw,17px);color:#5F5A50;margin:0 auto;line-height:1.55;max-width:38em}
-.rule{width:44px;height:2px;background:#D9CDB6;border-radius:2px;margin:18px auto 0}
+.tagline{font-family:"MaruBuri","Nanum Myeongjo","AppleMyungjo",Batang,Georgia,serif;
+  font-size:clamp(12.5px,3.5vw,15.5px);color:#5F5A50;margin:0 auto;line-height:1.55;max-width:40em}
+
+/* ── search & chips ── */
+.tools{margin:18px 0 0;display:flex;flex-direction:column;gap:10px}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:#9A9284;pointer-events:none}
+#q{width:100%;height:48px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:14px;
+  background:var(--paper);color:var(--ink);font-family:inherit;font-size:16px;appearance:none;
+  box-shadow:0 1px 2px rgba(42,37,33,.04)}
+#q::placeholder{color:#9A9284}
+#q:focus{outline:3px solid #B99A5E;outline-offset:1px;border-color:#CDBB9B}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);
+  color:#45403A;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;letter-spacing:-.01em;
+  transition:background .15s ease,color .15s ease,border-color .15s ease}
+.chip:focus-visible{outline:3px solid #B99A5E;outline-offset:2px}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.chip .st{font-size:13px;line-height:1}
+
+/* ── list head ── */
+.list-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 10px}
+.list-title{margin:0;font-size:13px;font-weight:800;letter-spacing:.08em;color:#7A7368}
+.count{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
 
 /* ── cards ── */
-.cards{display:grid;grid-template-columns:1fr;gap:14px;margin:24px 0 4px}
-@media(min-width:620px){.cards{max-width:620px;margin-left:auto;margin-right:auto}}
-@media(min-width:980px){.cards{max-width:none;margin-left:0;margin-right:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}}
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 .card{
-  display:flex;flex-direction:column;gap:10px;
-  background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c,var(--green));border-radius:var(--radius);
-  padding:17px 18px 16px;text-decoration:none;box-shadow:var(--shadow);
-  position:relative;overflow:hidden;
-  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
-  min-width:0;
+  position:relative; display:flex; flex-direction:column; gap:9px; min-width:0;
+  background:var(--paper); border:1px solid var(--line); border-top:4px solid var(--c,var(--green));
+  border-radius:var(--radius); padding:15px 15px 14px; box-shadow:var(--shadow);
+  transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 .card:hover{border-color:#CDBB9B;border-top-color:var(--c,var(--green));transform:translateY(-2px);
-  box-shadow:0 2px 4px rgba(29,36,48,.06), 0 14px 30px rgba(29,36,48,.10)}
-.card:focus-visible{outline:3px solid #B99A5E;outline-offset:3px}
-.c1{--c:var(--green);--cs:var(--green-soft)}
-.c2{--c:var(--gold);--cs:var(--gold-soft)}
-.c3{--c:var(--blue);--cs:var(--blue-soft)}
-.card-head{display:flex;align-items:center;gap:11px;min-width:0}
+  box-shadow:0 2px 4px rgba(42,37,33,.06), 0 14px 30px rgba(42,37,33,.10)}
+.card:focus-within{outline:3px solid #B99A5E;outline-offset:2px}
+.c-travel{--c:var(--green);--cs:var(--green-soft)}
+.c-golf{--c:#3E6B4F;--cs:var(--green-soft)}
+.c-learn{--c:var(--blue);--cs:var(--blue-soft)}
+.c-culture{--c:var(--gold);--cs:var(--gold-soft)}
+.c-art{--c:#8A5A1E;--cs:var(--gold-soft)}
+.c-gyeomjae{--c:#2F5A4A;--cs:var(--green-soft)}
+.c-season{--c:#A0532A;--cs:#FBEBDD}
+.card-top{display:flex;align-items:center;gap:10px;min-width:0}
 .ico{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--cs);
-  display:grid;place-items:center;font-size:22px;line-height:1;border:1px solid rgba(29,36,48,.06)}
-.card h2{font-size:clamp(16.5px,4.4vw,18.5px);line-height:1.32;margin:0;letter-spacing:-.02em;font-weight:800}
-.card h2 .no{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--c);margin-bottom:2px}
-.summary{margin:0;font-size:13.6px;line-height:1.6;color:#43474E}
+  display:grid;place-items:center;font-size:22px;line-height:1;border:1px solid rgba(42,37,33,.06)}
+.titles{flex:1 1 auto;min-width:0}
+.kind{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--c);margin-bottom:1px}
+.card h2{margin:0;font-size:clamp(16px,4.3vw,17.5px);line-height:1.3;letter-spacing:-.02em;font-weight:800}
+.fav{flex:0 0 auto;width:44px;height:44px;margin:-4px -4px -4px 0;border:0;border-radius:50%;
+  background:transparent;color:var(--star-off);display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;z-index:2;transition:transform .12s ease,color .15s ease}
+.fav:active{transform:scale(.9)}
+.fav:focus-visible{outline:3px solid #B99A5E;outline-offset:0}
+.fav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fav[aria-pressed="true"]{color:var(--star)}
+.fav[aria-pressed="true"] svg{fill:currentColor}
+.summary{margin:0;font-size:13.6px;line-height:1.6;color:#45403A}
 .summary b{color:var(--ink);font-weight:800;letter-spacing:-.01em}
-.summary .sub{display:block;font-size:12.4px;color:var(--muted);margin-top:3px}
+.summary .sub{display:block;font-size:12.4px;color:var(--muted);margin-top:3px;line-height:1.55}
 .tags{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0}
-.tags li{font-size:11px;font-weight:700;color:#6A6458;background:#F3EEE2;border:1px solid #E8DFCC;
-  border-radius:999px;padding:3px 8px;line-height:1.3;white-space:nowrap}
-.go{margin-top:auto;padding-top:13px;border-top:1px dashed #E6DDCB}
-.go-txt{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14.5px;color:#fff;
-  background:var(--c);border-radius:10px;padding:11px 14px;line-height:1.15;letter-spacing:-.01em;
-  transition:filter .15s ease}
+.tags li{font-size:11px;font-weight:700;color:#6A6458;background:#F4EFE4;border:1px solid #E9E0CE;
+  border-radius:999px;padding:3px 8px;line-height:1.35;white-space:nowrap}
+.go{margin-top:auto;padding-top:10px;text-decoration:none;display:block}
+.go-txt{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-weight:800;
+  font-size:14.5px;color:#fff;background:var(--c);border-radius:11px;padding:10px 14px;line-height:1.15;
+  letter-spacing:-.01em;transition:filter .15s ease}
 .card:hover .go-txt{filter:brightness(1.07)}
+.go::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+.go:focus-visible{outline:0}
+
+.empty{margin:16px 0 0;padding:26px 16px;text-align:center;background:var(--paper);
+  border:1px dashed #D9CDB6;border-radius:var(--radius);color:var(--muted);font-size:14px;line-height:1.6}
 
 /* ── footer ── */
-footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,253,248,.6);margin-top:26px}
-.foot-in{max-width:1120px;margin:0 auto;padding:16px 16px 22px}
-@media(min-width:760px){.foot-in{padding:18px 24px 26px}}
+footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,253,249,.65);margin-top:26px}
+.foot-in{max-width:1000px;margin:0 auto;padding:16px 16px 24px}
+@media(min-width:760px){.foot-in{padding:18px 24px 28px}}
 .hint{display:flex;gap:9px;align-items:flex-start;background:var(--green-soft);border:1px solid #D3E1D7;
   border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:13px;line-height:1.55;color:#23402F}
 .hint .hi{flex:0 0 auto;width:18px;height:18px;color:#2C5344;margin-top:2px}
@@ -94,88 +141,313 @@ footer.foot{flex:0 0 auto;border-top:1px solid var(--line);background:rgba(255,2
 .basis{margin:0;color:#8A8D92;font-size:11.5px;line-height:1.7}
 .basis b{color:#6A6458;font-weight:700}
 .basis .sep{margin:0 6px;color:#C9C0AE}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.card,.fav{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="eyebrow">생활·문화 통합 대문</span>
-    <h1>전국 <em>생활·문화</em> 정보 찾기</h1>
-    <p class="tagline">전시·공연부터 파크골프장, 평생학습관·주민자치센터까지 한곳에서</p>
-    <div class="rule" aria-hidden="true"></div>
+    <span class="eyebrow">구름의 웹 도구함</span>
+    <h1>한눈에 여는 <em>웹 대시보드</em></h1>
+    <p class="tagline">여행 계획서부터 전시·공연, 파크골프장, 평생학습관, 명화 이야기까지 한 화면에서</p>
   </header>
 
-  <main>
-    <nav class="cards" aria-label="검색기 세 곳">
+  <div class="tools">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="서비스 이름·낱말로 찾기 (예: 전시, 겸재)" aria-label="서비스 검색">
+    </div>
+    <div class="chips" role="group" aria-label="분류로 보기">
+      <button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>
+      <button class="chip" type="button" data-cat="fav" aria-pressed="false"><span class="st" aria-hidden="true">★</span>즐겨찾기</button>
+      <button class="chip" type="button" data-cat="culture" aria-pressed="false">문화·전시</button>
+      <button class="chip" type="button" data-cat="travel" aria-pressed="false">여행</button>
+      <button class="chip" type="button" data-cat="golf" aria-pressed="false">파크골프</button>
+      <button class="chip" type="button" data-cat="learn" aria-pressed="false">평생학습</button>
+    </div>
+  </div>
 
-      <!-- 1호 카드의 숫자 자리(hubFacilities·hubEvents·hubTagFacilities·hubTagEvents·hubBasis)는
-           매일 05:00 GitHub Actions의 scripts/embed.py가 이번 수집분에 맞춰 자동으로 고칩니다.
-           그 id를 지우거나 이름을 바꾸면 자동 갱신이 멈춥니다. -->
-      <a class="card c1" href="../">
-        <div class="card-head">
+  <main>
+    <div class="list-head">
+      <h2 class="list-title">웹 서비스</h2>
+      <span class="count" id="count" aria-live="polite">7개</span>
+    </div>
+
+    <nav class="cards" aria-label="웹 서비스 바로 열기">
+
+      <article class="card c-travel" data-id="travel" data-cat="travel"
+        data-key="구름 여행 계획서 여행계획서 전국 230개 시군구 시·군·구 정밀 9개 도시 제주 진주 부산 담양 강릉 공주 경주 순천 통영 일정 코스 동선 맛집 숙소 당일치기 여행">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">🧳</span>
+          <div class="titles">
+            <span class="kind">여행 계획서</span>
+            <h2>구름의 여행 계획서</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="구름의 여행 계획서 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
+        </div>
+        <p class="summary">
+          전국 <b>230개 시·군·구</b> 여행 계획서 · 정밀 <b>9개 도시</b>
+          <span class="sub">도시를 고르면 일정·동선·맛집·숙소를 한 장으로 정리</span>
+        </p>
+        <ul class="tags"><li>전국 230곳</li><li>정밀 9개 도시</li><li>일정·코스</li></ul>
+        <a class="go" href="https://travel-planner.jj3311.workers.dev/" aria-label="구름의 여행 계획서 바로 열기">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </a>
+      </article>
+
+      <!-- 전시·공연 카드의 숫자 자리(hubFacilities·hubEvents·hubTagFacilities·hubTagEvents·hubBasis)는
+           정기 갱신 때 함께 바뀝니다. id를 지우거나 이름을 바꾸면 갱신이 멈춥니다. -->
+      <article class="card c-culture" data-id="culture" data-cat="culture"
+        data-key="전시 공연 전시회 공연장 미술관 박물관 문예회관 검색기 무료등록 무료 전시 일정 캘린더 달력 주요관 핫토픽 화제작 v1.28 문화">
+        <div class="card-top">
           <span class="ico" aria-hidden="true">🏛️</span>
-          <h2><span class="no">1호</span>전국 전시·공연 찾기</h2>
+          <div class="titles">
+            <span class="kind">검색기</span>
+            <h2>전국 전시·공연 찾기</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="전국 전시·공연 찾기 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
         </div>
         <p class="summary">
           전국 미술관·박물관·문예회관 <b id="hubFacilities">1,510곳</b> · 전시·공연 <b id="hubEvents">2,169건</b>
           <span class="sub" id="hubBasis">매일 새벽 자동 갱신(자료 기준 2026.12.29) — 오늘·이번 주·지역·유형별로</span>
         </p>
-        <ul class="tags">
-          <li id="hubTagFacilities">시설 1,510곳</li><li id="hubTagEvents">전시·공연 2,169건</li><li>매일 갱신</li>
-        </ul>
-        <div class="go">
+        <ul class="tags"><li id="hubTagFacilities">시설 1,510곳</li><li id="hubTagEvents">전시·공연 2,169건</li><li>무료 등록</li></ul>
+        <a class="go" href="https://jj3311-cms.github.io/culture-finder/" aria-label="전국 전시·공연 찾기 바로 열기">
           <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
+        </a>
+      </article>
 
-      <a class="card c2" href="../park-golf/">
-        <div class="card-head">
+      <article class="card c-golf" data-id="golf" data-cat="golf"
+        data-key="파크골프 파크골프장 파크골프 클럽 전국 655곳 공인 87곳 18홀 위치 홀수 이용요금 휴장일 예약 구장 검색기">
+        <div class="card-top">
           <span class="ico" aria-hidden="true">⛳</span>
-          <h2><span class="no">2호</span>전국 파크골프장 찾기</h2>
+          <div class="titles">
+            <span class="kind">검색기</span>
+            <h2>전국 파크골프장 찾기</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="전국 파크골프장 찾기 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
         </div>
         <p class="summary">
-          전국 파크골프장 <b>655곳</b> · 협회 공인 <b>87곳</b> · 18홀 이상 <b>408곳</b>
-          <span class="sub">위치·홀 수·이용요금·휴장일·예약 방법까지</span>
+          전국 <b>655곳</b> · 공인 <b>87곳</b> · 18홀 이상 <b>408곳</b>
+          <span class="sub">지역·홀 수·이용요금·휴장일·예약 방법까지</span>
         </p>
-        <ul class="tags">
-          <li>655곳</li><li>공인 87곳</li><li>18홀 이상 408곳</li>
-        </ul>
-        <div class="go">
+        <ul class="tags"><li>655곳</li><li>공인 87곳</li><li>18홀 이상 408곳</li></ul>
+        <a class="go" href="https://jj3311-cms.github.io/culture-finder/park-golf/" aria-label="전국 파크골프장 찾기 바로 열기">
           <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
+        </a>
+      </article>
 
-      <a class="card c3" href="../lifelong/">
-        <div class="card-head">
+      <article class="card c-learn" data-id="learn" data-cat="learn"
+        data-key="평생학습 평생학습관 평생학습센터 주민자치센터 대학 평생교육원 개방 강좌 4,628곳 1,673건 배움 검색기">
+        <div class="card-top">
           <span class="ico" aria-hidden="true">🏫</span>
-          <h2><span class="no">3호</span>전국 평생학습관·주민자치센터 찾기</h2>
+          <div class="titles">
+            <span class="kind">검색기</span>
+            <h2>전국 평생학습관 찾기</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="전국 평생학습관 찾기 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
         </div>
         <p class="summary">
-          전국 기관 <b>4,628곳</b> <span class="sub">행안부 읍·면·동 3,556곳 · 대학 평생교육원 419곳 포함 — 개방 강좌 1,673건</span>
+          평생학습관·주민자치센터 <b>4,628곳</b> · 개방 강좌 <b>1,673건</b>
+          <span class="sub">읍·면·동 주민자치센터와 대학 평생교육원까지</span>
         </p>
-        <ul class="tags">
-          <li>기관 4,628곳</li><li>읍·면·동 3,556곳</li><li>강좌 1,673건</li>
-        </ul>
-        <div class="go">
+        <ul class="tags"><li>기관 4,628곳</li><li>강좌 1,673건</li><li>주민자치센터</li></ul>
+        <a class="go" href="https://jj3311-cms.github.io/culture-finder/lifelong/" aria-label="전국 평생학습관 찾기 바로 열기">
           <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </a>
+      </article>
+
+      <article class="card c-art" data-id="artist365" data-cat="culture"
+        data-key="오늘의 화가 365 오늘의화가 화가 명화 명화도감 미술 그림 갤러리 기념일 화가 매일 대표작">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">🎨</span>
+          <div class="titles">
+            <span class="kind">명화도감</span>
+            <h2>오늘의 화가 365</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="오늘의 화가 365 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
         </div>
-      </a>
+        <p class="summary">
+          하루에 한 사람, <b>365일</b> 만나는 화가 이야기
+          <span class="sub">오늘의 화가와 대표작을 명화도감으로</span>
+        </p>
+        <ul class="tags"><li>매일 1명</li><li>명화도감</li><li>1~12월</li></ul>
+        <a class="go" href="https://jj3311-cms.github.io/today-artist-365/" aria-label="오늘의 화가 365 바로 열기">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </a>
+      </article>
+
+      <article class="card c-gyeomjae" data-id="gyeomjae" data-cat="culture"
+        data-key="겸재 정선 겸재정선 화첩 관람기념 인왕제색도 금강내산총도 대구간송미술관 PDF 워터마크 소장자 이름 12쪽">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">🖼️</span>
+          <div class="titles">
+            <span class="kind">관람기념 화첩</span>
+            <h2>《겸재 정선》 관람기념 화첩</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="겸재 정선 관람기념 화첩 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
+        </div>
+        <p class="summary">
+          《겸재 정선 화첩》의 마지막 장을 <b>나만의 관람 기념</b>으로
+          <span class="sub">이름·관람 사진·티켓·한마디를 넣어 12쪽 PDF로 저장</span>
+        </p>
+        <ul class="tags"><li>12쪽</li><li>대구간송미술관</li><li>이름 워터마크</li></ul>
+        <a class="go" href="https://jj3311-cms.github.io/today-artist-365/gyeomjae/" aria-label="겸재 정선 관람기념 화첩 바로 열기">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </a>
+      </article>
+
+      <article class="card c-season" data-id="newyear" data-cat="culture"
+        data-key="2027 진주 제야 제야의 종 해맞이 새해 신년 일출 진주성 명석 홍지주차장 대곡 산방마을 12월 31일 1월 1일 계절 안내">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true">🌅</span>
+          <div class="titles">
+            <span class="kind">계절 안내</span>
+            <h2>2027 진주 제야의 종 · 신년 해맞이</h2>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="2027 진주 제야의 종 신년 해맞이 즐겨찾기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88l-5.36 2.82 1.02-5.97L3.32 9.5l6-.87z"/></svg>
+          </button>
+        </div>
+        <p class="summary">
+          진주성 <b>제야의 종</b> 타종 · <b>신년 해맞이</b> 거점 안내
+          <span class="sub">확정 3곳 · 예상 10곳 · 일출 07:36 — 수시 업데이트</span>
+        </p>
+        <ul class="tags"><li>12.31 제야</li><li>1.1 해맞이</li><li>일출 07:36</li></ul>
+        <a class="go" href="https://jj3311-cms.github.io/culture-finder/newyear2027/" aria-label="2027 진주 제야의 종 신년 해맞이 바로 열기">
+          <span class="go-txt">바로 열기 <span aria-hidden="true">→</span></span>
+        </a>
+      </article>
 
     </nav>
+
+    <p class="empty" id="empty" hidden>찾는 서비스가 없어요. 다른 낱말로 찾아보세요.</p>
   </main>
 </div>
 
 <footer class="foot">
   <div class="foot-in">
     <p class="hint"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg></span>
-      <span><b>휴대폰 홈 화면에 추가</b> — 이 페이지를 연 뒤 브라우저 메뉴(⋮)에서 <b>‘홈 화면에 추가’</b>를 누르면 앱처럼 한 번에 열립니다.</span>
+      <span><b>휴대폰 홈 화면에 추가</b> — 이 페이지를 연 뒤 브라우저 메뉴(⋮)에서 <b>‘홈 화면에 추가’</b>를 누르면 바탕화면 아이콘처럼 한 번에 열립니다. 카드 오른쪽 <b>☆</b>를 누르면 자주 쓰는 서비스가 맨 위에 고정됩니다.</span>
     </p>
     <p class="basis">
-      기준일 <b>2026.12.13</b><span class="sep">·</span>
-      출처: KOPIS·문화공공데이터광장·공공데이터포털, 대한파크골프협회, 교육부 온국민평생배움터·한국교육개발원·행정안전부 주민자치센터 자료
+      기준일 <b>2026.12.30</b><span class="sep">·</span>
+      전시·공연 자료는 매일 새벽 최신 자료로 갱신됩니다.
     </p>
   </div>
 </footer>
+
+<script>
+(function () {
+  var STORE_KEY = "gureum_hub_favs_v1";
+  var nav = document.querySelector(".cards");
+  var cards = Array.prototype.slice.call(nav.querySelectorAll(".card"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var qInput = document.getElementById("q");
+  var countEl = document.getElementById("count");
+  var emptyEl = document.getElementById("empty");
+  var cat = "all";
+  var query = "";
+  var favs = [];
+
+  cards.forEach(function (c, i) { c.dataset.ord = String(i); });
+
+  function loadFavs() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) favs = arr.filter(function (x) { return typeof x === "string"; });
+    } catch (e) { favs = []; }
+  }
+  function saveFavs() {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(favs)); } catch (e) {}
+  }
+  function isFav(id) { return favs.indexOf(id) !== -1; }
+
+  function sortCards() {
+    var sorted = cards.slice().sort(function (a, b) {
+      var pa = isFav(a.dataset.id) ? 0 : 1;
+      var pb = isFav(b.dataset.id) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return Number(a.dataset.ord) - Number(b.dataset.ord);
+    });
+    var frag = document.createDocumentFragment();
+    sorted.forEach(function (c) { frag.appendChild(c); });
+    nav.appendChild(frag);
+  }
+
+  function apply() {
+    var q = query.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var id = card.dataset.id;
+      var fav = isFav(id);
+      var btn = card.querySelector(".fav");
+      btn.setAttribute("aria-pressed", fav ? "true" : "false");
+
+      var text = (card.dataset.key + " " + card.textContent).toLowerCase();
+      var ok = true;
+      if (q && text.indexOf(q) === -1) ok = false;
+      if (cat === "fav" && !fav) ok = false;
+      if (cat !== "all" && cat !== "fav" && card.dataset.cat !== cat) ok = false;
+
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+
+    countEl.textContent = shown + "개";
+    if (shown === 0) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = (cat === "fav" && !q)
+        ? "즐겨찾기가 비어 있어요. 카드 오른쪽 ☆를 누르면 여기에 모입니다."
+        : "찾는 서비스가 없어요. 다른 낱말로 찾아보세요.";
+    } else {
+      emptyEl.hidden = true;
+    }
+  }
+
+  nav.addEventListener("click", function (e) {
+    var btn = e.target.closest(".fav");
+    if (!btn) return;
+    e.preventDefault();
+    var card = btn.closest(".card");
+    var id = card.dataset.id;
+    var i = favs.indexOf(id);
+    if (i === -1) favs.push(id); else favs.splice(i, 1);
+    saveFavs();
+    sortCards();
+    apply();
+  });
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      cat = chip.dataset.cat;
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      apply();
+    });
+  });
+
+  qInput.addEventListener("input", function () {
+    query = qInput.value;
+    apply();
+  });
+
+  loadFavs();
+  sortCards();
+  apply();
+})();
+</script>
 </body>
 </html>
