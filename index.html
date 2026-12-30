@@ -2105,6 +2105,48 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   .fac-notice-btn{font-size:13px;padding:11px 14px;width:100%;white-space:normal}
   .fac-rl-btn{min-height:36px}
 }
+<style id="fixed-url-v130">
+/* ════════════════════════════════════════════════════════════════════
+   v1.30 (2026-12-31) — 권역·지역 고정 URL (?zone=…&fixed=1 · ?region=… · ?city=…)
+   고정 배지 + 바로 옆 ‘전국 보기’ 버튼 · 한지(#FFF8E8→#F7E8C8) 톤은 무료 등록 배너와 같은 결.
+   ════════════════════════════════════════════════════════════════════ */
+.fixed-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:10px 0 2px;padding:8px 10px;
+  background:var(--paper);border:1px solid #D9C7A6;border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.fixed-bar .fx-badge{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:800;letter-spacing:-.01em;
+  color:#4A2F19;background:linear-gradient(180deg,#FFF8E8,#F7E8C8);border:1px solid #C9A86C;border-radius:999px;
+  padding:6px 13px;min-height:38px;white-space:nowrap;line-height:1.2;flex:0 0 auto}
+.fixed-bar .fx-badge .fx-pin{font-size:13px;line-height:1}
+.fixed-bar .fx-badge b{font-weight:800}
+.fixed-bar .fx-all{appearance:none;font-family:inherit;font-size:13.5px;font-weight:800;color:#6B4E1F;background:#fff;
+  border:1px solid #C9A86C;border-radius:999px;padding:7px 15px;min-height:38px;cursor:pointer;white-space:nowrap;line-height:1.2;flex:0 0 auto}
+.fixed-bar .fx-all:hover{background:#F7F3E9;border-color:#A4762A}
+.fixed-bar .fx-all:focus-visible{outline:3px solid #C9AE86;outline-offset:2px}
+.fixed-bar .fx-note{font-size:12px;color:#7A6541;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fixed-bar .fx-note:empty{display:none}
+/* 고정 중 지역 칩은 잠긴 모습(안쪽 범위는 선택된 색 그대로, 누르면 안내만) */
+.sido.fx-lock,.chip.fx-lock{cursor:not-allowed}
+.sido.fx-lock:not([aria-pressed="true"]),.chip.fx-lock:not([aria-pressed="true"]){opacity:.55}
+.all-btn.fx-lock{cursor:not-allowed;opacity:.55}
+@media(max-width:430px){
+  .fixed-bar{padding:7px 8px;gap:7px}
+  .fixed-bar .fx-badge{font-size:14.5px;padding:5px 11px;min-height:36px}
+  .fixed-bar .fx-all{font-size:13px;padding:6px 13px;min-height:36px}
+}
+@media(max-width:360px){
+  .fixed-bar .fx-badge{font-size:13.5px;padding:5px 10px}
+  .fixed-bar .fx-all{font-size:12.5px;padding:6px 11px}
+}
+/* 고정 화면: 전국 기준 수치(공식 DB 1,510곳… · 공식 출처 실데이터 2,168건)는 접어 두고
+   ‘전국 기준 수치 보기’를 눌렀을 때만 펼친다. 전국 보기로 나가면 원래대로 모두 보인다. */
+.fx-stats-toggle{appearance:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12.5px;font-weight:700;
+  color:#7A5A33;background:#FFFDF8;border:1px dashed #D9C7A6;border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer;margin:6px 0 0;line-height:1.2}
+.fx-stats-toggle:hover{border-color:#8B5E34;background:#FBF4E6}
+.fx-stats-toggle:focus-visible{outline:2px solid #8B5E34;outline-offset:2px}
+.fx-stats-toggle[hidden]{display:none!important}
+body.fixed-mode #basis,body.fixed-mode #dataLine{display:none}
+body.fixed-mode.fixed-stats-open #basis{display:block}
+body.fixed-mode.fixed-stats-open #dataLine{display:flex}
+body.fixed-mode.fixed-stats-open #dataLine[hidden]{display:none!important}
 </style>
 </head>
 <body class="booting">
@@ -2131,6 +2173,8 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       </div>
     </div>
     <p class="dateline" id="dateline">—</p>
+    <!-- v1.30 — 고정 화면에서만 보이는 ‘전국 기준 수치’ 접기/펼치기 토글(고정이 아니면 hidden) -->
+    <button type="button" class="fx-stats-toggle" id="fixedStatsToggle" hidden aria-expanded="false" aria-controls="basis dataLine">전국 기준 수치 보기 ▾</button>
     <span class="basis" id="basis">—</span>
     <p class="data-line" id="dataLine" hidden></p>
     <div id="previewBar"></div>
@@ -2146,6 +2190,12 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
   </header>
 
   <main>
+    <!-- v1.30 (2026-12-31) — 권역·지역 고정 배지 + 바로 옆 ‘전국 보기’ (?zone=·?region=·?city= + &fixed=1) -->
+    <div class="fixed-bar" id="fixedBar" hidden>
+      <span class="fx-badge" id="fixedBadge" role="status" aria-live="polite"><span class="fx-pin" aria-hidden="true">📍</span> <b id="fixedName">—</b> <span>고정</span></span>
+      <button type="button" class="fx-all" id="fixedAllBtn" aria-label="지역 고정을 풀고 전국 보기">전국 보기</button>
+      <span class="fx-note" id="fixedNote"></span>
+    </div>
     <!-- ══════════ 전국 시설 찾기 ══════════ -->
     <section id="viewAll" role="tabpanel" aria-labelledby="tabAll" hidden>
       <div class="layout">
@@ -2503,7 +2553,7 @@ footer .foot-ver{margin:10px 0 0;font-size:11px !important;line-height:1.5;color
       <span class="foot-qr-code"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="74" height="74" shape-rendering="crispEdges" role="img" aria-label="구름 블로그 QR코드"><rect width="37" height="37" fill="#ffffff"/><path fill="#000000" d="M4 4h7v1h-7zM15 4h1v1h-1zM17 4h1v1h-1zM19 4h3v1h-3zM24 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h6v1h-6zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h3v1h-3zM20 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h4v1h-4zM20 7h2v1h-2zM23 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM18 8h6v1h-6zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM16 9h2v1h-2zM19 9h2v1h-2zM22 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM15 11h1v1h-1zM17 11h4v1h-4zM5 12h1v1h-1zM7 12h4v1h-4zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h3v1h-3zM25 12h2v1h-2zM28 12h2v1h-2zM31 12h1v1h-1zM4 13h2v1h-2zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM27 13h5v1h-5zM6 14h6v1h-6zM13 14h1v1h-1zM15 14h1v1h-1zM21 14h1v1h-1zM24 14h3v1h-3zM9 15h1v1h-1zM12 15h3v1h-3zM18 15h2v1h-2zM21 15h3v1h-3zM27 15h3v1h-3zM32 15h1v1h-1zM5 16h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h3v1h-3zM16 16h2v1h-2zM19 16h2v1h-2zM24 16h3v1h-3zM29 16h1v1h-1zM31 16h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h3v1h-3zM5 18h2v1h-2zM9 18h3v1h-3zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h4v1h-4zM27 18h1v1h-1zM29 18h1v1h-1zM32 18h1v1h-1zM4 19h3v1h-3zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM25 19h1v1h-1zM28 19h5v1h-5zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM15 20h2v1h-2zM22 20h3v1h-3zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM14 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM28 21h2v1h-2zM4 22h2v1h-2zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM4 23h3v1h-3zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h2v1h-2zM16 23h5v1h-5zM25 23h3v1h-3zM30 23h3v1h-3zM4 24h2v1h-2zM7 24h2v1h-2zM10 24h1v1h-1zM13 24h4v1h-4zM20 24h2v1h-2zM24 24h5v1h-5zM30 24h1v1h-1zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h3v1h-3zM4 26h7v1h-7zM13 26h1v1h-1zM19 26h1v1h-1zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h2v1h-2zM28 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM20 28h1v1h-1zM22 28h7v1h-7zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM15 29h4v1h-4zM27 29h1v1h-1zM29 29h3v1h-3zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h1v1h-1zM18 30h2v1h-2zM21 30h1v1h-1zM24 30h2v1h-2zM27 30h6v1h-6zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM4 32h7v1h-7zM13 32h1v1h-1zM15 32h1v1h-1zM17 32h3v1h-3zM22 32h1v1h-1zM24 32h1v1h-1zM27 32h2v1h-2z"/></svg></span>
       <span class="foot-qr-cap"><b>블로그에서 더 보기</b><small>m.blog.naver.com/jj3311</small></span>
     </a>
-    <p class="foot-ver">v1.29 · 2026.12.30 수정</p>
+    <p class="foot-ver">v1.30 · 2026.12.31 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3167,6 +3217,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   function eventCounts(){
     var t = dstr(T), on = 0, soon = 0, ended = 0;
     EVENTS.forEach(function(e){
+      if(FIX && !fixedEvOK(e)) return;             /* v1.30 — 권역·지역 고정 범위만 센다 */
       if(e.end < t) ended++;                      // 종료 — evEndedCount·evInPeriod와 같은 판정(종료일 < 기준일)
       else if(e.start > t) soon++;                // 개막 예정
       else on++;                                  // 오늘 진행 중(오늘 마감 포함)
@@ -3466,6 +3517,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var n = (HOT_DATA && HOT_DATA.items) ? HOT_DATA.items.length : 0;
       hotSub.textContent = n ? "화제 " + n + "건" : "화제작";
     }
+    if(typeof FIX !== "undefined") applyFixedUI();          /* v1.30 — 고정 배지·시설 탭 부제 */
   }
 
   /* ── 탭 ───────────────────────────────────────────────── */
@@ -3557,6 +3609,225 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(next !== (location.pathname + location.search + location.hash)) window.history.replaceState(null, "", next);
     }catch(e){}
   }
+  /* ═══════════════ v1.30 (2026-12-31) — 권역·지역 고정 URL ═══════════════
+     ?zone=수도권&fixed=1 · ?region=경남&fixed=1 · ?city=진주&fixed=1
+     · 지역별 HTML을 따로 만들지 않고 이 한 파일 그대로, URL 값만으로 지역 필터를 그 범위에 고정한다.
+     · 고정 범위(FIX)는 기존 필터(S.evSido·S.sido·CAL.sido) 위에 한 겹 더 얹는 방식이라
+       기간·유형·조건·검색은 그대로 쓸 수 있고 지역만 범위 밖으로 나가지 못한다.
+     · fixed=1이면 상단에 ‘{이름} 고정’ 배지 + 바로 옆 ‘전국 보기’ 버튼이 뜨고 지역 필터를 잠근다.
+       fixed=1이 없어도 같은 범위로 걸러 보여 주되 잠그지 않는다(지역 칩을 누르면 고정이 풀린다). */
+  var FIX = null;
+  var FIX_H1_ORIG = null, FIX_DOC_ORIG = null;   /* 원래 제목(‘전국 전시·공연 찾기’) — 첫 호출 때 기억 */
+  var FIX_ZONES = {
+    "수도권": ["서울","인천","경기"],
+    "부울경": ["부산","울산","경남"],
+    "대구경북": ["대구","경북"],
+    "충청": ["대전","세종","충북","충남"],
+    "호남": ["전남광주","전북"],
+    "강원": ["강원"],
+    "제주": ["제주"]
+  };
+  /* 시·도 입력 표기 → 화면 필터의 시·도 키(전남·광주는 ‘전남광주’ 한 묶음 — 데이터의 전남광주통합특별시 포함) */
+  var FIX_SIDO_ALIAS = {
+    "서울":"서울","서울시":"서울","서울특별시":"서울",
+    "부산":"부산","부산시":"부산","부산광역시":"부산",
+    "대구":"대구","대구시":"대구","대구광역시":"대구",
+    "인천":"인천","인천시":"인천","인천광역시":"인천",
+    "대전":"대전","대전시":"대전","대전광역시":"대전",
+    "울산":"울산","울산시":"울산","울산광역시":"울산",
+    "세종":"세종","세종시":"세종","세종특별자치시":"세종",
+    "경기":"경기","경기도":"경기",
+    "강원":"강원","강원도":"강원","강원특별자치도":"강원",
+    "충북":"충북","충청북도":"충북",
+    "충남":"충남","충청남도":"충남",
+    "전북":"전북","전라북도":"전북","전북특별자치도":"전북",
+    "전남":"전남광주","전라남도":"전남광주","광주":"전남광주","광주시":"전남광주","광주광역시":"전남광주",
+    "전남광주":"전남광주","전남광주통합특별시":"전남광주",
+    "경북":"경북","경상북도":"경북",
+    "경남":"경남","경상남도":"경남",
+    "제주":"제주","제주도":"제주","제주특별자치도":"제주"
+  };
+  var FIX_SIDO_FULL = {"서울":"서울특별시","부산":"부산광역시","대구":"대구광역시","인천":"인천광역시",
+    "대전":"대전광역시","울산":"울산광역시","세종":"세종특별자치시","경기":"경기도","강원":"강원특별자치도",
+    "충북":"충청북도","충남":"충청남도","전북":"전북특별자치도","전남광주":"전남광주통합특별시",
+    "경북":"경상북도","경남":"경상남도","제주":"제주특별자치도"};
+  function fixNorm(v){
+    var s = String(v == null ? "" : v);
+    try{ s = s.normalize("NFC"); }catch(e){}
+    return s.replace(/\s+/g, "").trim();
+  }
+  function fixedLocked(){ return !!(FIX && FIX.fixed); }
+  function fixedTag(){ return FIX ? (FIX.fixed ? FIX.label + " 고정" : FIX.label) : ""; }
+  function fixedBlockedToast(){
+    try{ toast("📍 " + (FIX ? FIX.label : "") + " 고정 중이에요 · 바꾸려면 위 ‘전국 보기’를 누르세요"); }catch(e){}
+  }
+  /* 시설 한 곳이 고정 범위 안인가 — 시·도 그룹(전남광주)과 시·군·구(districtOf)로 본다 */
+  function fixedFacOK(rec){
+    if(!FIX) return true;
+    if(!rec) return false;
+    var sd = sidoGroupOf(rec);
+    if(FIX.sidos && FIX.sidos.indexOf(sd) === -1) return false;
+    if(FIX.districts && FIX.districts.length){
+      if(FIX.districts.indexOf(districtOf(rec)) === -1) return false;
+    }
+    return true;
+  }
+  /* 큐레이션(CUR) 한 곳이 고정 범위 안인가 */
+  function fixedCurOK(c){
+    if(!FIX) return true;
+    for(var i = 0; i < CUR_RECS.length; i++) if(CUR_RECS[i].cur === c) return fixedFacOK(CUR_RECS[i]);
+    return true;
+  }
+  /* 일정 한 건이 고정 범위 안인가 — 시·도는 evSidoShort(전남광주통합특별시→전남광주),
+     시·군·구(city)는 ① 연결된 시설의 시·군·구 ② 공연장·장소·제목에 시·군 이름(예: 진주)으로 찾는다.
+     (일정 데이터에는 sigungu가 거의 비어 있어 ①·②를 함께 본다) */
+  function fixedEvOK(e){
+    if(!FIX) return true;
+    if(!e) return false;
+    var sd = evSidoShort(e);
+    if(FIX.sidos && FIX.sidos.indexOf(sd) === -1) return false;
+    if(FIX.districts && FIX.districts.length){
+      var rec = evFacilityOf(e);
+      if(rec && FIX.districts.indexOf(districtOf(rec)) !== -1) return true;
+      var hay = String(e.venue_name || "") + " " + String(e.place || "") + " " + String(e.title || "") + " " + String(e.addr || "");
+      for(var i = 0; i < FIX.stems.length; i++){
+        if(FIX.stems[i] && hay.indexOf(FIX.stems[i]) !== -1) return true;
+      }
+      return false;
+    }
+    return true;
+  }
+  function fixCityMatch(d, want){
+    if(!d || !want) return false;
+    if(d === want) return true;
+    var parts = d.split(" ");                       // ‘광주 동구’ 같은 두 낱말 이름
+    if(parts.length > 1) return parts[parts.length - 1] === want;
+    return d.replace(/(시|군|구)$/, "") === want.replace(/(시|군|구)$/, "");   // ‘진주’ ↔ ‘진주시’
+  }
+  function fixCityScope(want, isFixed){
+    var hits = {}, order = [];
+    for(var i = 0; i < ALL.length; i++){
+      var rec = ALL[i], d = districtOf(rec);
+      if(!fixCityMatch(d, want)) continue;
+      var sd = sidoGroupOf(rec), k = d + "|" + sd;
+      if(!hits[k]){ hits[k] = {district:d, sido:sd}; order.push(k); }
+    }
+    if(!order.length) return null;
+    var sidos = [], districts = [], stems = [];
+    order.forEach(function(k){
+      var h = hits[k];
+      if(sidos.indexOf(h.sido) === -1) sidos.push(h.sido);
+      if(districts.indexOf(h.district) === -1) districts.push(h.district);
+      var st = (h.district.split(" ").length > 1) ? h.district.split(" ").pop() : h.district.replace(/(시|군)$/, "");
+      if(st && stems.indexOf(st) === -1) stems.push(st);
+    });
+    var label = (districts.length === 1) ? districts[0].replace(/(시|군)$/, "") : want.replace(/(시|군)$/, "");
+    var note = ((sidos.length === 1 && FIX_SIDO_FULL[sidos[0]]) ? FIX_SIDO_FULL[sidos[0]] + " " : "") + districts.join("·");
+    return {kind:"city", key:districts[0], label:label, sidos:sidos, districts:districts, stems:stems, fixed:isFixed, note:note};
+  }
+  function fixedResolve(){
+    var qz = fixNorm(params.get("zone")), qr = fixNorm(params.get("region")), qc = fixNorm(params.get("city"));
+    var fx = fixNorm(params.get("fixed")).toLowerCase();
+    var isFixed = (fx === "1" || fx === "true" || fx === "yes" || fx === "on");
+    if(!qz && !qr && !qc) return null;
+    if(qz){
+      var zk = qz;   /* ‘수도권’ 자체가 이름이라 접미사를 떼지 않는다 */
+      var zs = FIX_ZONES[zk];
+      if(zs) return {kind:"zone", key:zk, label:zk, sidos:zs.slice(), districts:null, stems:null, fixed:isFixed, note:zs.join(" · ")};
+    }
+    if(qr){
+      var rs = FIX_SIDO_ALIAS[qr] || FIX_SIDO_ALIAS[qr.replace(/도$/, "")] || "";
+      if(rs) return {kind:"region", key:rs, label:rs, sidos:[rs], districts:null, stems:null, fixed:isFixed, note:FIX_SIDO_FULL[rs] || rs};
+    }
+    if(qc){
+      var cs = fixCityScope(qc, isFixed);
+      if(cs) return cs;
+    }
+    return null;
+  }
+  /* 고정 파라미터만 지운 주소 — view·q·date·now 같은 다른 값은 그대로 둔다 */
+  function fixedURLWithout(){
+    try{
+      var u = new URL(location.href);
+      ["zone","region","city","fixed"].forEach(function(k){ u.searchParams.delete(k); });
+      var qs = u.searchParams.toString();
+      return u.pathname + (qs ? "?" + qs : "") + (u.hash || "");
+    }catch(e){ return location.pathname + location.search; }
+  }
+  function fixedRender(){
+    if(S.view === "major" || S.view === "today") renderToday();
+    else if(S.view === "cal") renderCalendar();
+    else if(S.view === "hot") renderHotTopics();
+    else if(S.view === "stats") renderStatsView();
+    else renderAll();
+  }
+  function applyFixedUI(){
+    /* 상단 큰 제목 — 고정 진입 시 ‘{권역/지역} 전시·공연 찾기’, 전국 보기로 나가면 원래 ‘전국 전시·공연 찾기’ */
+    var h1 = document.querySelector("header.hero h1");
+    if(h1){
+      if(FIX_H1_ORIG === null) FIX_H1_ORIG = h1.textContent;
+      h1.textContent = fixedLocked() ? (FIX.label + " 전시·공연 찾기") : FIX_H1_ORIG;
+    }
+    if(FIX_DOC_ORIG === null) FIX_DOC_ORIG = document.title;
+    document.title = fixedLocked() ? (FIX.label + " 전시·공연 찾기 v4 · 전시·공연 일정") : FIX_DOC_ORIG;
+    var bar = $("fixedBar"), tog = $("fixedStatsToggle");
+    if(!FIX || !FIX.fixed){
+      if(bar) bar.hidden = true;
+      if(tog){ tog.hidden = true; tog.setAttribute("aria-expanded", "false"); tog.textContent = "전국 기준 수치 보기 ▾"; }
+      if(document.body){ document.body.classList.remove("fixed-mode"); document.body.classList.remove("fixed-stats-open"); }
+      return;
+    }
+    if(document.body) document.body.classList.add("fixed-mode");
+    if(bar) bar.hidden = false;
+    if(tog) tog.hidden = false;
+    var nm = $("fixedName"); if(nm) nm.textContent = FIX.label;
+    var nt = $("fixedNote"); if(nt) nt.textContent = FIX.note || "";
+    var bd = $("fixedBadge"); if(bd) bd.setAttribute("aria-label", FIX.label + " 고정");
+    var ts = $("tabAllSub");
+    if(ts){
+      var nAll = ALL.filter(fixedFacOK).length;
+      ts.textContent = FIX.label + " · " + nAll.toLocaleString("ko-KR") + "곳";
+    }
+  }
+  /* 고정을 풀고 전국으로 — ‘전국 보기’ 버튼과 (잠기지 않은) 지역 칩을 눌렀을 때 */
+  function fixedRelease(){
+    if(!FIX) return;
+    FIX = null;
+    try{ history.replaceState(null, "", fixedURLWithout()); }catch(e){}
+    applyFixedUI();
+  }
+  function fixedExit(reason){
+    FIX = null;
+    try{ history.replaceState(null, "", fixedURLWithout()); }catch(e){}
+    S.evSido = "전국"; S.evPage = 1;
+    S.sido = ""; S.sigungu = ""; S.page = 1;
+    if(typeof CAL !== "undefined" && CAL){ CAL.sido = ""; CAL.venue = ""; CAL.venueName = ""; CAL.page = 1; }
+    renderHeader();                                   /* 탭 부제·일정 집계를 전국 기준으로 되돌린다(FIX=null) */
+    applyFixedUI();                                   /* 배지 감춤 */
+    fixedRender();
+    try{ trackEvent("fixed_exit", {from: reason || "button"}); }catch(e){}
+    try{ toast("전국 보기로 돌아왔어요"); }catch(e){}
+  }
+  function fixedInit(){
+    FIX = fixedResolve();
+    var fb = $("fixedAllBtn");
+    if(fb) fb.addEventListener("click", function(){ fixedExit("button"); });
+    var tg = $("fixedStatsToggle");
+    if(tg) tg.addEventListener("click", function(){
+      var open = !document.body.classList.contains("fixed-stats-open");
+      document.body.classList.toggle("fixed-stats-open", open);
+      tg.setAttribute("aria-expanded", open ? "true" : "false");
+      tg.textContent = open ? "전국 기준 수치 접기 ▴" : "전국 기준 수치 보기 ▾";
+    });
+    if(!FIX) return;
+    if(FIX.fixed){
+      S.evSido = "전국"; S.sido = ""; S.sigungu = "";
+      if(typeof CAL !== "undefined" && CAL){ CAL.sido = ""; }
+    }
+    renderHeader();                                   /* 탭 부제(오늘·예정·종료)를 고정 범위 기준으로 */
+    applyFixedUI();
+  }
+
   function setView(v){
     if(!VIEWS[v]) v = "major";
     S.view = v;
@@ -3792,11 +4063,15 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var b = el("button", "sido", "");
       b.type = "button";
       b.appendChild(el("b", null, sd));
-      b.appendChild(el("span", null, n ? n.toLocaleString("ko-KR") + "곳" : "—"));
-      b.setAttribute("aria-pressed", S.sido === sd ? "true" : "false");
-      b.setAttribute("aria-label", sd + " 시설 " + n.toLocaleString("ko-KR") + "곳");
+      var outFix = !!(FIX && FIX.sidos.indexOf(sd) === -1);
+      b.appendChild(el("span", null, outFix ? "—" : (n ? n.toLocaleString("ko-KR") + "곳" : "—")));
+      b.setAttribute("aria-pressed", (FIX ? !outFix : (S.sido === sd)) ? "true" : "false");
+      b.setAttribute("aria-label", sd + " 시설 " + (outFix ? "고정 범위 밖" : n.toLocaleString("ko-KR") + "곳"));
+      if(fixedLocked()) b.classList.add("fx-lock");                  /* v1.30 — 고정 중에는 지역 칩을 잠근다 */
       b.dataset.sido = sd;
       b.addEventListener("click", function(){
+        if(fixedLocked()){ fixedBlockedToast(); return; }
+        if(FIX) fixedRelease();
         S.sido = (S.sido === sd) ? "" : sd;
         S.sigungu = ""; S.page = 1; trackEvent("filter_click", {filter: "sido", value: S.sido || "전국", tab: "all"}); syncSido(); renderAll();
       });
@@ -3806,17 +4081,21 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   }
   function syncSido(){
     Array.prototype.forEach.call($("sidoGrid").children, function(b){
-      b.setAttribute("aria-pressed", (b.dataset.sido || "") === S.sido ? "true" : "false");
+      var sdv = b.dataset.sido || "";
+      b.setAttribute("aria-pressed", (FIX ? (FIX.sidos.indexOf(sdv) !== -1) : (sdv === S.sido)) ? "true" : "false");   /* v1.30 */
     });
     var all = $("sidoAllBtn");
     if(all){
-      all.setAttribute("aria-pressed", S.sido ? "false" : "true");
-      all.setAttribute("aria-label", S.sido
-        ? "지역 조건 없이 전국 전체 시설 보기로 돌아가기"
-        : "지역 조건 없이 전국 전체 시설 보기 · 지금 전체를 보고 있습니다");
+      all.setAttribute("aria-pressed", (!FIX && !S.sido) ? "true" : "false");
+      all.setAttribute("aria-label", FIX
+        ? FIX.label + " 고정 중 · 전국 전체 시설은 위 ‘전국 보기’ 버튼으로"
+        : (S.sido
+            ? "지역 조건 없이 전국 전체 시설 보기로 돌아가기"
+            : "지역 조건 없이 전국 전체 시설 보기 · 지금 전체를 보고 있습니다"));
+      if(fixedLocked()) all.classList.add("fx-lock");
     }
     var an = $("sidoAllN");
-    if(an) an.textContent = ALL.length.toLocaleString("ko-KR") + "곳";
+    if(an) an.textContent = (FIX ? ALL.filter(fixedFacOK).length : ALL.length).toLocaleString("ko-KR") + "곳";
   }
   function buildSigungu(){
     var wrap = $("sigunguWrap"), box = $("sigunguChips");
@@ -3846,6 +4125,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       b.appendChild(el("span", "n", String(entries[nm].n)));
       b.setAttribute("aria-pressed", S.sigungu === nm ? "true" : "false");
       b.addEventListener("click", function(){
+        if(fixedLocked()){ fixedBlockedToast(); return; }   /* v1.30 */
         S.sigungu = (S.sigungu === nm ? "" : nm); S.page = 1;
         trackEvent("filter_click", {filter: "sigungu", value: S.sigungu || "전체", tab: "all"});
         renderAll();
@@ -3996,6 +4276,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(rec.status === 1 && !$("closedToggle").checked) return false;
       if(S.sido && sidoGroupOf(rec) !== S.sido) return false;
       if(S.sigungu && districtOf(rec) !== S.sigungu) return false;
+      if(FIX && !fixedFacOK(rec)) return false;              /* v1.30 — 권역·지역 고정 */
       if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return false;
       if(q && !matchQuery(rec, q)) return false;
       if(!matchCondB(rec, q)) return false;
@@ -4024,7 +4305,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var hotSec = home ? hotPreviewSection() : null;   // 기본 화면에서만 5번째 카드 뒤에 끼운다
     var hiddenClosed = ALL.filter(function(r){
       return r.status === 1 && !$("closedToggle").checked && (!S.sido || sidoGroupOf(r) === S.sido) &&
-        (!S.sigungu || districtOf(r) === S.sigungu) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (!q || matchQuery(r, q));
+        (!S.sigungu || districtOf(r) === S.sigungu) && (!FIX || fixedFacOK(r)) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (!q || matchQuery(r, q));
     }).length;
     /* ═══ v1.28 (2026-12-29) — 검색어가 있는데 켜 둔 필터(지역·유형·조건) 때문에 0곳이면
        그 필터를 한 번에 풀고 찾는 버튼을 준다. (예: ‘서울’ 지역 필터가 켜진 채 ‘남가람박물관’을 찾으면 0곳) ═══ */
@@ -4039,7 +4320,20 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         if(cdefB) facFilterTxt.push(cdefB.l);
       }
     }
-    var facNarrow = !!(q && facFilterTxt.length);
+    var facNarrow = !!(q && facFilterTxt.length && !FIX);
+    /* v1.30 — 고정 범위 안에서 검색했는데 0곳이면, 범위 밖(전국)에 몇 곳 있는지 세어 ‘전국 보기’로 안내한다 */
+    var facOutN = 0;
+    if(FIX && q){
+      var ctOut = $("closedToggle"), keepOut = !!(ctOut && ctOut.checked);
+      ALL.forEach(function(rec){
+        if(rec.status === 1 && !keepOut) return;
+        if(fixedFacOK(rec)) return;
+        if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return;
+        if(!matchQuery(rec, q)) return;
+        if(S.sigungu && districtOf(rec) !== S.sigungu) return;
+        facOutN++;
+      });
+    }
     var facRelax = null;
     if(facNarrow){
       var ct0 = $("closedToggle");
@@ -4051,6 +4345,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
           if(useRegion){
             if(S.sido && sidoGroupOf(rec) !== S.sido) return;
             if(S.sigungu && districtOf(rec) !== S.sigungu) return;
+            if(FIX && !fixedFacOK(rec)) return;              /* v1.30 — 고정 범위는 풀리지 않는다 */
           }
           if(useTypeCond){
             if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return;
@@ -4066,7 +4361,14 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }
     if(!list.length){
       var em = el("div", "empty");
-      if(facNarrow && facRelax.region > 0){
+      if(FIX && q && facOutN > 0){
+        em.appendChild(el("strong", null, "‘" + S.q.trim() + "’은(는) ‘" + FIX.label + "’ 밖에 " + facOutN.toLocaleString("ko-KR") + "곳 있어요"));
+        em.appendChild(document.createTextNode("지금은 ‘" + FIX.label + "’ 고정 중이에요. 고정을 풀면 전국에서 찾을 수 있어요."));
+        var bFixOut = el("button", "fac-notice-btn", "고정 풀고 전국에서 찾기");
+        bFixOut.type = "button";
+        bFixOut.addEventListener("click", function(){ fixedExit("search_out"); });
+        em.appendChild(el("div", "fac-notice-row")).appendChild(bFixOut);
+      } else if(facNarrow && facRelax.region > 0){
         em.appendChild(el("strong", null, "‘" + S.q.trim() + "’은(는) ‘" + (S.sido ? (SIDO_FULL[S.sido] || S.sido) : S.sigungu) + "’ 밖에 " + facRelax.region.toLocaleString("ko-KR") + "곳 있어요"));
         em.appendChild(document.createTextNode("지금은 ‘" + facFilterTxt.join(" · ") + "’ 필터가 켜져 있어 보이지 않아요."));
         var bClearR = el("button", "fac-notice-btn", "지역 필터 풀고 " + facRelax.region.toLocaleString("ko-KR") + "곳 보기");
@@ -4116,7 +4418,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     $("moreBtn").firstChild.nodeValue = "더 보기 · 남은 " + (list.length - shown.length).toLocaleString() + "곳 ";
 
     var rl = $("resultlineB"); rl.textContent = "";
-    var where = S.sido ? (SIDO_FULL[S.sido] || S.sido) + (S.sigungu ? " " + S.sigungu : "") : "전국";
+    var where = FIX ? fixedTag() : (S.sido ? (SIDO_FULL[S.sido] || S.sido) + (S.sigungu ? " " + S.sigungu : "") : "전국");
     rl.appendChild(el("b", null, list.length.toLocaleString() + "곳"));
     rl.appendChild(document.createTextNode((q ? " · ‘" + S.q.trim() + "’ 검색" : "") + " · " + where + " · " + shown.length + "곳 표시" + (S.favOnly ? " · 즐겨찾기만" : "")));
     /* v1.28 — 검색어가 있는데 필터가 더 좁히고 있으면 한 번에 풀 수 있게 알려 준다 */
@@ -4171,7 +4473,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
 
   function renderStats(){
     var box = $("stats"); box.textContent = "";
-    var rev = CUR.filter(isRevealed);
+    var rev = CUR.filter(function(c){ return isRevealed(c) && fixedCurOK(c); });   /* v1.30 — 권역·지역 고정 */
     var ton = rev.filter(eveningOpen);
     function stat(n, label, cls, key, on, hint, isReset){
       // v1.16 ① — 3칸을 눌러 조건 필터로 쓴다. 단, '큐레이션' 칸은 선택 필터가 아니라 전체 초기화 버튼
@@ -4238,6 +4540,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     CUR.forEach(function(c){
       var rec = CUR_RECS.filter(function(x){ return x.cur === c; })[0];
       if(!rec) return;
+      if(FIX && !fixedFacOK(rec)) return;                    /* v1.30 — 권역·지역 고정 */
       if(S.type !== "전체" && (TYPE_LABEL[rec.type] || "") !== S.type) return;
       if(q && !matchText(rec, q)){
         if(!(q === "무료" && freeish(c)) && !(q === "야간" && c.night)) return;
@@ -4272,6 +4575,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var ctA = $("closedToggle"), keepClosedA = !!(ctA && ctA.checked);
       ALL.forEach(function(rec){
         if(rec.cur) return;                                   // 큐레이션 33곳은 위에서 이미 처리
+        if(FIX && !fixedFacOK(rec)) return;                   /* v1.30 — 권역·지역 고정 */
         if(S.type !== "전체" && (TYPE_LABEL[rec.type] || "") !== S.type) return;
         if(!matchText(rec, q)) return;
         if(S.favOnly && !isFav(rec.key)) return;
@@ -4841,6 +5145,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(!(S.evFavOnly && p === "all") && !evInPeriod(e, p)) return false;   // v1.16 — 찜 목록은 종료된 찜도 함께 보여 준다
       if(dayStr && evClosedOnDay(e, dayStr) && !keepClosed) return false;   // 그날 휴관인 시설의 전시는 뺀다
       if(sido !== "전국" && evSidoShort(e) !== sido) return false;
+      if(FIX && !fixedEvOK(e)) return false;                 /* v1.30 — 권역·지역 고정 */
       /* v1.29 (2026-12-30) — 상단 통합 검색창: 제목·시설명(venue_name)·장소(place)·시·도(sido)·시·군·구(sigungu)로 찾는다(대소문자 무시·초성 가능) */
       if(q && !foldMatch(foldQ(e.title + "|" + (e.venue_name || "") + "|" + (e.place || "") + "|" + (e.sido || "") + (e.sigungu ? "|" + e.sigungu : "")), foldQ(q))) return false;
       return true;
@@ -4852,6 +5157,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     return EVENTS.filter(function(e){
       if(kind !== "전체" && e.kind !== kind) return false;
       if(sido !== "전국" && evSidoShort(e) !== sido) return false;
+      if(FIX && !fixedEvOK(e)) return false;                 /* v1.30 — 권역·지역 고정 */
       return e.end < t;
     }).length;
   }
@@ -5064,9 +5370,14 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         b.type = "button";
         b.appendChild(el("b", null, s));
         b.appendChild(el("span", null, n ? n.toLocaleString("ko-KR") + "건" : "—"));
-        b.setAttribute("aria-pressed", sd === s ? "true" : "false");
-        b.setAttribute("aria-label", s + " 일정 " + n.toLocaleString("ko-KR") + "건" + (sd === s ? " · 지금 보는 중" : ""));
+        var inFix = !!(FIX && FIX.sidos.indexOf(s) !== -1);
+        var pressedS = FIX ? inFix : (sd === s);
+        b.setAttribute("aria-pressed", pressedS ? "true" : "false");
+        b.setAttribute("aria-label", s + " 일정 " + n.toLocaleString("ko-KR") + "건" + (pressedS ? (FIX ? " · 고정 범위" : " · 지금 보는 중") : ""));
+        if(fixedLocked()) b.classList.add("fx-lock");                  /* v1.30 — 고정 중에는 지역 칩을 잠근다 */
         b.addEventListener("click", function(){
+          if(fixedLocked()){ fixedBlockedToast(); return; }
+          if(FIX) fixedRelease();                            /* fixed=1 없이 들어온 범위는 칩을 누르면 풀린다 */
           S.evSido = s; S.evPage = 1;
           trackEvent("filter_click", {filter: "sido", value: s, tab: "today"});
           renderRealToday();
@@ -5075,10 +5386,13 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       });
       var all = $("evSidoAll");
       if(all){
-        all.setAttribute("aria-pressed", sd === "전국" ? "true" : "false");
-        all.setAttribute("aria-label", sd === "전국"
-          ? "지역 조건 없이 전국 전체 일정 보기 · 지금 전체를 보고 있습니다"
-          : "지역 조건 없이 전국 전체 일정 보기로 돌아가기");
+        all.setAttribute("aria-pressed", (!FIX && sd === "전국") ? "true" : "false");
+        all.setAttribute("aria-label", FIX
+          ? FIX.label + " 고정 중 · 전국 전체 일정은 위 ‘전국 보기’ 버튼으로"
+          : (sd === "전국"
+              ? "지역 조건 없이 전국 전체 일정 보기 · 지금 전체를 보고 있습니다"
+              : "지역 조건 없이 전국 전체 일정 보기로 돌아가기"));
+        if(fixedLocked()) all.classList.add("fx-lock");
       }
       var an = $("evSidoAllN");
       if(an) an.textContent = evFiltered(kind, p, q, "전국").length.toLocaleString("ko-KR") + "건";
@@ -5097,7 +5411,8 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       : p === "date" ? ((fmtDateLabel(S.evDate) || "고른 날") + " 하루")
       : ("진행 중 + 예정 · " + md(T) + " 기준");
     if(p === "date" && S.evDate && S.evDate < dstr(T)) basis += " · 지난 날짜";
-    if(sd !== "전국") basis = sd + " · " + basis;
+    if(FIX) basis = fixedTag() + " · " + basis;
+    else if(sd !== "전국") basis = sd + " · " + basis;
     var closedOut = 0;
     if(p === "today" || p === "date")
       closedOut = evFiltered(kind, p, q, sd, {keepClosed:true}).length - list.length;   // 그날 휴관이라 뺀 건수
@@ -5106,7 +5421,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     if(closedOut > 0) sub += " · 휴관일이라 뺀 전시 " + closedOut.toLocaleString() + "건";
     if(p === "all" && !S.evFavOnly){ var ended = evEndedCount(kind, sd); if(ended) sub += " (지난 일정 " + ended.toLocaleString() + "건 제외)"; }
     if(S.evFavOnly){ var favEnded = list.filter(function(e){ return e.end < dstr(T); }).length; if(favEnded) sub += " · 종료 " + favEnded.toLocaleString() + "건 포함"; }   // v1.16 — 찜 목록 머리말
-    $("evTitle").textContent = "📅 전시·공연 일정";
+    $("evTitle").textContent = "📅 전시·공연 일정" + (FIX ? " · " + FIX.label : "");
     $("evSub").textContent = sub;
     var note = "마감이 가까운 것 · 새로 개막한 것 순으로 먼저 보여 드려요.";
     if(kind === "전체") note += " 같은 순서 안에서는 전시를 앞에 놓습니다.";
@@ -5797,7 +6112,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   function calPad2(n){ return (n < 10 ? "0" : "") + n; }
   function calDayStr(y, m, d){ return y + "-" + calPad2(m+1) + "-" + calPad2(d); }
   function calKindOK(e){ return CAL.kind === "전체" || e.kind === CAL.kind; }
-  function calSidoOK(e){ return !CAL.sido || evSidoShort(e) === CAL.sido; }
+  function calSidoOK(e){ if(FIX && !fixedEvOK(e)) return false; return !CAL.sido || evSidoShort(e) === CAL.sido; }
   /* 시설은 두 갈래: 기관 DB와 이어진 일정은 시설 키(K|), 이름만 있는 공연장은 이름(V|). */
   function calVenueOK(e){
     if(!CAL.venue) return true;
@@ -5809,6 +6124,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   function calScopeText(){
     var base = (!CAL.sido && !CAL.venue) ? "전국 · 전체 시설"
       : ((CAL.sido || "전국") + " · " + (CAL.venueName || "전체 시설"));
+    if(FIX) base = fixedTag() + " · 전체 시설";          /* v1.30 — 권역·지역 고정 */
     if(CAL.favOnly) base += " · ❤️ 찜";
     if(CAL.kids) base += " · 🎒 아이·학생";
     return base;
@@ -6347,6 +6663,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     renderCfVenues();
   }
   function openCalFilter(){
+    if(fixedLocked()){ fixedBlockedToast(); return; }       /* v1.30 — 고정 중에는 달력 지역 필터 잠금 */
     CF.sido = CAL.sido; CF.venue = CAL.venue; CF.venueName = CAL.venueName; CF.q = "";
     CAL_VEN_CACHE = {};                                  // 자료가 갱신됐으면 목록도 새로
     var q = $("cfVenueQ"); if(q) q.value = "";
@@ -6468,12 +6785,16 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   /* ── 지역 ‘전체’ 버튼 — 한 번에 전국 전체 보기로 돌아온다 ── */
   var sidoAllBtn = $("sidoAllBtn");
   if(sidoAllBtn) sidoAllBtn.addEventListener("click", function(){
+    if(fixedLocked()){ fixedBlockedToast(); return; }       /* v1.30 — 고정 중에는 잠금 */
+    if(FIX) fixedRelease();
     S.sido = ""; S.sigungu = ""; S.page = 1;
     trackEvent("filter_click", {filter: "sido", value: "전국", tab: "all"});
     syncSido(); renderAll();
   });
   var evSidoAllBtn = $("evSidoAll");
   if(evSidoAllBtn) evSidoAllBtn.addEventListener("click", function(){
+    if(fixedLocked()){ fixedBlockedToast(); return; }       /* v1.30 — 고정 중에는 잠금 */
+    if(FIX) fixedRelease();
     S.evSido = "전국"; S.evPage = 1;
     trackEvent("filter_click", {filter: "sido", value: "전국", tab: "today"});
     renderRealToday();
@@ -6487,6 +6808,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   /* ── 유형·조건·기간 ‘전체’ 버튼 — 필터를 한 번에 풀어 전체로 돌아온다 ── */
   var sigunguAllBtn = $("sigunguAll");
   if(sigunguAllBtn) sigunguAllBtn.addEventListener("click", function(){
+    if(fixedLocked()){ fixedBlockedToast(); return; }       /* v1.30 */
     S.sigungu = ""; S.page = 1; trackEvent("filter_click", {filter: "sigungu", value: "전체", tab: "all"});
     renderAll();
   });
@@ -6848,9 +7170,10 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
 
     /* 시설 탭 요약: ‘경남 진주시 · 미술관 · 무료’ / 기본 ‘전국 · 전체’ */
     function paintB(){
-      var sdEl = document.querySelector('#sidoGrid .sido[aria-pressed="true"]');
-      var sd = sdEl ? labelOf(sdEl.querySelector("b")) || "전국" : "전국";
-      var sgNode = pressed("#sigunguChips");
+      /* v1.30 — 고정 중에는 누른 시·도 칸 대신 고정 범위 이름(예: ‘수도권 고정’)을 보여 준다 */
+      var sdEl = FIX ? null : document.querySelector('#sidoGrid .sido[aria-pressed="true"]');
+      var sd = FIX ? fixedTag() : (sdEl ? labelOf(sdEl.querySelector("b")) || "전국" : "전국");
+      var sgNode = FIX ? null : pressed("#sigunguChips");
       var sg = sgNode ? labelOf(sgNode) : "";
       var tyNode = pressed("#typeChipsB");
       var ty = tyNode ? labelOf(tyNode) : "전체";
@@ -6866,8 +7189,9 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     /* 일정 탭 요약: ‘서울 · 전시 · 오늘’ / 기본 ‘전국 · 전체’
        지역 그리드의 칸은 이름(b) + 건수(span) 두 줄이라 이름만 읽는다. 해외는 #evSidoExtra 쪽. */
     function paintE(){
-      var sdNode = pressed("#evSidoChips"), exNode = pressed("#evSidoExtra");
-      var sd = sdNode ? (labelOf(sdNode.querySelector("b")) || "전국") : (exNode ? labelOf(exNode) : "전국");
+      /* v1.30 — 고정 중에는 고정 범위 이름(예: ‘수도권 고정’)을 보여 준다 */
+      var sdNode = FIX ? null : pressed("#evSidoChips"), exNode = FIX ? null : pressed("#evSidoExtra");
+      var sd = FIX ? fixedTag() : (sdNode ? (labelOf(sdNode.querySelector("b")) || "전국") : (exNode ? labelOf(exNode) : "전국"));
       var kd = labelOf(pressed("#evKindChips")) || "전체";
       var perNode = document.querySelector('#evPeriodChips [aria-pressed="true"]');
       var per = perNode ? labelOf(perNode) : "전체";
@@ -9288,6 +9612,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     return !!myRegion && (S.view === "cal" ? CAL.sido === myRegion : (S.evSido || "전국") === myRegion);
   }
   function myRegionToggle(){
+    if(fixedLocked()){ fixedBlockedToast(); return; }       /* v1.30 — 고정 중에는 내 지역 전환 잠금 */
     if(!myRegion){ openMyRegion(); return; }
     if(S.view === "cal"){
       CAL.sido = (CAL.sido === myRegion) ? "" : myRegion;
@@ -9393,9 +9718,9 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
 
   (function bindV13(){
     var b = $("myRegionBtn");
-    if(b) b.addEventListener("click", function(){ if(!myRegion){ openMyRegion(); return; } myRegionToggle(); });
+    if(b) b.addEventListener("click", function(){ if(fixedLocked()){ fixedBlockedToast(); return; } if(!myRegion){ openMyRegion(); return; } myRegionToggle(); });
     var e = $("myRegionEdit");
-    if(e) e.addEventListener("click", function(){ openMyRegion(); });
+    if(e) e.addEventListener("click", function(){ if(fixedLocked()){ fixedBlockedToast(); return; } openMyRegion(); });
     var f = $("evFavChip");
     if(f) f.addEventListener("click", pressEvFavChip);
     var vt = $("evViewToggle");
@@ -10690,7 +11015,8 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   rcInit();                                // v1.23 — 지역 한지 그림카드 창 칩·버튼 배선
   var startSC = resolveShortcut();         /* v1.25 — 메뉴 바로가기 URL(?view=·?tab=·#hot·&sub=news)로 첫 화면 열기 */
   if(startSC.sub === "news" && hotSetPaneFn) hotSetPaneFn("news", {silent:true});
-  setView(startSC.view || "major");
+  fixedInit();                             /* v1.30 — ?zone=·?region=·?city=(+&fixed=1) 권역·지역 고정 */
+  setView(startSC.view || (FIX ? "today" : "major"));   /* 고정 진입이면 ‘전체 일정’으로 바로 연다(주요 전시관은 권역별로 0건인 곳이 있음) */
   window.addEventListener("hashchange", function(){      /* 주소창 해시만 바꿔도 그 메뉴를 따라 연다 */
     var hp = scHashParts(), sc = scFromParts(hp.raw, hp.sub);
     if(!sc.view) return;
