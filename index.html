@@ -2186,6 +2186,53 @@ body.pwa-standalone .pwa-row{display:none!important}
   .pwa-btn{font-size:12px;padding:5px 11px;min-height:32px}
 }
 </style>
+<style id="v132">
+/* ════════════════════════════════════════════════════════════════════
+   v1.32 (2026-12-31)
+   ① 시설 탭 설립 구분 칩 [전체 / 국공립 / 사립·민간]   ② 카톡 인앱 [🖼️ 이미지 공유] 큰 미리보기 창
+   ③ 고정 모드에서 [📍 내 지역 ⇄ 지역변경] 줄 숨김       ④ [전국 보기] 뒤 [← …으로 돌아가기] 알약 버튼
+   ════════════════════════════════════════════════════════════════════ */
+/* ① 설립 구분 칩 — 시설 탭(상세 조건 안)에만. 360~390px에서 ‘사립·민간 652’가 한 줄에 들어가게 */
+#founderChipsB .chip{font-size:13px;padding:7px 4px;min-height:38px;white-space:nowrap;gap:0}
+#founderChipsB .chip .n{opacity:.62;font-weight:700;margin-left:4px;font-size:11.5px}
+#founderChipsB .chip[aria-pressed="true"] .n{opacity:.92}
+.fc-note{margin:6px 2px 0;font-size:11.5px;line-height:1.5;color:#8C8478;word-break:keep-all}
+@media(max-width:430px){
+  #founderChipsB .chip{font-size:12.2px;padding:7px 2px;min-height:37px}
+  #founderChipsB .chip .n{font-size:10.8px;margin-left:3px}
+  .fc-note{font-size:11px}
+}
+@media(max-width:370px){
+  #founderChipsB .chip{font-size:11.6px}
+  #founderChipsB .chip .n{font-size:10.2px;margin-left:2px}
+}
+/* ② 카톡 인앱 이미지 공유 → 큰 미리보기(길게 눌러 저장) */
+#imgSaveModal .modal-panel{max-width:600px}
+#imgSaveModal .img-save-body{display:flex;flex-direction:column;gap:10px}
+#imgSaveModal .img-save-list{display:flex;flex-direction:column;gap:12px}
+#imgSaveModal .img-save-fig{margin:0;border:1px solid #E7DDC9;border-radius:12px;background:#F4EFE4;padding:8px}
+#imgSaveModal .img-save-fig figcaption{padding:2px 4px 8px;font-size:12.5px;font-weight:800;color:#6B4A2F;line-height:1.45}
+#imgSaveModal .img-save-img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #E0D7C4;background:#FAF7F2}
+#imgSaveModal .img-save-how{margin:0;font-size:13.5px;font-weight:700;color:#4A2F19;background:linear-gradient(180deg,#FFF8E8,#F7E8C8);
+  border:1px solid #C9A86C;border-radius:10px;padding:10px 12px;line-height:1.55;word-break:keep-all}
+#imgSaveModal .img-save-how .big{display:block;font-size:16px;font-weight:900;color:#8A3125}
+/* ③ 고정 모드에서는 [📍 내 지역 · …] ⇄ [지역변경] 줄 숨김 — [전국 보기]로 고정을 풀면 다시 보인다 */
+body.fixed-mode .ev-myreg{display:none!important}
+@media(max-width:560px){
+  body.fixed-mode .ev-quick > #evMajorChip{grid-column:1/-1!important}
+}
+/* ④ [전국 보기]로 고정을 푼 뒤 전국 화면 맨 위에 [← …으로 돌아가기] 알약 버튼 하나 */
+.fix-return-row{display:flex;align-items:center;gap:8px;margin:10px 0 2px}
+.fix-return-row[hidden]{display:none!important}
+.fix-return-btn{appearance:none;display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:13.5px;font-weight:800;
+  color:#6B4E1F;background:linear-gradient(180deg,#FFF8E8,#F7E8C8);border:1px solid #C9A86C;border-radius:999px;
+  padding:7px 15px;min-height:38px;cursor:pointer;line-height:1.2;white-space:nowrap;box-shadow:0 1px 2px rgba(29,36,48,.04)}
+.fix-return-btn:hover{background:#F7F3E9;border-color:#A4762A}
+.fix-return-btn:focus-visible{outline:3px solid #C9AE86;outline-offset:2px}
+@media(max-width:430px){
+  .fix-return-btn{font-size:13px;padding:6px 13px;min-height:36px}
+}
+</style>
 </head>
 <body class="booting">
 <div class="wrap">
@@ -2234,6 +2281,10 @@ body.pwa-standalone .pwa-row{display:none!important}
       <button type="button" class="fx-all" id="fixedAllBtn" aria-label="지역 고정을 풀고 전국 보기">전국 보기</button>
       <span class="fx-note" id="fixedNote"></span>
     </div>
+    <!-- v1.32 (2026-12-31) — [전국 보기]로 고정을 푼 뒤에만 보이는 [← 경남으로 돌아가기] 알약 버튼(필수 5) -->
+    <div class="fix-return-row" id="fixReturnRow" hidden>
+      <button type="button" class="fix-return-btn" id="fixReturnBtn"><span id="fixReturnLabel">← 지역으로 돌아가기</span></button>
+    </div>
     <!-- v1.31 (2026-12-31) — [📲 홈 화면에 추가] 알약 버튼: 고정 모드면 배지 줄 바로 아래, 전국 모드면 화면 맨 위 -->
     <div class="pwa-row" id="pwaRow">
       <button type="button" class="pwa-btn" id="pwaBtn" aria-label="이 화면을 휴대폰 홈 화면이나 PC 바탕화면에 앱처럼 추가"><span class="pb-ico" aria-hidden="true">📲</span> 홈 화면에 추가</button>
@@ -2268,6 +2319,15 @@ body.pwa-standalone .pwa-row{display:none!important}
           <b class="ab-t">전체</b><span class="ab-ck" aria-hidden="true">✓ 전체 보는 중</span>
         </button>
         <div class="chips gridf gridf3" id="typeChipsB" role="group" aria-label="기관 유형"></div>
+
+        <!-- v1.32 (2026-12-31) — 설립 구분 칩 [전체 / 국공립 / 사립·민간] · 시설 탭에만 (전체일정 탭에는 없음) -->
+        <div class="row-label">설립 구분 <span>— 운영 주체</span></div>
+        <div class="chips gridf gridf3" id="founderChipsB" role="group" aria-label="설립 구분 필터 — 전체·국공립·사립·민간">
+          <button type="button" class="chip" data-fc="전체" aria-pressed="true">전체<span class="n" id="fcAllN">—</span></button>
+          <button type="button" class="chip" data-fc="pub" aria-pressed="false">국공립<span class="n" id="fcPubN">—</span></button>
+          <button type="button" class="chip" data-fc="priv" aria-pressed="false">사립·민간<span class="n" id="fcPrivN">—</span></button>
+        </div>
+        <p class="fc-note" id="fcNoteB">국·공립대는 국공립, 사립대는 사립·민간으로 분류합니다.</p>
 
         <div class="row-label">조건</div>
         <button type="button" class="all-btn all-filter" id="condAllB" aria-pressed="true" aria-label="조건 없이 전체 보기">
@@ -2595,7 +2655,7 @@ body.pwa-standalone .pwa-row{display:none!important}
       <span class="foot-qr-code"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="74" height="74" shape-rendering="crispEdges" role="img" aria-label="구름 블로그 QR코드"><rect width="37" height="37" fill="#ffffff"/><path fill="#000000" d="M4 4h7v1h-7zM15 4h1v1h-1zM17 4h1v1h-1zM19 4h3v1h-3zM24 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h6v1h-6zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h3v1h-3zM20 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h4v1h-4zM20 7h2v1h-2zM23 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM18 8h6v1h-6zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM16 9h2v1h-2zM19 9h2v1h-2zM22 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM15 11h1v1h-1zM17 11h4v1h-4zM5 12h1v1h-1zM7 12h4v1h-4zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h3v1h-3zM25 12h2v1h-2zM28 12h2v1h-2zM31 12h1v1h-1zM4 13h2v1h-2zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h2v1h-2zM18 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM27 13h5v1h-5zM6 14h6v1h-6zM13 14h1v1h-1zM15 14h1v1h-1zM21 14h1v1h-1zM24 14h3v1h-3zM9 15h1v1h-1zM12 15h3v1h-3zM18 15h2v1h-2zM21 15h3v1h-3zM27 15h3v1h-3zM32 15h1v1h-1zM5 16h1v1h-1zM7 16h2v1h-2zM10 16h1v1h-1zM12 16h3v1h-3zM16 16h2v1h-2zM19 16h2v1h-2zM24 16h3v1h-3zM29 16h1v1h-1zM31 16h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h3v1h-3zM5 18h2v1h-2zM9 18h3v1h-3zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h4v1h-4zM27 18h1v1h-1zM29 18h1v1h-1zM32 18h1v1h-1zM4 19h3v1h-3zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM25 19h1v1h-1zM28 19h5v1h-5zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM15 20h2v1h-2zM22 20h3v1h-3zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM14 21h1v1h-1zM17 21h2v1h-2zM23 21h2v1h-2zM28 21h2v1h-2zM4 22h2v1h-2zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM4 23h3v1h-3zM8 23h2v1h-2zM11 23h1v1h-1zM13 23h2v1h-2zM16 23h5v1h-5zM25 23h3v1h-3zM30 23h3v1h-3zM4 24h2v1h-2zM7 24h2v1h-2zM10 24h1v1h-1zM13 24h4v1h-4zM20 24h2v1h-2zM24 24h5v1h-5zM30 24h1v1h-1zM12 25h1v1h-1zM15 25h3v1h-3zM19 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h3v1h-3zM4 26h7v1h-7zM13 26h1v1h-1zM19 26h1v1h-1zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM23 27h2v1h-2zM28 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM20 28h1v1h-1zM22 28h7v1h-7zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h2v1h-2zM15 29h4v1h-4zM27 29h1v1h-1zM29 29h3v1h-3zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h1v1h-1zM18 30h2v1h-2zM21 30h1v1h-1zM24 30h2v1h-2zM27 30h6v1h-6zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM4 32h7v1h-7zM13 32h1v1h-1zM15 32h1v1h-1zM17 32h3v1h-3zM22 32h1v1h-1zM24 32h1v1h-1zM27 32h2v1h-2z"/></svg></span>
       <span class="foot-qr-cap"><b>블로그에서 더 보기</b><small>m.blog.naver.com/jj3311</small></span>
     </a>
-    <p class="foot-ver">v1.31 · 2026.12.31 수정</p>
+    <p class="foot-ver">v1.32 · 2026.12.31 수정</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2797,6 +2857,30 @@ body.pwa-standalone .pwa-row{display:none!important}
       <div class="pwa-actions">
         <button class="pwa-copy" id="pwaCopy" type="button" hidden>📋 현재 주소 복사</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- v1.32 (2026-12-31) — 카카오톡 인앱 [🖼️ 이미지 공유] 우회: 큰 미리보기 · 길게 눌러 저장 · 주소·문구 복사 · 외부 브라우저로 열기 -->
+<div class="modal" id="imgSaveModal" hidden>
+  <div class="modal-bg" data-close="imgSaveModal"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="imgSaveTitle">
+    <button class="m-close" type="button" data-close="imgSaveModal" aria-label="닫기">✕</button>
+    <div class="modal-head">
+      <div>
+        <h2 id="imgSaveTitle">🖼️ 이미지 저장 안내</h2>
+        <p class="sub" id="imgSaveSub">카톡 안에서는 이미지를 바로 공유하지 못해요. 그림을 길게 눌러 저장해 주세요.</p>
+      </div>
+    </div>
+    <div class="modal-body img-save-body">
+      <p class="img-save-how"><span class="big">👉 그림을 길게 눌러 저장</span>사진 앱에 저장한 뒤, 카톡 대화창에 사진으로 보내 주세요.</p>
+      <div class="img-save-list" id="imgSaveList"></div>
+    </div>
+    <div class="modal-foot rc-foot">
+      <button type="button" class="rc-btn" id="imgSaveCopy">📋 주소·문구 복사</button>
+      <button type="button" class="rc-btn primary" id="imgSaveExt">🌐 외부 브라우저로 열기</button>
+      <button type="button" class="rc-btn" id="imgSaveDl">⬇️ 이미지 저장</button>
+      <button type="button" class="rc-btn" data-close="imgSaveModal">닫기</button>
     </div>
   </div>
 </div>
@@ -3405,7 +3489,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   }
 
   /* ── 상태 ─────────────────────────────────────────────── */
-  var S = { view:"all", q:"", type:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1,
+  var S = { view:"all", q:"", type:"전체", sido:"", sigungu:"", cond:"all", favOnly:false, page:1, founderClass:"전체",  /* v1.32 — 시설 탭 설립 구분 칩(전체/국공립/사립·민간) */
             evPeriod:"all", evKind:"전체", evSido:"전국", evQ:"", evPage:1, evDate:"", evFavOnly:false, evKids:false, evMajor:false,
             evLine:(function(){ try{ return localStorage.getItem("cgf3_ev_view") === "line"; }catch(e){ return false; } })() };   // v1.16 evLine = 카드 ↔ 한 줄 보기(브라우저에 기억)   // 전시·공연 일정: 기간(날짜 지정 포함)·유형·지역·검색·쪽수
 
@@ -3483,6 +3567,19 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     ENT_BOX.innerHTML = String(txt);      // textarea는 엔티티만 풀고 스크립트는 실행하지 않는다
     return ENT_BOX.value;
   }
+  /* v1.32 (2026-12-31) — 공개 카드 내부 자동화 메모 숨김(표시 단계 전용 · 원본 EVENTS_EMB[].note 는 그대로 보존).
+     note 끝에 붙는 ‘ · 중복 정리(정식 제목 사본(제목 유사 1.00/1.00))’ · ‘정식 제목’ · ‘가제↔정식’ ·
+     ‘공식 홈페이지 기준 …보정’ 같은 수집기 디듀프 메모를 ‘ · ’ 세그먼트 단위로 떼어 낸다(1단계 실측: 17건만 달라지고
+     나머지 2,151건은 원문 그대로 — 부수 변경 0건). */
+  var MEMO_SEG = /^(중복\s*정리|정식\s*제목|제목\s*유사|가제\s*↔|공식\s*홈페이지\s*기준|원문(\s*기준)?|자동\s*보정|기간\s*보정)/;
+  function stripMemo(s){
+    if(!s) return "";
+    var parts = String(s).split(/\s*·\s*/);
+    var kept = parts.filter(function(p){ return p && !MEMO_SEG.test(p); });
+    if(kept.length === parts.length) return s;   /* 내부 메모 세그먼트가 없으면 원문 그대로(‘연극’·‘전시’ 같은 짧은 장르 메모 보존) */
+    var out = kept.join(" · ").trim();
+    return (out.length <= 2 || /^(전시|공연)$/.test(out)) ? "" : out;   /* 메모를 떼고 ‘전시’ 한 단어만 남으면 숨김 */
+  }
   function cleanNote(v){
     var s = (v === undefined || v === null) ? "" : String(v);
     if(!s) return "";
@@ -3500,7 +3597,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
          .replace(/클릭!\s*☞\s*\[[^\]]{0,40}\]/g, " ")
          .replace(/\s+/g, " ")
          .trim();
-    return s;
+    return stripMemo(s);   /* v1.32 — 내부 자동화 메모 세그먼트 제거(표시 단계) */
   }
 
   /* ── 포스터 썸네일 ─────────────────────────────────────
@@ -3836,6 +3933,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(bar) bar.hidden = true;
       if(tog){ tog.hidden = true; tog.setAttribute("aria-expanded", "false"); tog.textContent = "전국 기준 수치 보기 ▾"; }
       if(document.body){ document.body.classList.remove("fixed-mode"); document.body.classList.remove("fixed-stats-open"); }
+      try{ fixReturnPaint(); }catch(e){}   /* v1.32 — [전국 보기] 뒤 [← …으로 돌아가기] 알약 버튼(있을 때만) */
       return;
     }
     if(document.body) document.body.classList.add("fixed-mode");
@@ -3850,6 +3948,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var nAll = ALL.filter(fixedFacOK).length;
       ts.textContent = FIX.label + " · " + nAll.toLocaleString("ko-KR") + "곳";
     }
+    try{ fixReturnPaint(); }catch(e){}   /* v1.32 — 고정 화면에서는 ‘돌아가기’ 버튼을 숨긴다 */
   }
   /* 고정을 풀고 전국으로 — ‘전국 보기’ 버튼과 (잠기지 않은) 지역 칩을 눌렀을 때 */
   function fixedRelease(){
@@ -3859,6 +3958,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     applyFixedUI();
   }
   function fixedExit(reason){
+    try{ fixReturnSave(); }catch(e){}         /* v1.32 — [전국 보기] 직전 고정 화면(라벨·주소)을 sessionStorage에 기억 */
     FIX = null;
     try{ history.replaceState(null, "", fixedURLWithout()); }catch(e){}
     S.evSido = "전국"; S.evPage = 1;
@@ -3873,6 +3973,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   function fixedInit(){
     try{ pwaRestoreStart(); }catch(e){}   /* v1.31 — 홈 화면 아이콘(standalone)으로 열면 기억해 둔 고정 주소로 되돌려 시작 */
     FIX = fixedResolve();
+    if(FIX && FIX.fixed) fixReturnClear();   /* v1.32 — 고정 화면에 다시 들어오면 ‘돌아가기’ 기억은 지운다 */
     var fb = $("fixedAllBtn");
     if(fb) fb.addEventListener("click", function(){ fixedExit("button"); });
     var tg = $("fixedStatsToggle");
@@ -3889,6 +3990,43 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }
     renderHeader();                                   /* 탭 부제(오늘·예정·종료)를 고정 범위 기준으로 */
     applyFixedUI();
+  }
+
+  /* ═══════════════ v1.32 (2026-12-31) — [전국 보기]로 고정을 푼 뒤 [← …으로 돌아가기] ═══════════════
+     고정 모드(?zone=·?region=·?city= + &fixed=1)에서 [전국 보기]를 누르면 직전 고정 화면(라벨 + 주소)을
+     sessionStorage 에 기억해 두고, 전국 화면 맨 위(고정 배지가 있던 자리)에 [← 경남으로 돌아가기] 알약 버튼 하나를 보여 준다.
+     누르면 기억해 둔 고정 주소로 즉시 돌아간다. 처음부터 전국 주소로 들어온 방문자에게는 보이지 않는다. */
+  var FIX_RETURN_KEY = "cf_fix_return_v132";
+  function fixReturnSave(){
+    try{
+      if(!FIX || !FIX.fixed) return;
+      sessionStorage.setItem(FIX_RETURN_KEY, JSON.stringify({ label: FIX.label, url: location.href, kind: FIX.kind || "" }));
+    }catch(e){}
+  }
+  function fixReturnRead(){
+    try{
+      var raw = sessionStorage.getItem(FIX_RETURN_KEY);
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && o.label && o.url) ? o : null;
+    }catch(e){ return null; }
+  }
+  function fixReturnClear(){ try{ sessionStorage.removeItem(FIX_RETURN_KEY); }catch(e){} }
+  function fixReturnJosa(label){
+    var s = String(label || "").trim();
+    if(!s) return "으로";
+    var c = s.charCodeAt(s.length - 1);
+    if(c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28) ? "으로" : "로";   /* 받침 있으면 ‘으로’, 없으면 ‘로’ */
+    return "으로";
+  }
+  function fixReturnPaint(){
+    var row = $("fixReturnRow"), lb = $("fixReturnLabel"), btn = $("fixReturnBtn");
+    if(!row || !btn) return;
+    var rv = fixReturnRead();
+    if(!rv || (FIX && FIX.fixed)){ row.hidden = true; return; }
+    if(lb) lb.textContent = "← " + rv.label + fixReturnJosa(rv.label) + " 돌아가기";
+    btn.setAttribute("aria-label", rv.label + " 고정 화면으로 돌아가기");
+    row.hidden = false;
   }
 
   function setView(v){
@@ -4287,6 +4425,80 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     mark($("condChipsA"), condDefsA(), "condAllA");
   }
 
+  /* ═══════════════ v1.32 (2026-12-31) — 설립 구분(국공립 / 사립·민간) 칩 — 시설 탭에만 ═══════════════
+     · 기준: 총람 설립주체 rec.founder(국립·공립·사립·대학·민간). 원본(DB)은 손대지 않고 계산·표시 단계에서만 분류한다.
+     · 확정안(A′): 대학 122곳 중 국·공립대 36곳 → 국공립, 사립대 86곳 → 사립·민간.
+     · 보정(A 3건 우선 override): CUR-acc 국립 · CUR-sac 공립 · MA-0020 세종문화회관 미술관 공립.
+     · 합계: 국공립 858 + 사립·민간 652 = 1,510곳(나머지 0). */
+  var FOUNDER_OVERRIDE = { "CUR-acc":"국립", "CUR-sac":"공립", "MA-0020":"공립" };
+  var FOUNDER_PUB_UNI = {
+    "MB-0122":1,"MB-0123":1,"MB-0124":1,"MB-0165":1,"MB-0166":1,"MB-0167":1,"MB-0170":1,"MB-0186":1,"MB-0189":1,
+    "MB-0231":1,"MB-0232":1,"MB-0233":1,"MB-0247":1,"MB-0248":1,"MB-0492":1,"MB-0493":1,"MB-0533":1,"MB-0534":1,
+    "MB-0535":1,"MB-0594":1,"MB-0595":1,"MB-0598":1,"MB-0641":1,"MB-0643":1,"MB-0709":1,"MB-0710":1,"MB-0783":1,
+    "MB-0857":1,"MB-0860":1,"MB-0861":1,"MB-0923":1,"MA-0042":1,"MA-0043":1,"MA-0058":1,"MA-0066":1,"MA-0207":1
+  };
+  function founderEffective(rec){
+    if(!rec) return "";
+    var id = rec.id || "";
+    if(FOUNDER_OVERRIDE[id]) return FOUNDER_OVERRIDE[id];
+    if(rec.founder === "대학" && FOUNDER_PUB_UNI[id]) return id === "MB-0124" ? "공립" : "국립";   /* 서울시립대(공립대)만 공립 */
+    return rec.founder || "";
+  }
+  function founderClass(rec){        /* "pub" 국공립 · "priv" 사립·민간 · "etc" 기타(현재 0곳) */
+    var f = founderEffective(rec);
+    if(f === "국립" || f === "공립") return "pub";
+    if(f === "사립" || f === "민간" || f === "대학") return "priv";
+    return "etc";
+  }
+  function founderLabel(cls){ return cls === "pub" ? "국공립" : (cls === "priv" ? "사립·민간" : "기타"); }
+  /* 설립 구분 칩(시설 탭) — 3개: 전체 / 국공립 / 사립·민간 */
+  function buildFounderChips(box, onPick){
+    if(!box) return;
+    box.textContent = "";
+    [["전체","전체"],["pub","국공립"],["priv","사립·민간"]].forEach(function(d){
+      var b = el("button", "chip", d[1]);
+      b.type = "button";
+      b.dataset.fc = d[0];
+      b.setAttribute("aria-pressed", S.founderClass === d[0] ? "true" : "false");
+      b.appendChild(el("span", "n", "—"));
+      b.addEventListener("click", function(){
+        S.founderClass = d[0]; S.page = 1;
+        try{ trackEvent("filter_click", {filter: "founder", value: d[0], tab: "all"}); }catch(e){}
+        onPick();
+      });
+      box.appendChild(b);
+    });
+    syncFounder();
+  }
+  /* 칩 숫자 — 지금 켜진 다른 조건(지역·유형·검색·조건·고정) 안에서 다시 센다.
+     시·도 칩·‘전체 1,510곳’(sidoAllN)과 같은 기준으로 휴관 중인 곳까지 포함해 센다(목록만 ‘휴관 중 N곳 제외’로 줄어든다) */
+  function founderCounts(){
+    var cnt = { "전체":0, "pub":0, "priv":0 };
+    var q = S.q.trim().toLowerCase();
+    ALL.forEach(function(rec){
+      if(S.sido && sidoGroupOf(rec) !== S.sido) return;
+      if(S.sigungu && districtOf(rec) !== S.sigungu) return;
+      if(FIX && !fixedFacOK(rec)) return;
+      if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return;
+      if(q && !matchQuery(rec, q)) return;
+      if(!matchCondB(rec, q)) return;
+      var c = founderClass(rec);
+      cnt["전체"]++;
+      if(cnt[c] !== undefined) cnt[c]++;
+    });
+    return cnt;
+  }
+  function syncFounder(){
+    var box = $("founderChipsB"); if(!box) return;
+    var cnt = founderCounts();
+    Array.prototype.forEach.call(box.children, function(b){
+      var k = b.dataset.fc || "전체";
+      b.setAttribute("aria-pressed", S.founderClass === k ? "true" : "false");
+      var n = b.querySelector(".n");
+      if(n) n.textContent = (k === "pub" ? cnt.pub : (k === "priv" ? cnt.priv : cnt["전체"])).toLocaleString("ko-KR");
+    });
+  }
+
   /* ── 전국 시설: 필터·렌더 ─────────────────────────────── */
   /* v1.5 (2026-12-12) — 검색어는 **시설명만** 본다(모석 님 지시: “시설명만 일치하고 주소 등은 제외”).
      예전에는 주소·전화·운영시간·설명·메모·전시명까지 색인에 넣어서, ‘지수’를 찾으면
@@ -4333,7 +4545,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
 
   function renderAll(){
     var grid = $("gridB"); grid.textContent = "";
-    buildSido(); buildSigungu(); syncType(); syncCond();
+    buildSido(); buildSigungu(); syncType(); syncCond(); syncFounder();   /* v1.32 — 설립 구분 칩 숫자·눌림 */
     var q = S.q.trim().toLowerCase();
     var list = ALL.filter(function(rec){
       if(rec.status === 1 && !$("closedToggle").checked) return false;
@@ -4341,6 +4553,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(S.sigungu && districtOf(rec) !== S.sigungu) return false;
       if(FIX && !fixedFacOK(rec)) return false;              /* v1.30 — 권역·지역 고정 */
       if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return false;
+      if(S.founderClass !== "전체" && founderClass(rec) !== S.founderClass) return false;   /* v1.32 — 설립 구분 칩 */
       if(q && !matchQuery(rec, q)) return false;
       if(!matchCondB(rec, q)) return false;
       return true;
@@ -4368,7 +4581,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var hotSec = home ? hotPreviewSection() : null;   // 기본 화면에서만 5번째 카드 뒤에 끼운다
     var hiddenClosed = ALL.filter(function(r){
       return r.status === 1 && !$("closedToggle").checked && (!S.sido || sidoGroupOf(r) === S.sido) &&
-        (!S.sigungu || districtOf(r) === S.sigungu) && (!FIX || fixedFacOK(r)) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (!q || matchQuery(r, q));
+        (!S.sigungu || districtOf(r) === S.sigungu) && (!FIX || fixedFacOK(r)) && (S.type === "전체" || TYPE_LABEL[r.type] === S.type) && (S.founderClass === "전체" || founderClass(r) === S.founderClass) && (!q || matchQuery(r, q));
     }).length;
     /* ═══ v1.28 (2026-12-29) — 검색어가 있는데 켜 둔 필터(지역·유형·조건) 때문에 0곳이면
        그 필터를 한 번에 풀고 찾는 버튼을 준다. (예: ‘서울’ 지역 필터가 켜진 채 ‘남가람박물관’을 찾으면 0곳) ═══ */
@@ -4377,6 +4590,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(S.sido) facFilterTxt.push(SIDO_FULL[S.sido] || S.sido);
       if(S.sigungu) facFilterTxt.push(S.sigungu);
       if(S.type !== "전체") facFilterTxt.push(S.type);
+      if(S.founderClass !== "전체") facFilterTxt.push(founderLabel(S.founderClass));   /* v1.32 */
       if(S.favOnly) facFilterTxt.push("★ 즐겨찾기");
       else if(S.cond && S.cond !== "all"){
         var cdefB = condDefsB().filter(function(x){ return x.k === S.cond; })[0];
@@ -4392,6 +4606,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         if(rec.status === 1 && !keepOut) return;
         if(fixedFacOK(rec)) return;
         if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return;
+        if(S.founderClass !== "전체" && founderClass(rec) !== S.founderClass) return;   /* v1.32 */
         if(!matchQuery(rec, q)) return;
         if(S.sigungu && districtOf(rec) !== S.sigungu) return;
         facOutN++;
@@ -4412,6 +4627,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
           }
           if(useTypeCond){
             if(S.type !== "전체" && TYPE_LABEL[rec.type] !== S.type) return;
+            if(S.founderClass !== "전체" && founderClass(rec) !== S.founderClass) return;   /* v1.32 */
             if(!matchCondB(rec, q)) return;
             if(S.favOnly && !isFav(rec.key)) return;
           }
@@ -4448,7 +4664,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         var bClearA = el("button", "fac-notice-btn", "지역·유형·조건 모두 풀고 " + facRelax.all.toLocaleString("ko-KR") + "곳 보기");
         bClearA.type = "button";
         bClearA.addEventListener("click", function(){
-          S.sido = ""; S.sigungu = ""; S.type = "전체"; S.cond = "all"; S.favOnly = false; S.page = 1;
+          S.sido = ""; S.sigungu = ""; S.type = "전체"; S.cond = "all"; S.favOnly = false; S.founderClass = "전체"; S.page = 1;
           try{ trackEvent("fac_filter_clear", {from:"empty_all", q:String(S.q || "").trim()}); }catch(e){}
           renderAll();
         });
@@ -4491,7 +4707,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var bHint = el("button", "fac-rl-btn", "필터 풀기");
       bHint.type = "button";
       bHint.addEventListener("click", function(){
-        S.sido = ""; S.sigungu = ""; S.type = "전체"; S.cond = "all"; S.favOnly = false; S.page = 1;
+        S.sido = ""; S.sigungu = ""; S.type = "전체"; S.cond = "all"; S.favOnly = false; S.founderClass = "전체"; S.page = 1;
         try{ trackEvent("fac_filter_clear", {from:"resultline", q:String(S.q || "").trim()}); }catch(e){}
         renderAll();
       });
@@ -4689,7 +4905,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
         var bClr = el("button", "fac-notice-btn", "유형·조건 풀고 다시 찾기");
         bClr.type = "button";
         bClr.addEventListener("click", function(){
-          S.type = "전체"; S.cond = "all"; S.favOnly = false; S.page = 1;
+          S.type = "전체"; S.cond = "all"; S.favOnly = false; S.founderClass = "전체"; S.page = 1;
           try{ trackEvent("fac_filter_clear", {from:"today_empty_all", q:String(S.q || "").trim()}); }catch(e){}
           renderToday();
         });
@@ -5597,7 +5813,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   function topSearchResetFilters(){
     S.evPeriod = "all"; S.evKind = "전체"; S.evSido = "전국"; S.evDate = ""; S.evPage = 1;
     S.evFavOnly = false; S.evKids = false; S.evMajor = false;
-    S.sido = ""; S.sigungu = ""; S.type = "전체"; S.cond = "all"; S.favOnly = false; S.page = 1;
+    S.sido = ""; S.sigungu = ""; S.type = "전체"; S.cond = "all"; S.favOnly = false; S.founderClass = "전체"; S.page = 1;
     var ct = $("closedToggle"); if(ct) ct.checked = false;
     if(typeof CAL !== "undefined" && CAL){ CAL.sido = ""; CAL.venue = ""; CAL.venueName = ""; CAL.favOnly = false; CAL.kids = false; CAL.page = 1; }
   }
@@ -6910,6 +7126,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   renderHeader();
   buildTypeChips($("typeChipsB"), renderAll);
   buildCondChips($("condChipsB"), condDefsB(), renderAll);
+  buildFounderChips($("founderChipsB"), renderAll);   /* v1.32 — 설립 구분 칩 3개 */
   $("closedCount").textContent = "(" + ALL.filter(function(r){ return r.status === 1; }).length + "곳)";
   $("closedToggle").addEventListener("change", function(){ S.page = 1; renderAll(); });
   $("moreBtn").addEventListener("click", function(){ S.page += 1; renderAll(); });
@@ -7240,13 +7457,16 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var sg = sgNode ? labelOf(sgNode) : "";
       var tyNode = pressed("#typeChipsB");
       var ty = tyNode ? labelOf(tyNode) : "전체";
+      var fcNode = document.querySelector('#founderChipsB .chip[aria-pressed="true"]');   /* v1.32 — 설립 구분 */
+      var fc = (fcNode && fcNode.dataset.fc !== "전체") ? labelOf(fcNode) : "";
       var condNode = document.querySelector('#condChipsB .chip[aria-pressed="true"]');
       var cond = condNode ? (condNode.getAttribute("data-cond") || "all") : "all";
       var favNode = document.querySelector('#condChipsB .chip[data-cond="fav"][aria-pressed="true"]');
       var parts = [sd + (sg && sg !== "전체" && sd !== "전국" ? " " + sg : ""), ty || "전체"];
+      if(fc) parts.push(fc);
       if(favNode) parts.push(labelOf(favNode));
       else if(cond !== "all" && condNode) parts.push(shortLabel(labelOf(condNode)));
-      setSum(sB, parts.join(" · "), parts.length > 2 || sd !== "전국" || (ty && ty !== "전체"));
+      setSum(sB, parts.join(" · "), parts.length > 2 || sd !== "전국" || (ty && ty !== "전체") || !!fc);
     }
 
     /* 일정 탭 요약: ‘서울 · 전시 · 오늘’ / 기본 ‘전국 · 전체’
@@ -8320,16 +8540,18 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }catch(e){ toast("이미지를 저장하지 못했어요. 화면을 길게 눌러 저장해 주세요"); return false; }
   }
   function shareSpecImage(spec){
-    var filename = "전국전시공연찾기_" + shareFileSafe(spec.title) + "_" + dstr(T).replace(/-/g, "") + ".png";
+    var filename = sharePngName("전국전시공연찾기_" + shareFileSafe(spec.title) + "_" + dstr(T).replace(/-/g, ""));   /* v1.32 — .png 로 정리 */
     var title = spec.shareTitle || spec.title;
     var text = spec.shareText || (spec.title + " · 전국 전시·공연 찾기 " + SHARE_FIND_URL);
     var canvas;
     try{ canvas = buildShareCanvas(spec); }
     catch(e){ toast("이미지를 만들지 못했어요: " + ((e && e.message) || "다시 시도해 주세요")); return; }
-    var blob, file = null;
-    try{ blob = shareDataUrlToBlob(canvas.toDataURL("image/png")); }   // 동기 변환 — 모바일 공유 시트가 클릭 안에서 열리도록
+    var pngUrl = "", blob, file = null;
+    try{ pngUrl = canvas.toDataURL("image/png"); blob = shareDataUrlToBlob(pngUrl); }   // 동기 변환 — 모바일 공유 시트가 클릭 안에서 열리도록
     catch(e){ toast("이미지를 만들지 못했어요: " + ((e && e.message) || "다시 시도해 주세요")); return; }
-    try{ if(typeof File === "function") file = new File([blob], filename, {type: "image/png"}); }catch(e){ file = null; }
+    /* v1.32 — 카카오톡 인앱: navigator.share({files}) 대신 큰 미리보기(#imgSaveModal · 길게 눌러 저장)로 우회 */
+    if(isKakaoInapp()){ imgSaveOpen({ dataUrls: [pngUrl], blobs: [blob], names: [filename], text: text, title: title, url: (spec && spec.url) || "", src: "spec" }); return; }
+    try{ if(typeof File === "function") file = new File([blob], sharePngName(filename), {type: "image/png"}); }catch(e){ file = null; }
     var nav = window.navigator || {};
     var canShareFiles = false;
     if(file && nav.share && typeof nav.canShare === "function"){
@@ -8826,7 +9048,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     rcModal.dataUrls = rcModal.canvases.map(function(c){ return c.toDataURL("image/png"); });
     rcModal.blobs = rcModal.dataUrls.map(function(u){ return shareDataUrlToBlob(u); });
     rcModal.files = rcModal.blobs.map(function(b, i){
-      try{ if(typeof File === "function") return new File([b], rcFileName(ri, st, i + 1), {type: "image/png"}); }catch(e){}
+      try{ if(typeof File === "function") return new File([b], sharePngName(rcFileName(ri, st, i + 1)), {type: "image/png"}); }catch(e){}   /* v1.32 — .png 정리 */
       return null;
     });
 
@@ -8922,7 +9144,18 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     try{ return !!nav.canShare({files: files}); }catch(e){ return false; }
   }
   function rcShareClick(){
-    if(!rcModal || !rcModal.files || !rcModal.files.length) return;
+    if(!rcModal || !rcModal.dataUrls || !rcModal.dataUrls.length) return;
+    var m = rcModal.model;
+    var title = m.title + " · " + m.dateText;
+    var text = m.badge + " — " + m.title + " (" + m.rangeText + ") · 전국 전시·공연 찾기 " + RC_FIND_URL;
+    /* v1.32 — 카카오톡 인앱: navigator.share({files}) 대신 큰 미리보기(#imgSaveModal)로 우회 */
+    if(isKakaoInapp()){
+      imgSaveOpen({ dataUrls: rcModal.dataUrls, blobs: rcModal.blobs,
+        names: rcModal.dataUrls.map(function(u, i){ return rcFileName(rcModal.ri, rcModal.st, i + 1); }),
+        text: text, title: title, url: "", src: "region" });
+      return;
+    }
+    if(!rcModal.files || !rcModal.files.length) return;
     var files = rcModal.files.filter(function(f){ return !!f; });
     if(!files.length){ rcDownloadAll(); return; }
     var ok = rcCanShareFiles(files);
@@ -8930,9 +9163,6 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       if(rcCanShareFiles([files[0]])){ files = [files[0]]; ok = true; }
     }
     if(!ok){ rcDownloadAll(); return; }     // 공유를 지원하지 않으면 다운로드로 폴백
-    var m = rcModal.model;
-    var title = m.title + " · " + m.dateText;
-    var text = m.badge + " — " + m.title + " (" + m.rangeText + ") · 전국 전시·공연 찾기 " + RC_FIND_URL;
     try{
       var pr = navigator.share({files: files, title: title, text: text});
       if(pr && typeof pr.then === "function"){
@@ -8987,7 +9217,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     /* 이 기기가 파일 공유(navigator.share)를 지원하면 ‘카톡으로 보내기’를 내세우고, 아니면 ‘이미지 저장’을 대표 버튼으로 */
     var dummy = null;
     try{ if(typeof File === "function") dummy = new File([new Uint8Array([137, 80, 78, 71])], "probe.png", {type: "image/png"}); }catch(e){ dummy = null; }
-    var canShare = rcCanShareFiles(dummy ? [dummy] : []);
+    var canShare = isKakaoInapp() || rcCanShareFiles(dummy ? [dummy] : []);   /* v1.32 — 카톡 인앱에서는 #imgSaveModal 로 우회 */
     $("rcShare").hidden = !canShare;
     $("rcSave").classList.toggle("primary", !canShare);
   }
@@ -9378,7 +9608,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var url = c.toDataURL("image/png");
       var blob = shareDataUrlToBlob(url);
       dataUrls.push(url); blobs.push(blob);
-      try{ files.push(typeof File === "function" ? new File([blob], scFileName(m, i + 1), {type: "image/png"}) : null); }
+      try{ files.push(typeof File === "function" ? new File([blob], sharePngName(scFileName(m, i + 1)), {type: "image/png"}) : null); }   /* v1.32 — .png 정리 */
       catch(e){ files.push(null); }
       c.width = 0; c.height = 0;
     });
@@ -9464,16 +9694,25 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }
   }
   function scShareClick(){
-    if(!scModal || !scModal.files || !scModal.files.length) return;
+    if(!scModal || !scModal.dataUrls || !scModal.dataUrls.length) return;
+    var m = scModal.model;
+    var shareTxt = m.headline + " — 전국 전시·공연 찾기 " + RC_FIND_URL;
+    /* v1.32 — 카카오톡 인앱: navigator.share({files}) 대신 큰 미리보기(#imgSaveModal)로 우회 */
+    if(isKakaoInapp()){
+      imgSaveOpen({ dataUrls: scModal.dataUrls, blobs: scModal.blobs,
+        names: scModal.dataUrls.map(function(u, i){ return scFileName(m, i + 1); }),
+        text: shareTxt, title: m.headline + " · 전국 전시·공연 찾기", url: "", src: "schedule" });
+      return;
+    }
+    if(!scModal.files || !scModal.files.length) return;
     var files = scModal.files.filter(function(f){ return !!f; });
     if(!files.length){ scDownloadAll(); return; }
     var ok = rcCanShareFiles(files);
     if(!ok && files.length > 1 && rcCanShareFiles([files[0]])){ files = [files[0]]; ok = true; }
     if(!ok){ scDownloadAll(); return; }
-    var m = scModal.model;
     try{
       var pr = navigator.share({ files: files, title: m.headline + " · 전국 전시·공연 찾기",
-                                 text: m.headline + " — 전국 전시·공연 찾기 " + RC_FIND_URL });
+                                 text: shareTxt });
       if(pr && typeof pr.then === "function"){
         pr.then(function(){ toast("🖼️ 그림카드를 보냈어요"); },
                 function(err){
@@ -9493,7 +9732,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     var sh = $("scShare"); if(sh) sh.addEventListener("click", scShareClick);
     var dummy = null;
     try{ if(typeof File === "function") dummy = new File([new Uint8Array([137, 80, 78, 71])], "probe.png", {type: "image/png"}); }catch(e){ dummy = null; }
-    var canShare = rcCanShareFiles(dummy ? [dummy] : []);
+    var canShare = isKakaoInapp() || rcCanShareFiles(dummy ? [dummy] : []);   /* v1.32 — 카톡 인앱에서는 #imgSaveModal 로 우회 */
     if(sh) sh.hidden = !canShare;
     if(sv) sv.classList.toggle("primary", !canShare);
   }
@@ -10728,7 +10967,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
       var url = c.toDataURL("image/png");
       var blob = shareDataUrlToBlob(url);
       dataUrls.push(url); blobs.push(blob);
-      try{ files.push(typeof File === "function" ? new File([blob], m.fileBase + "_" + (i + 1) + ".png", {type: "image/png"}) : null); }
+      try{ files.push(typeof File === "function" ? new File([blob], sharePngName(m.fileBase + "_" + (i + 1)), {type: "image/png"}) : null); }   /* v1.32 — .png 정리 */
       catch(e){ files.push(null); }
       c.width = 0; c.height = 0;
     });
@@ -10818,16 +11057,25 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }
   }
   function lxShareClick(){
-    if(!LX_MODAL || !LX_MODAL.files || !LX_MODAL.files.length) return;
+    if(!LX_MODAL || !LX_MODAL.dataUrls || !LX_MODAL.dataUrls.length) return;
+    var m = LX_MODAL.model;
+    var shareTxt = m.headline + " — 전국 전시·공연 찾기 " + RC_FIND_URL;
+    /* v1.32 — 카카오톡 인앱: navigator.share({files}) 대신 큰 미리보기(#imgSaveModal)로 우회 */
+    if(isKakaoInapp()){
+      imgSaveOpen({ dataUrls: LX_MODAL.dataUrls, blobs: LX_MODAL.blobs,
+        names: LX_MODAL.dataUrls.map(function(u, i){ return lxFileName(i); }),
+        text: shareTxt, title: m.headline + " · 전국 전시·공연 찾기", url: "", src: "list" });
+      return;
+    }
+    if(!LX_MODAL.files || !LX_MODAL.files.length) return;
     var files = LX_MODAL.files.filter(function(f){ return !!f; });
     if(!files.length){ lxDownloadAll(); return; }
     var ok = rcCanShareFiles(files);
     if(!ok && files.length > 1 && rcCanShareFiles([files[0]])){ files = [files[0]]; ok = true; }
     if(!ok){ lxDownloadAll(); return; }
-    var m = LX_MODAL.model;
     try{
       var pr = navigator.share({ files: files, title: m.headline + " · 전국 전시·공연 찾기",
-                                 text: m.headline + " — 전국 전시·공연 찾기 " + RC_FIND_URL });
+                                 text: shareTxt });
       if(pr && typeof pr.then === "function"){
         pr.then(function(){ toast("🖼️ 그림카드를 보냈어요"); },
                 function(err){
@@ -11068,7 +11316,7 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     if(sh){
       var dummy = null;
       try{ if(typeof File === "function") dummy = new File([new Uint8Array([137, 80, 78, 71])], "probe.png", {type: "image/png"}); }catch(e){ dummy = null; }
-      var canShare = rcCanShareFiles(dummy ? [dummy] : []);
+      var canShare = isKakaoInapp() || rcCanShareFiles(dummy ? [dummy] : []);   /* v1.32 — 카톡 인앱에서는 #imgSaveModal 로 우회 */
       sh.hidden = !canShare;
       if($("lcSave")) $("lcSave").classList.toggle("primary", !canShare);
     }
@@ -11076,6 +11324,90 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
   lxInit();
 
   rcInit();                                // v1.23 — 지역 한지 그림카드 창 칩·버튼 배선
+  /* ═══════════════ v1.32 (2026-12-31) — 카카오톡 인앱 [🖼️ 이미지 공유] 오류 우회 ═══════════════
+     카톡 인앱(Android WebView)은 navigator.canShare({files})를 참으로 답하지만 navigator.share({files})로 넘긴
+     PNG를 받지 않고 “지원하지 않는 파일 형식입니다.”를 띄우는 사례가 있어(실기기 확인),
+     카톡 UA에서는 navigator.share를 부르지 않고 큰 미리보기 창(#imgSaveModal · ‘길게 눌러 저장’ ·
+     [📋 주소·문구 복사] · [🌐 외부 브라우저로 열기])으로 우회한다. 파일은 늘 image/png · .png 로 만든다.
+     적용 4곳: shareSpecImage() · rcShareClick() · scShareClick() · lxShareClick() */
+  function isKakaoInapp(){ return /KAKAOTALK/i.test((window.navigator && navigator.userAgent) || ""); }
+  function sharePngName(name){
+    var s = String(name == null ? "" : name).trim() || "전국전시공연찾기_카드";
+    s = s.replace(/\.(png|jpe?g|webp|gif|bmp)$/i, "");
+    return s + ".png";
+  }
+  var IMG_SAVE = null;
+  function imgSaveOpen(opt){
+    opt = opt || {};
+    var urls = (opt.dataUrls || []).filter(function(u){ return !!u; });
+    if(!urls.length) return;
+    IMG_SAVE = { dataUrls: urls, blobs: (opt.blobs || []).slice(0, urls.length), names: (opt.names || []).slice(0, urls.length),
+                 text: opt.text || "", title: opt.title || "", url: opt.url || "" };
+    var list = $("imgSaveList"); if(!list) return;
+    list.textContent = "";
+    urls.forEach(function(u, i){
+      var fig = el("figure", "img-save-fig");
+      if(urls.length > 1) fig.appendChild(el("figcaption", null, (i + 1) + "장 / " + urls.length + "장 — 이 그림도 길게 눌러 저장"));
+      var img = el("img", "img-save-img");
+      img.src = u;
+      img.alt = (opt.title ? opt.title + " " : "") + "공유할 카드 이미지" + (urls.length > 1 ? " " + (i + 1) + "장" : "");
+      img.setAttribute("decoding", "async");
+      fig.appendChild(img);
+      list.appendChild(fig);
+    });
+    var sub = $("imgSaveSub");
+    if(sub) sub.textContent = "카톡 안에서는 이미지를 바로 공유하지 못해요. 그림을 길게 눌러 저장한 뒤, 카톡 대화창에 사진으로 보내 주세요.";
+    showModal("imgSaveModal");
+    try{ trackEvent("img_save_modal", {src: opt.src || "", pages: urls.length}); }catch(e){}
+  }
+  function imgSaveCopyText(){
+    if(!IMG_SAVE) return;
+    var t = IMG_SAVE.text || ((IMG_SAVE.title ? IMG_SAVE.title + " · " : "") + "전국 전시·공연 찾기 " + SHARE_FIND_URL);
+    copyPlainText(t, "📋 주소·문구를 복사했어요 · 카톡 대화창에 붙여넣으세요");
+  }
+  function imgSaveExtHref(){
+    var loc = (IMG_SAVE && IMG_SAVE.url) || location.href;
+    try{
+      var u = new URL(loc, location.href);
+      if(u.protocol === "http:") u.protocol = "https:";
+      return u.href;
+    }catch(e){ return location.href; }
+  }
+  function imgSaveExtIntent(href){
+    var u = new URL(href);
+    return "intent://" + u.host + u.pathname + u.search + (u.hash || "") +
+      "#Intent;scheme=" + u.protocol.replace(":", "") + ";package=com.android.chrome;S.browser_fallback_url=" +
+      encodeURIComponent(href) + ";end";
+  }
+  function imgSaveOpenExternal(){
+    var href = imgSaveExtHref();
+    var ua = navigator.userAgent || "";
+    if(/Android/i.test(ua)){
+      try{
+        var intent = imgSaveExtIntent(href);
+        try{ window.__cgImgSave = window.__cgImgSave || {}; window.__cgImgSave.lastExt = intent; }catch(e){}
+        var a = document.createElement("a");
+        a.href = intent; a.style.display = "none";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 1500);
+        return;
+      }catch(e){}
+    }
+    if(/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)){
+      copyPlainText(href, "🌐 주소를 복사했어요 · 오른쪽 위 ⋯ → ‘다른 브라우저로 열기’를 눌러 주세요");
+      return;
+    }
+    try{ window.open(href, "_blank", "noopener"); }catch(e){ try{ location.href = href; }catch(e2){} }
+  }
+  function imgSaveDownload(){
+    if(!IMG_SAVE || !IMG_SAVE.blobs || !IMG_SAVE.blobs.length) return;
+    IMG_SAVE.blobs.forEach(function(b, i){
+      if(!b) return;
+      var nm = (IMG_SAVE.names && IMG_SAVE.names[i]) || ((IMG_SAVE.title || "전국전시공연찾기_카드") + (IMG_SAVE.blobs.length > 1 ? "_" + (i + 1) : ""));
+      shareDownloadBlob(b, sharePngName(nm));
+    });
+  }
+
   /* ═══════════════ v1.31 (2026-12-31) — 📲 홈 화면에 추가(PWA) ═══════════════
      · manifest.json + 최소 서비스 워커 sw.js 로 ‘설치 가능한 웹앱(PWA)’이 된다.
        sw.js 는 network-first + no-store — HTML·events_cache.json 을 늘 새로 받는다(강제 캐시 없음).
@@ -11308,6 +11640,28 @@ var DB_NOTES = {"MB-0124":"기획전 「세 개의 세계」 2026-12-11 개막 �
     }catch(e){}
   }
   pwaInit();
+
+  /* ═══════════════ v1.32 (2026-12-31) — 초기화: 이미지 저장 안내 창 버튼 · [← …으로 돌아가기] 버튼 ═══════════════ */
+  (function initV132(){
+    var cp = $("imgSaveCopy"), ex = $("imgSaveExt"), dl = $("imgSaveDl");
+    if(cp) cp.addEventListener("click", imgSaveCopyText);
+    if(ex) ex.addEventListener("click", imgSaveOpenExternal);
+    if(dl) dl.addEventListener("click", imgSaveDownload);
+    var rb = $("fixReturnBtn");
+    if(rb) rb.addEventListener("click", function(){
+      var rv = fixReturnRead();
+      if(!rv) return;
+      try{ trackEvent("fix_return", {label: rv.label}); }catch(e){}
+      location.href = rv.url;
+    });
+  })();
+  try{
+    window.__cgV132 = { founderClass: founderClass, founderEffective: founderEffective, founderCounts: founderCounts,
+      founderDump: function(){ return ALL.map(function(r){ return { key:r.key, id:r.id, name:r.name, founder:r.founder, eff:founderEffective(r), cls:founderClass(r), status:r.status }; }); },
+      stripMemo: stripMemo, cleanNote: cleanNote, isKakaoInapp: isKakaoInapp, sharePngName: sharePngName,
+      imgSaveExtHref: imgSaveExtHref, imgSaveExtIntent: imgSaveExtIntent,
+      fixReturnRead: fixReturnRead, fixReturnJosa: fixReturnJosa };
+  }catch(e){}
 
   var startSC = resolveShortcut();         /* v1.25 — 메뉴 바로가기 URL(?view=·?tab=·#hot·&sub=news)로 첫 화면 열기 */
   if(startSC.sub === "news" && hotSetPaneFn) hotSetPaneFn("news", {silent:true});
